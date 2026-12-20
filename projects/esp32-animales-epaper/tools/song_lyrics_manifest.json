@@ -1,0 +1,381 @@
+[
+  {
+    "id": "lechuza",
+    "vocal_start_abs": 15.6,
+    "duration_sec": 32.8,
+    "adp_bytes": 262412,
+    "rms": 3775,
+    "peak": 21266,
+    "low_pct": 0.42,
+    "cue_pct": [
+      0,
+      27,
+      52,
+      76
+    ],
+    "parts": [
+      {
+        "lines": [
+          "LA LECHUZA, LA LECHUZA,",
+          "HACE SHHH, HACE SHHH"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "TODOS CALLADITOS",
+          "COMO LA LECHUZA,",
+          "QUE HACE SHHH"
+        ],
+        "cue_pct": 27
+      },
+      {
+        "lines": [
+          "LA LECHUZA, LA LECHUZA,",
+          "HACE SHHH, HACE SHHH"
+        ],
+        "cue_pct": 52
+      },
+      {
+        "lines": [
+          "TODOS CALLADITOS",
+          "COMO LA LECHUZA,",
+          "¡SHHH, SHHH!"
+        ],
+        "cue_pct": 76
+      }
+    ]
+  },
+  {
+    "id": "golpeteo",
+    "vocal_start_abs": 14.4,
+    "duration_sec": 25.4,
+    "adp_bytes": 203212,
+    "rms": 3537,
+    "peak": 19396,
+    "low_pct": 0.32,
+    "cue_pct": [
+      0,
+      26,
+      50,
+      74
+    ],
+    "parts": [
+      {
+        "lines": [
+          "SI GOLPEO Y GOLPETEO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "SI APLAUDO Y APLAUDO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "SI ENLAZO LOS DEDOS,",
+          "SE PARECE A UN",
+          "PUERCOESPÍN"
+        ],
+        "cue_pct": 50
+      },
+      {
+        "lines": [
+          "PARA AFUERA Y ADENTRO,",
+          "CON LAS MANOS",
+          "JUEGO ASÍ"
+        ],
+        "cue_pct": 74
+      }
+    ]
+  },
+  {
+    "id": "boton",
+    "vocal_start_abs": 48.8,
+    "duration_sec": 26.2,
+    "adp_bytes": 209612,
+    "rms": 3626,
+    "peak": 24348,
+    "low_pct": 0.54,
+    "cue_pct": [
+      0,
+      20,
+      54,
+      76
+    ],
+    "parts": [
+      {
+        "lines": [
+          "DEBAJO DE UN BOTÓN,",
+          "TON, TON,",
+          "QUE ENCONTRÓ MARTÍN"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "HABÍA UN RATÓN,",
+          "¡AY QUÉ CHIQUITÍN,",
+          "TIN, TIN!"
+        ],
+        "cue_pct": 20
+      },
+      {
+        "lines": [
+          "ERA EL RATÓN, TON, TON,",
+          "QUE ENCONTRÓ MARTÍN",
+          "DEBAJO DE UN BOTÓN"
+        ],
+        "cue_pct": 54
+      },
+      {
+        "lines": [
+          "¿DÓNDE ESTABA EL RATÓN?",
+          "¡DEBAJO DE UN BOTÓN!"
+        ],
+        "cue_pct": 76
+      }
+    ]
+  },
+  {
+    "id": "cucu",
+    "vocal_start_abs": 9.7,
+    "duration_sec": 33.4,
+    "adp_bytes": 267212,
+    "rms": 3279,
+    "peak": 23887,
+    "low_pct": 0.02,
+    "cue_pct": [
+      0,
+      19,
+      37,
+      73
+    ],
+    "parts": [
+      {
+        "lines": [
+          "CUCÚ, CANTABA LA RANA,",
+          "CUCÚ, DEBAJO DEL AGUA"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "CUCÚ, PASÓ UN CABALLERO",
+          "DE CAPA Y SOMBRERO"
+        ],
+        "cue_pct": 19
+      },
+      {
+        "lines": [
+          "PASÓ UNA SEÑORA,",
+          "PASÓ UN MARINERO",
+          "VENDIENDO FLOREROS"
+        ],
+        "cue_pct": 37
+      },
+      {
+        "lines": [
+          "CUCÚ, PIDIÓLE UN RAMITO",
+          "Y NO SE LO DIERON,",
+          "SE PUSO A LLORAR"
+        ],
+        "cue_pct": 73
+      }
+    ]
+  },
+  {
+    "id": "barquito",
+    "vocal_start_abs": 13.7,
+    "duration_sec": 29.5,
+    "adp_bytes": 236012,
+    "rms": 3570,
+    "peak": 21275,
+    "low_pct": 0.32,
+    "cue_pct": [
+      0,
+      26,
+      39,
+      85
+    ],
+    "parts": [
+      {
+        "lines": [
+          "HABÍA UNA VEZ",
+          "UN BARCO CHIQUITO"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "QUE NO PODÍA,",
+          "NO PODÍA NAVEGAR"
+        ],
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "PASARON UNA, DOS, TRES,",
+          "CUATRO, CINCO, SEIS,",
+          "SIETE SEMANAS"
+        ],
+        "cue_pct": 39
+      },
+      {
+        "lines": [
+          "Y EL BARQUITO",
+          "QUE NO PODÍA NAVEGAR"
+        ],
+        "cue_pct": 85
+      }
+    ]
+  },
+  {
+    "id": "tapita",
+    "vocal_start_abs": 4.8,
+    "duration_sec": 33.1,
+    "adp_bytes": 264812,
+    "rms": 3450,
+    "peak": 25042,
+    "low_pct": 0.99,
+    "cue_pct": [
+      0,
+      26,
+      51,
+      72
+    ],
+    "parts": [
+      {
+        "lines": [
+          "LA BRUJITA TAPITA",
+          "VIVÍA EN UN TAPÓN",
+          "SIN PUERTA NI BALCÓN"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "VIVÍA EN UN TAPÓN",
+          "CON UNA ESCOBITA",
+          "Y UN ESCOBILLÓN"
+        ],
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "LA BRUJITA HACÍA",
+          "MUCHAS BRUJERÍAS"
+        ],
+        "cue_pct": 51
+      },
+      {
+        "lines": [
+          "EN UN CORCHO REDONDO",
+          "SE LANZÓ AL MAR"
+        ],
+        "cue_pct": 72
+      }
+    ]
+  },
+  {
+    "id": "sol",
+    "vocal_start_abs": 79.4,
+    "duration_sec": 34.0,
+    "adp_bytes": 272012,
+    "rms": 3746,
+    "peak": 22371,
+    "low_pct": 0.05,
+    "cue_pct": [
+      0,
+      25,
+      52,
+      78
+    ],
+    "parts": [
+      {
+        "lines": [
+          "SOL, SOLECITO,",
+          "CALIÉNTAME UN POQUITO",
+          "POR TODA LA SEMANA"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "LUNA LUNERA,",
+          "CASCABELERA,",
+          "CINCO POLLITOS"
+        ],
+        "cue_pct": 25
+      },
+      {
+        "lines": [
+          "CARACOL, CARACOL,",
+          "A LA UNA SALE EL SOL,",
+          "PINOCHO TOCA TAMBOR"
+        ],
+        "cue_pct": 52
+      },
+      {
+        "lines": [
+          "SOL, SOLECITO,",
+          "CALIÉNTAME UN POQUITO",
+          "POR TODA LA SEMANA"
+        ],
+        "cue_pct": 78
+      }
+    ]
+  },
+  {
+    "id": "quiero",
+    "vocal_start_abs": 25.0,
+    "duration_sec": 33.4,
+    "adp_bytes": 267212,
+    "rms": 3592,
+    "peak": 24378,
+    "low_pct": 0.92,
+    "cue_pct": [
+      0,
+      27,
+      63,
+      82
+    ],
+    "parts": [
+      {
+        "lines": [
+          "QUIERO PARA MÍ,",
+          "PARA JUGAR EN LA ARENA,",
+          "CLARO QUE SÍ"
+        ],
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "UNA VELOZ BICICLETA",
+          "PARA GANAR LA CARRERA"
+        ],
+        "cue_pct": 27
+      },
+      {
+        "lines": [
+          "MÁS QUE ESO QUIERO PEDIR:",
+          "NO SEA TODO PARA MÍ"
+        ],
+        "cue_pct": 63
+      },
+      {
+        "lines": [
+          "SOLO LO DISFRUTARÉ",
+          "SI LO PUEDO COMPARTIR"
+        ],
+        "cue_pct": 82
+      }
+    ]
+  }
+]

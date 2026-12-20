@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>Demo UX — Flechas Reales Waveshare ESP32-S3-ePaper-1.54</title>
+<style>
+  :root {
+    --bg: #141614;
+    --panel: #1d211d;
+    --panel2: #272c27;
+    --border: #384038;
+    --text: #f3f2ea;
+    --muted: #c2c8be;
+    --accent: #f5b942;
+    --accent2: #86efac;
+    --paper: #f3f2ea;
+    --ink: #141414;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(390px, 500px) 1fr;
+  }
+  @media (max-width: 960px) {
+    body { grid-template-columns: 1fr; }
+  }
+
+  /* COLUMNA IZQUIERDA: REPLICA FIEL DE LA CARCASA BLANCA WAVESHARE 1.54" */
+  .stage-col {
+    padding: 24px 20px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .stage-title { text-align: center; }
+  .stage-title h1 { margin: 0; font-size: 19px; }
+  .stage-title p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* Carcasa vertical fiel a la foto: pantalla arriba, menton blanco abajo,
+     en borde derecho: SD arriba, BOOT cerca de esquina inf-der, PWR en el menton */
+  .case-assembly {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-right: 66px; /* espacio para etiquetas/botones laterales derechos */
+  }
+  .white-case {
+    width: 318px;
+    height: 438px;
+    background: linear-gradient(155deg, #fbfbf8 0%, #e7e6df 100%);
+    border: 2px solid #c9c7be;
+    border-radius: 28px;
+    padding: 36px 26px 18px;
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.58),
+      inset 0 2px 0 rgba(255, 255, 255, 0.9),
+      inset -4px -6px 14px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .epd-recess {
+    width: 266px;
+    height: 266px;
+    background: #d8d7cf;
+    padding: 8px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+    position: relative;
+  }
+  canvas#epd {
+    display: block;
+    width: 250px;
+    height: 250px;
+    background: var(--paper);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 1px solid #9e9d95;
+  }
+  canvas#epd.epd-flash { filter: invert(1) contrast(1.2); }
+
+  /* Menton blanco inferior + puerto USB-C + orificios */
+  .chin-area {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-bottom: 2px;
+  }
+  .chin-guide {
+    font-size: 11px;
+    font-weight: 700;
+    color: #57554d;
+    letter-spacing: 0.4px;
+    text-align: center;
+  }
+  .usb-row {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+  .hole-pair { display: flex; flex-direction: column; gap: 4px; }
+  .tiny-hole { width: 4px; height: 4px; border-radius: 50%; background: #6b6960; }
+  .usb-port {
+    width: 34px;
+    height: 9px;
+    border-radius: 99px;
+    background: #2c2d2a;
+    border: 1px solid #78766d;
+  }
+
+  /* LADO DERECHO REAL DE LA CARCASA: SD arriba + BOOT + PWR abajo */
+  .right-rail {
+    position: absolute;
+    left: 316px;
+    top: 0;
+    width: 72px;
+    height: 438px;
+  }
+  .sd-slot {
+    position: absolute;
+    top: 66px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sd-slit {
+    width: 7px;
+    height: 96px;
+    background: #3d3e3a;
+    border-radius: 0 3px 3px 0;
+    border: 1px solid #8a887f;
+    border-left: none;
+  }
+  .sd-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    letter-spacing: 0.6px;
+  }
+
+  /* Boton fisico blanco en el lateral derecho */
+  .side-btn {
+    position: absolute;
+    left: -1px;
+    width: 74px;
+    height: 54px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    user-select: none;
+  }
+  .side-btn .cap {
+    width: 14px;
+    height: 44px;
+    background: linear-gradient(90deg, #e5e4dd 0%, #ffffff 55%, #d6d4cb 100%);
+    border: 2px solid #9d9b92;
+    border-left: none;
+    border-radius: 0 7px 7px 0;
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.06s, border-color 0.14s, background 0.14s;
+    flex: 0 0 14px;
+  }
+  .side-btn:hover .cap { border-color: var(--accent); background: #fff9e6; }
+  .side-btn:active .cap, .side-btn.pressed .cap { transform: translateX(-4px); }
+
+  .side-btn .badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 7px;
+    text-align: left;
+    line-height: 1.2;
+  }
+  .side-btn:hover .badge { border-color: var(--accent); }
+  .side-btn .b-name { display: block; font-size: 11.5px; font-weight: 800; }
+  .side-btn .b-key  { display: block; font-size: 11px; color: var(--muted); }
+  .side-btn.boot .b-name { color: var(--accent); }
+  .side-btn.pwr  .b-name { color: var(--accent2); }
+
+  /* Posicion EXACTA segun la foto:
+     La pantalla va de y=44px a y=294px dentro de la carcasa (438px).
+     BOOT esta justo a la altura del tercio/esquina inferior de la pantalla (~252..306px).
+     PWR esta mas abajo, ya en el menton blanco (~334..388px). */
+  .side-btn.boot { top: 254px; }
+  .side-btn.pwr  { top: 334px; }
+
+  /* Lineas guia tenues externas opcionales (para visualizar alineacion pantalla -> boton) */
+  .align-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .feedback-bar {
+    width: 100%;
+    max-width: 420px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--text);
+    text-align: center;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* COLUMNA DERECHA: CONTROLES */
+  .ctrl-col {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .card p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .style-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid #465046;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.active {
+    background: #365314;
+    border-color: #84cc16;
+    color: #f7fee7;
+  }
+  .opt-btn small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: #d4dad0;
+    margin-top: 2px;
+  }
+  .opt-btn.active small { color: #ecfccb; }
+
+  .note-box {
+    background: #141714;
+    border: 1px solid #353d35;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .note-box strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+  <!-- IZQUIERDA: CARCASA BLANCA REAL DE LA FOTO -->
+  <div class="stage-col">
+    <div class="stage-title">
+      <h1>👉 Disposición Real: Waveshare ESP32-S3-ePaper-1.54</h1>
+      <p>Botones en el <b>borde derecho inferior</b>: <code>BOOT</code> junto al final de la pantalla y <code>PWR</code> abajo en el mentón</p>
+    </div>
+
+    <div class="case-assembly">
+      <div class="white-case">
+        <div class="epd-recess">
+          <canvas id="epd" width="200" height="200"></canvas>
+        </div>
+
+        <div class="chin-area">
+          <div class="chin-guide">▲ Pantalla arriba · Botones al costado derecho ▼</div>
+          <div class="usb-row">
+            <div class="hole-pair"><div class="tiny-hole"></div><div class="tiny-hole"></div></div>
+            <div class="usb-port" title="USB-C"></div>
+            <div class="hole-pair"><div class="tiny-hole"></div><div class="tiny-hole"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Borde derecho real: SD arriba, BOOT cerca de esquina inferior derecha, PWR en el menton -->
+      <div class="right-rail">
+        <div class="sd-slot" title="Ranura MicroSD (no es botón)">
+          <div class="sd-slit"></div>
+          <span class="sd-lbl">MicroSD</span>
+        </div>
+
+        <button class="side-btn boot" id="btnBoot" type="button" title="Botón superior: BOOT (GPIO 0)">
+          <span class="cap"></span>
+          <span class="badge">
+            <span class="b-name">BOOT</span>
+            <span class="b-key">Tecla A</span>
+          </span>
+        </button>
+
+        <button class="side-btn pwr" id="btnPwr" type="button" title="Botón inferior: PWR (GPIO 18)">
+          <span class="cap"></span>
+          <span class="badge">
+            <span class="b-name">PWR ⏻</span>
+            <span class="b-key">Tecla B</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Overlay SVG opcional para ver la linea real desde la flecha en pantalla hasta cada boton fisico -->
+      <svg class="align-overlay" id="alignSvg" width="388" height="438" viewBox="0 0 388 438" style="display:block;">
+        <!-- Flecha proyectada imaginaria desde borde inferior-derecho de pantalla hacia BOOT y PWR -->
+        <line x1="284" y1="265" x2="322" y2="278" stroke="#f5b942" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
+        <line x1="274" y1="292" x2="322" y2="358" stroke="#86efac" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
+      </svg>
+    </div>
+
+    <div class="feedback-bar" id="feedbackBar">
+      Apretá <b>BOOT</b> (botón de arriba) o <b>PWR</b> (botón de abajo) en el borde derecho, o teclas A y B.
+    </div>
+  </div>
+
+  <!-- DERECHA: ESTILOS DE FLECHA ADAPTADOS A ESTA GEOMETRIA REAL -->
+  <div class="ctrl-col">
+
+    <div class="card">
+      <h2>1. Cómo señalar BOOT (→) y PWR (↘) desde la pantalla</h2>
+      <p>Como <b>BOOT</b> queda junto al borde derecho abajo y <b>PWR</b> queda todavía más abajo en el mentón, las flechas tienen que apuntar en <b>ángulo real</b>:</p>
+      <div class="style-grid">
+        <button class="opt-btn active" data-style="corner" type="button">
+          Estilo A — Flechas anguladas reales (→ arriba / ↘ abajo)
+          <small>Arriba-derecha-baja sale una flecha recta <b>→</b> hacia BOOT; abajo sale una flecha diagonal <b>↘</b> apuntando al botón PWR del mentón.</small>
+        </button>
+        <button class="opt-btn" data-style="minimap" type="button">
+          Estilo B — Mini-ícono de "2 botoncitos" + flechas → / ↘
+          <small>Cada opción dibuja los 2 botoncitos laterales pintando en negro el de arriba (BOOT) o el de abajo (PWR). ¡Cero texto necesario!</small>
+        </button>
+        <button class="opt-btn" data-style="strip" type="button">
+          Estilo C — Banda inferior limpia con 2 etiquetas → y ↘
+          <small>Deja el 75% superior de la pantalla libre para el dibujo gigante, y abajo pone las 2 opciones con flecha recta → (BOOT) y diagonal ↘ (PWR).</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Probalo en 3 escenas simples</h2>
+      <div class="style-grid">
+        <button class="opt-btn active" data-scene="huevo" type="button">
+          🥚 Huevito Sorpresa (BOOT golpea 1-2-3 ¡CRAC! / PWR huevo nuevo)
+        </button>
+        <button class="opt-btn" data-scene="dianoche" type="button">
+          ☀️ Día y Noche (BOOT cambia Día ↔ Noche / PWR cambia animal)
+        </button>
+        <button class="opt-btn" data-scene="animales" type="button">
+          🐾 Tu Modo Animales actual (BOOT suena 🔊 / PWR siguiente ►)
+        </button>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="opt-btn active" id="btnToggleLines" type="button">📏 Líneas guía externas: ON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 Clave de ergonomía que se ve en la foto</h2>
+      <div class="note-box">
+        Al estar <b>BOOT</b> justo en el borde inferior-derecho de la pantalla y <b>PWR</b> más abajo en el mentón, el truco visual más claro para un niño es combinar:
+        <br>1) <b>Dirección real de la flecha:</b> <b>→</b> apunta al botón que está al lado del borde; <b>↘</b> apunta hacia abajo-derecha al botón del mentón.
+        <br>2) <b>Orden vertical consistente:</b> siempre poner la acción de <b>BOOT arriba</b> y la de <b>PWR abajo</b> (o izquierda→ / derecha↘ con mini-ícono de 2 botones).
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const SPRITES_B64 = {"perro_a": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AD/////////////////////////AAAP///////////////////////4APAB///////////////////////gP//Af//////////////////////B///4H/////////////////////8H///+D/////////////////////4f////g/////////////////////h/////4f////////////////////D/////8P///////////////////+H/////+H///////////////////+P//////D///////////////////8fwf////j///////////////////4+AD////x///////////////////h4AB////4f/////////////////+BwAA////4H/////////////////8Dgfgf/w/8B/////////////////4Dg4wf/gf8A/////////////////wHB8YP/MP+Af////////////////hnBuIP/cP+If////////////////DHBsIP/MH+MP////////////////DGBgIP/AH/OH///////////////+HGBgIP/AH/OH///////////////+PPBwIf/AP/PD///////////////8PPA4Qf/gP/HD///////////////8OPAfg//w//Hj///////////////4ePgHAf////Dh///////////////4cfwAAAD///jh///////////////48f4AGMD///jx///////////////48f/A/IH///zw///////////////w8f///gP///zw///////////////w8f///gf///j4///////////////w8f///w////j4///////////////x+P///4////D4///////////////x+H//558//+H4///////////////x+D//ww4//+H4///////////////x/B//4AB//8P4///////////////x/g//8AD//wf4///////////////x/gH//HH/+Af4///////////////x/gB/////4Af4///////////////x/gAf////wAf4///////////////w/DgP////AMP4///////////////4+H+B///8H+Hw///////////////4cH/gf//gf/Dx///////////////4AP/4A/wB//AB///////////////8Af5+AAAH5/gD///////////////+A/wf4AB/g/4H////////////////D/gH+AH+Af+P//////////////////gAwAAwAf////////////////////wAAAAAAf////////////////////4AAAAAA/////////////////////+AAAAAH//////////////////////gAAAAf//////////////////////gAAAAf//////////////////////BwAA4P/////////////////////+D/AH+H/////////////////////8H+GH/D/////////////////////8P+PH/B/////////////////////4f+Yj/h/////////////////////4/+Yj/w/////////////////////w/+Jj/w/////////////////////x/+HH/4f////////////////////h//AH/4f////////////////////h//gP/8f////////////////////j//4//8P////////////////////D/////8P////////////////4f//D/////+P////////////////wP/4Hf9/7/uB////////////////gH/gGf8/z/mAf///////////////jH/AGP4/x/GAH///////////////jj+AGP4/x/GAD///////////////jj8HGP4/x/GOD///////////////xj4fGP4/x/GPh///////////////xx4fGP4/x/GPw///////////////xww/GP4/x/GPw///////////////44B/iP4/x/GP4f//////////////44B/iP4/x/Ef4f//////////////8eB/iP4/x/Ef4f//////////////8Ph/wP4/x/Af8f//////////////+Dj/wP4/x/A/8f///////////////Aj/wP4/x/A/8f///////////////wB/4P4/x/B/8f///////////////8B/4P4/x/B/4f///////////////+B/8P4/x/D/4f////////////////h/+P4/x/H/4f////////////////w/+P4/x/H/w/////////////////wAOP4/x/HAA/////////////////wACAA/wAEAA/////////////////gAAAA/wAAAAf////////////////A/gAAfgAAP4P////////////////D/wDgAAcA/8P////////////////D/4DkAAcg/+P////////////////B/gTkACcgf4P////////////////gAABgfgMAAAf////////////////wAAAA/wAAAA/////////////////8AHAB/4APAB//////////////////g/wH/+A/4P///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "perro_b": "///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAH////////////////////gAAAAAAB///////////////////+AAAAAAAA///////////////////+H//////wf//////////////////8f//////8f//////////////////4f//////8P//////////////////4///////+P//////////////////4///////+P//////////////////4///////+P//////////////////4///////+P//////////////////4+8////++P//////////////////4/4Z59zyeP//////////////////4+z554zyeP//////////////////48n554zyeP//////////////////48n57wzyeP//////////////////48gB7gzyeP//////////////////48vJzgT2eP//////////////////48mJzObn+P//////////8AD/////48gcHPYO+P//////////AAAP////4+x+P/8f+P/////////4APAB////4///////+P/////////gP//Af///4///////+P/////////B///4H///4///////+P////////8H///+D///4f//////+P////////4f////g///8f//////8f////////h/////4f//8H//////4f////////D/////8P//+APwAAAAA////////+H/////+H///AfwAAAAB///////+AP//////AD//w+AAAAAH///////4Afwf////gA//5gD////////////gA+AD////wAf/yAH////////////Ax4AB////44H/AB////////////8DxwAA////4+D+AP////////////4Pzgfgf/w/8fB+D/////////////wfjg4wf/gf8fg+f/////////////g/nB8YP/MP+fwf//////////////h/nBuIP/cP+P4P//////////////D/HBsIP/MH+P8H/////////////+H/GBgIP/AH/P+H/////////////8H/GBgIP/AH/P/D/////////////8P/PBwIf/AP/P/B/////////////4f/PA4Qf/gP/H/h/////////////4f+PAfg//w//H/w/////////////w/+PgHAf////D/w/////////////w/8fwAAAD///j/4/////////////h/8f4AGMD///j/4f////////////h/8f/A/IH///z/8f////////////j/4f///gP///x/8f////////////j/wf///gf///g/8f////////////j/gf///w////gf8P////////////j/AP///wf///AP+P////////////j+CH//4AA//+ED8P////////////j4GD//4AB//+GB8f////////////gAHB//4AB//8PgAf////////////gABg//8AD//wfwAf////////////wDxwH/+NH/+Af8A/////////////8P/4B//JP/4B///////////////////8Af/AP/wD////////////////P///gP/gf/AP////////////////P///+B///8H////////////////+P////gf//gf////////////////+fw///4A/wB/////////////////8fgf/5+AAAH5////////////////8fAP/wf4AB/g////////////////4/GP/gH+AH+Af///////////////4/GP/gAwAAwAf///////////////5/GP/wAAAAAAf///////////////4/OP/4AAAAAA////////////////8/OP/+AAAAAH////////////////8/OP//gAAAAf////////////////8+Of//gAAAAf////////////////8eOf//BwAA4P////////////////+eOf/+D/AH+H////////////////+eMf/8H+GH/D////////////////+eMf/8P+PH/B/////////////////+OP/4f+Yj/h/////////////////+OH/4/+Yj/w//////////////////HH/w/+Jj/w//////////////////DD/x/+HH/4f/////////////////jj/h//AH/4f/////////////////xx/h//gP/8f/////////////////ww/j//4//8P/////////////////44/D/////8P/////////////////4cPD/////+P/////////////////8cAHf9/7/uB/////////////////+PAGf8/z/mAf////////////////+HAGP4/x/GAH/////////////////AAGP4/x/GAD/////////////////gHGP4/x/GOD/////////////////4fGP4/x/GPh/////////////////4fGP4/x/GPw/////////////////w/GP4/x/GPw/////////////////x/iP4/x/GP4f////////////////h/iP4/x/Ef4f////////////////h/iP4/x/Ef4f////////////////h/wP4/x/Af8f////////////////j/wP4/x/A/8f////////////////j/wP4/x/A/8f////////////////h/4P4/x/B/8f////////////////h/4P4/x/B/4f////////////////h/8P4/x/D/4f////////////////x/+P4/x/H/4f////////////////w/+P4/x/H/w/////////////////wAOP4/x/HAA/////////////////wACAA/wAEAA/////////////////gAAAA/wAAAAf////////////////A/gAAfgAAP4P////////////////D/wDgAAcA/8P////////////////D/4DkAAcg/+P////////////////B/gTkACcgf4P////////////////gAABgfgMAAAf////////////////wAAAA/wAAAA/////////////////8AHAB/4APAB//////////////////g/wH/+A/4P///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "pato_a": "/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8P//////////////////////////wH//////////////////////////gD////////////////////////B/Dj///////////////////////8AfHx///////////////////////8AOHx///////////////////////8ACPj///////////////////////+ADPj////////////////////////4APH////////////////////////8AOH////////////////////////+IOP/////////////////////////EMP/////////////////////////EMf/////////////////////////gIP////////////////////////+AAB////////////////////////8AAAf///////////////////////wA8AH///////////////////////gf/4B///////////////////////A//+A//////////////////////+B///gf/////////////////////+D///wP/////////////////////8H///8H/////////////////////4P///+D/////////////////////wf//APD/////////////////////w///APB/////////////////////h/////h/////////////////////h/////w/////////////////////D/////w/////////////////////D///4/w/////////////////////D///gf4f////////////////////H///AP4f///////////////////+H///MH4f////////////////////H//+MH8f////////////////////H//+AH8P///////////////////+H//+AH8F////////////////////H///AP4AAf//////////////////D///gP4AAD//////////////////H///w/8AAA//////////////////H///////4AP/////////////////H/+f/////wP/////////////////D/+Z/////wH/////////////////H/85//8B+AH////////////////+H/4z//8AAAH////////////////+H/5j//+AAMH////////////////8H//n////xwP////////////////8P/////+AAAP////////////////4P/////4AAA/////////////////4f/////wAAB/////////////////w//////wAA//////////////////g//////4/////////////8//////B//////4/////////////4f////+D//////4f////////////4D////4H//////4f////////////8A////gP//////4f////////////+AP//+Af//////8P////////////+AD//4A///////8P/////////////CAf/AD///////8P/////////////hgHwAP///////8P/////////////h8AAB//wAf///+P/////////////w/AAP/wAAD///+H/////////////4fwB/4AAAB///+H/////////////4f8f/gAAAAf//+H/////////////8P///AA//wP//+H/////////////8H//+A///4P//+H/////////////4H//8D///8H//+H/////////////wP//4P///+H//+H/////////////Af//wf////D//+H/////////////B///w///z/D//+H////////////+D///h//+D/D//+H////////////+H///h/AAH/D//+H/////////////B///h/AAf/D//+P/////////////A///h////+H//8P/////////////gf//w////8H//8P/////////////wP//wf///4P//8P/////////////8H//4P///gf//8P/////////////+D//8D//+A///8f//////////////B//+AP9AB///4f//////////////h///AAAAD///4f//////////////w///wAAAP///4f//////////////w///8AAD////w///////////////4f//////////w///////////////4f//////////w///////////////8P//////////h///////////////8P//////////B///////////////8PwA/////wA+D///wA//////////+GAAD///+AAAH//+AAD//////+f/+AAAAf//wAAAH//wAAAf/////8D/+AAQAD/+AAQAD/+AAQAH/+f//8APAAP/gAPAAP/gAPAAf/gAXAP//+AAAD//8AAAD//8AAAD//8AAAP///gAAP///gAAP///gAAf///gAAf///8AD////8AD////8AD////8AD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+AH/////////////////////////wAAf/////////////////////h/+AEAH/////////////////////gPgB/8Afn///4Af///wf////////wAAP//gAD///AAB//+Af////////+AB///8AH//4AAAf/wA///////////////////+AP/wB8Af///////////////////4A//+AAB////////////////////4H///wAP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "pato_b": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////4AAAAAAAf///////////////////gAAAAAAAH///////////////////AAAAAAAAD//////////////////+AP/////4B//////////////8P//8H///////g//////////////wH//8P///////w//////////////gD//4f///////4f///////////B/Dj//4f///////8f//////////8AfHx//4f///////8f//////////8AOHx//4/3hffvwv8f//////////8ACPj//4//BfPHgv8f//////////+ADPj//4/2fffHPv8f///////////4APH//4/2ffeHPv8f///////////8AOH//4/0/fcmfv8f///////////+IOP//4/0/ecGfv8f////////////EMP//4/0/OYCfv8f////////////EMf//4/0xO5yY/8f////////////gIP//4f2Dg77Bv8f///////////+AAB//4///7////8f///////////8AAAf/4f///////8f///////////wA8AH/4f///////4f///////////gf/4B/8P///////4f///////////A//+A/8H///////w////////5//+B///gf+D///////B////////4f/+D///wP/AAAAAAAAB////////8H/8H///8H/gAFgAAAAH/////////B/4P///+D/wAHgAAAAP/////////w/wf//APD//+GB////////////4P8fw///APB//8AD////////////AD+Ph/////h//8AP///////////8AA/Hh/////w//4A////////////4AAPjD/////w//wD////////////wHwHzD///4/w//wf////////////wf8D/D///gf4f/5/////////////g/+B/H///AP4f4B/////////////h//A+H///MH4fAAP////////////h//wfH//+MH8cAAH///////////nh//4PH//+AH8AAAH///////////nh//8GH//+AH8AP+D///////////nw//+DH///AP4A/8H///////////Hw/z/DD///gPwD/gH//////////nHw/x/hH///w/wP+AP//////////nP4f4/gH/////w/gA///////////nP4f8/wH/+f//wIAD///////////mP8P8f4D/+Z//wAAP///////////GP8H+P4H/85//wAD////////////GP+H/H8H/4z//wAP////////////OP+D/n+H/5j//wH/////////////PH/B/j+D//n//wB/////////////HH/g/x/D/////wAP////////////nj/wf4/h/////wAB////////////jj/4P8fg/////w4Af///////////zz/4H+Pw/////weAD///////////zz/8D+Hw/////4HwB//////////8////B/H4f////4B+A//////////4f///g/j4f////4Afgf/////////4D///wfz8P////4ADwf/////////8A///4H/8P////4YAAf/////////+AP//8D/8P////8OAA//////////+AD//wB/+H////8PgB///////////CAf/AA/+H////8P8H///////////hgHwAA/+H////8P/////////////h8AAB5//P////+P/////////////w/AAP////////+H/////////////4fwB/////////+H/////////////4f8f/////////+H/////////////8P///////////+H/////////////8H///////////+H/////////////4H///////////+H/////////////wP///////////+H/////////////Af///////////+H/////////////B////////////+H////////////+D////////////+H////////////+H////////////+H/////////////B////////////+P/////////////A////////////8P/////////////gf///////////8P/////////////wP///////////8P/////////////8H///////////8P/////////////+D///////////8f//////////////B///////////4f//////////////h///////////4f//////////////w///////////4f//////////////w///////////w///////////////4f//////////w///////////////4f//////////w///////////////8P//////////h///////////////8P//////////B///////////////8PwA/////wA+D///wA//////////+GAAD///+AAAH//+AAD//////+f/+AAAAf//wAAAH//wAAAf/////8D/+AAQAD/+AAQAD/+AAQAH/+f//8APAAP/gAPAAP/gAPAAf/gAXAP//+AAAD//8AAAD//8AAAD//8AAAP///gAAP///gAAP///gAAf///gAAf///8AD////8AD////8AD////8AD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+AH/////////////////////////wAAf/////////////////////h/+AEAH/////////////////////gPgB/8Afn///4Af///wf////////wAAP//gAD///AAB//+Af////////+AB///8AH//4AAAf/wA///////////////////+AP/wB8Af///////////////////4A//+AAB////////////////////4H///wAP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "zorro_a": "/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+P//////////////////////////+P//////////////////////////8H//////////////////////////8D///+f/////////////////////8D///8P/////////////////////8B///4P/////////////////////8Q///4P/////////////////////8Y///wP/////////////////////8Uf//gP/////////////////////8UP//CP/////////////////////8SH//GP/////////////////////8TH/+IP/////////////////////8Rj/8CP/////////////////////4wh/4QP/////////////////////8wx/4iP/////////////////////4gQ/xCP/////////////////////4gIfhCP/////////////////////4gMfCCP/////////////////////4gGPECP/////////////////////4gCGECP/////////////////////4gDAICP/////////////////////4hwAACP/////////////////////4jwAACP/////////////////////4mAAAAP/////////////////////4gAAAAP/////////////////////4AAAAAH/////////////////+H//4AAAH4B/////////////////4D//wAAAP8A/////////////////gD//4AAAeOAf///////////////+Aj//8AAAfGAH///////////////8Hx//4AAA/CAA///////////////wfx//4AAAwCAAP//////////////g/x//wAAA4CAAD//////////////D/x//wAAAYGAAAP////////////8H/x//wAAAcMAAAAH///////////4P/x//xAAAP4AAADD///////////wf/x//x8AADwAABjD///////////w//4//x/wAAAAA/4D///////////h//x//x//AAAAf/4D///////////D//4//w///AA///8H//////////+H//x//4////////4H//////////+P//x//4//////8/AP//////////8f//x//8f/////8AA///////////4f//x//8P/////+AB///////////4///x//+H/////4Af///////////4///x///B/////AD////////////x///x///g////4A/////////////h///x///4P///AH/////////////jn+fz///8B//wA//////////////jD8Pj///+AAwAH//////////////gD4Hj///8AAAA///////////////ABwDj///4AAAH///////////////AAgAj///wAH/D///////////////AAAAD///gAP/j//////////////+AAAAD///AAH/x//////////////+AADAH//+AAH/x//////////////+AADAH//8AAH/4//////////////+AADAH//8AAH/4//////////////+AAGAH//4AAH/4//////////////+AAGAH//wAAH/4f/////////////8AAGAP//wAAH/8f/////////////8AAGAP//gAAH/8f/////////////8AAEAP//gAAH/8f/////////////8AAEAP//AAAH/8P/////////////8AAGAP//AAAH/+P/////////////8AAEAf/+AAAH/+P/////////////8AAEAf/+AAAH/+P/////////////8AYEAf/+AAAH/+P/////////////+AYGAf/8AAAP/+P/////////////+AYEAf/8AAAH/+P/////////////+AIEA//8AAAP/+P/////////////+AIGA//8AAAP//H/////////////+AMGAf/4AAAf//H/////////////+AMGAf/4AAAf//H/////////////+AMGAf/4AAAf//H//////////////AEAAf/4AAAP//H//////////////AGAAP/4AAAH//H//////////////AGAAP/4AAAP//H//////////////AGAAH/wAAAP//H//////////////gDAAH/wAAAP5/H//////////////gDAAB/wAAAP4/H//////////////gBgAA/wAOAP5/H//////////////wBgAAPwB/wP5/H//////////////wAwAAAwH/8P5/H//////////////4AYAAAAP/8P5/H//////////////8AYAAAAf//P5/H//////////////8AMAAAA///P5/H//////////////+AHAAAA///P5/H//////////////+ADgAAA///P5/H///////////////AAwAAB///P5/H///////////////gAeAAA///P5/H///////////////wAHwDA///P5/H///////////////4AA//A///P5/H///////////////8AAAAA///P5/H////////////////AAAAA///P5/H////////////////gAAAAf//H5/H////////////////4AAAAf//P5/H////////////////8AAAAP//EZhH/////////////////gAAAPwPAAAH/////////////////8AA+HADDgcH/////////////////////ADAPw/H/////////////////////gf4P5/H/////////////////////w/8Pw/H/////////////////////4/+GgSH/////////////////////4AAAAAH/////////////////////4AAAAAP///////////////////////4AAAf///////////////////////////////////////////////+AAAAAAAAAf//////////////////AAAAAAAAAf//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "zorro_b": "///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAf////////////////////wAAAAAAH////////////////////gAAAAAAB////////////////////D//////g///////////////////+P//////4////////////+//////8f//////8f///////////8f/////8f//////+P///////////4P/////4///////+P///////////4P/////4//zmwM/+P///////////4P/////4//5mzM//P///////////4H/////4/+ZOzs/+P///////////4H/////4/+8ezM//P///////////xD/////4/++ewM//P///////f///wD/////4/++ez8//P//////+H///wD/////4/++ez///P////5/+D///gD/////4/+eez8//P////h/+A///iB/////4/+f////+P////D//Af//iB/////4/+f/////P///8P//AH//gA/////4/+f////+P///4///GD//AA/////4///////+P///j///jg//EA/////8f//////+P///H/+fiwf/EEf////8f//////8f//+P/wPiMH+AEf////+P//////4f//8f/gHgGD+IAP////+H//////w///8/+CHxBA+IAP/////Af////4B///5/8PHxAweAAH///w/gfgAAAAD///z/wfHxAYMAAAP//gf4+AAAAAP///j/g/j4gGAAAAAAAYf98A////////n/D/j4gDAAAAAAAYP7wH////////P+H/j4gAAA/AAAAAf3Af///////+P8P/j4QAAB/gAAHgfsD////////+f4f/j8Q8ADwwAAPg/AP//////////w//j8Q4AD4QAA+D+B///////////x//j8IgAD4YAB4H+H///////////h//x+JAADYYAHgP/////////////D//j+IAADAYAeAP///////////8/H//z+MAADgQA4AH///////////8+P//j/AAABwwDgAH///////////8+P//z/AAAA/gOAeP///////////58f//h/AAAAeA+A/H///////////58f//j/gAAAAD+B/H///////////54///j/wAAAAH/A/D///////////z4///j/wAAAAf/wAD///////////zw///j/wAAAH//4AP///////////zxz/Pj/wAAB///wB////////////zxj+Hj/wAH////gH////////////ngB8Dj/wP/////Af////////////ngB4Bj/w/////+D/////////////ngAwAD/4/////4P/////////////ngAAAD/4/////gf/////////////nAAAwH/8f////B//////////////vAAAwD/8P///4D//////////////PAAAwH/+H///gP//////////////PAABgH//D//8Af//////////////PAABgH//gf/wAP//////////////PAABgH//wDwAEH//////////////PAABAH//8AAB/H//////////////PAABAH///AAH/D//////////////OAADAP///gAP/j//////////////PAADAP///AAH/x//////////////PAADAP//+AAH/x//////////////PAADAP//8AAH/4//////////////PAADAP//8AAH/4//////////////PAGCAP//4AAH/4//////////////OAGDAP//wAAH/4f/////////////PAGDAP//wAAH/8f/////////////PAGDAP//gAAH/8f//////////////AGDAP//gAAH/8f//////////////AGDAP//AAAH/8P//////////////ACDAP//AAAH/+P//////////////gCDAP/+AAAH/+P//////////////gDAAP/+AAAH/+P//////////////gDAAP/+AAAH/+P//////////////gDAAH/8AAAP/+P//////////////wDAAH/8AAAH/+P//////////////wBgAH/8AAAP/+P//////////////wBgAD/8AAAP//H//////////////4BgAB/4AAAf//H//////////////4AwAB/4AAAf//H//////////////8AwAA/4AAAf//H//////////////8AYAAf4AAAP//H//////////////+AYAAP4AAAH//H//////////////+AMAAH4AAAP//H///////////////AMAABwAAAP//H///////////////AGAAAQAAAP5/H///////////////gDAAAAAAAP4/H///////////////gBgAAAAOAP5/H///////////////wAwAAAB/wP5/H///////////////4AYAAAH/8P5/H///////////////8AOAAAP/8P5/H///////////////+ADgAAf//P5/H////////////////AA8AA///P5/H////////////////gAP/A///P5/H////////////////wAAfA///P5/H////////////////4AAAB///P5/H////////////////+AAAA///P5/H/////////////////gAAA///P5/H/////////////////4AAA///P5/H/////////////////+AAA///P5/H//////////////////4AA///P5/H////////////////////4f//H5/H////////////////////8f//P5/H////////////////////8P//EZhH////////////////////+PwPAAAH////////////////////+HADDgcH/////////////////////ADAPw/H/////////////////////gf4P5/H/////////////////////w/8Pw/H/////////////////////4/+GgSH/////////////////////4AAAAAH/////////////////////4AAAAAP///////////////////////4AAAf///////////////////////////////////////////////+AAAAAAAAAf//////////////////AAAAAAAAAf//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "sapo_a": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////4H////4H////////////////////gA////gA///////////////////+AAf//+AAf//////////////////8H4P//8H4P//////////////////4f+H//4f+H//////////////////4//D//4//D//////////////////x+Dj//xwfj//////////////////x4Bh//xgHh//////////////////jzgx//jcDx//////////////////j3gQAACeDx//////////////////jngQAACeBx//////////////////jjAQAACMBx//////////////////jgAR//iABx//////////////////jgAR//iABx//////////////////xwAR//xADx//////////////////x4Aj//xAHj//////////////////w8BD//wgPD//////////////////wfGH//4YeB//////////////////gH8P//8H8A//////////////////GAAf//+AAYf////////////////+PAA////AA8f////////////////8PwD/P8/wD+P////////////////8f//+H4f//+P////////////////4f//+H4f///H////////////////4////P8////H////////////////4//////////H////////////////4//////////H////////////////4//////////H////////////////4//////////H////////////////8f////////+H////////////////8P////////+P////////////////+P5//////n8P////////////////+H4f////+H4f/////////////////D+B////wPw//////////////////g/gB//gA/B//////////////////wP8AAAAH+D//////////////////8D/wAAD/wH//////////////////+A//////Af///////////////////gD////4B////////////////////8AH//8AH////////////////////8AAAAAAH////////////////////wYAAAAGD////////////////////g/4AAD/h//////////////////8AD//////wAP////////////////gAH//////4AB///////////////+AAP//////8AAf//////////////8D8f//////+HwH//////////////4P4f//gB//+H+D//////////////w/4P/8AAP/8D/B//////////////h/wP8A//CP8D/x//////////////D/wP8H//4P+D/w//////////////H/wP8P//+P+D/4/////////////+H/wP8f///H+D/8f////////////+P/wP8f///H+D/8f////////////+P/wP8f///H+D/8f////////////+P/4f8f///H+D/8f////////////+P/4f8////H+H/8f////////////+P/4f4////H+H/8f////////////+H/8f4////H+P/8f/////////////H/8f4////H+P/4f/////////////D/8f4////H/H/4//////////////AD8f4////j+HwA/////////////4AAcf4////D/GAAH////////////wAAEf4////j/EAAA////////////h/+Af4////D/Af/gH///////////H//gAAD//wCAB//4A//////////+H//gAAAAAAAAB//4wH/////////8D//AGAAAAAAYA//w+B/////////wAEgB/48AAPH/gBIB/w/////////h4AAB/8////H/wAAH/4f////////j+ABx/4////H/jgAf/+P////////H///4Pg////g+H////+P////////H//4AAAP///wAH////+P////////D////AP////8AAAAB/+P////////h////////////gAAAAAf////////w////////////gBgAAAf////////4P///////////8B/////////////+B////////////AP/////////////gH///////////4B/////////////8AP///////////Af/////////////gAH//////////AH/////////////+AAA///////QAAP//////////////+AAAAAAAAAAADv///////////////+AAAAAAAAAH///////////////////0AAAAAB////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "sapo_b": "///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////gAAAAAA////////////////////+AAAAAAAH///////////////////4AAAAAAAD///////////////////wf//////h///////////////////h///////w///////////////////j///////4f//////////////////H///////8f//////////////////H///////+P/////////////////+P///////+P/////////////////+P///////+P/////////////////+P4MDg+fDvP/////////////////+Pzs7OceZuP/////////////////+Oz87PdM/vP/////////////////+O38DfZM/vP/////////////////+O38HfZM/vP/////////////////+OzszOYG5vP/////////////////+O4MzgzmBvP/////////////////+O8d5x33HvP/////////////////+O///////+P/////////////////+O////////P/////////////////+P///////+P/////////////////+P///////+P//////////////////P///////+P//////////////////H///////8f//////////////////D///////8f//////////////////h///////4/////////4H////4H//w///////h/////////gA////gA//4P/////wD////////+AAf//+AAf/8fgAAAAAH////////8H4P//8H4P/+/AAAAAAf////////4f+H//4f+H/9+A//////////////4//D//4//D/78D//////////////x+Dj//xwfj/3wP//////////////x4Bh//xgHh/kA///////////////jzgx//jcDx/AH///////////////j3gQAACeDx+Af///////////////jngQAACeBx8B////////////////jjAQAACMBx8H////////////////jgAR//iABx8f////////////////jgAR//iABx//////////////////xwAR//xADx//////////////////x4Aj//xAHj//////////////////w8BD//wgPD//////////////////wfGH//4YeB//////////////////gH8P//8H8A//////////////////GAAf//+AAYf////////////////+PAA////AA8f////////////////8PwD/P8/wD+P////////////////8f//+H4f//+P////////////////4f//+H4f///H////////////////4////P8////H////////////////4//////////H////////////////4//////////H////////////////4//////////H////////////////4//////////H////////////////8f+f////+f+H////////////////8P+H////4f+P////////////////+P/gH//4B/8P////////////////+H/8AAAAH/4f/////////////////D//AAAAD/w//////////////////g//gAAAD/B//////////////////wP/wAAAH+D//////////////////8D/4AAAf4H//////////////////+A//gAD/Af///////////////////gD////4B////////////////////8AH//8AH////////////////////8AAAAAAH////////////////////wYAAAAGD////////////////////g/wAAD/h//////////////////8AD/wAAB/wAP////////////////gAH/Af+A/4AB///////////////+AAP+D//wf8AAf//////////////8D8f8P//8P+HwH//////////////4P4f4f//+H+H+D//////////////w/4P4////D8D/B//////////////h/wPx////j8D/x//////////////D/wPx////j+D/w//////////////H/wPx////j+D/4/////////////+H/wPx////j+D/8f////////////+P/wPw7//3D+D/8f////////////+P/wP4Y//HH+D/8f////////////+P/4f4OD4cH+D/8f////////////+P/4f8DgB4H+H/8f////////////+P/4f4A//AH+H/8f////////////+H/8f4gAABH+P/8f/////////////H/8f44AAHH+P/4f/////////////D/8f4/AA/H/H/4//////////////AD8f4////j+HwA/////////////4AAcf4////D/GAAH////////////wAAEf4////j/EAAA////////////h/+Af4////D/Af/gH///////////H//gAAD//wCAB//4A//////////+H//gAAAAAAAAB//4wH/////////8D//AGAAAAAAYA//w+B/////////wAEgB/48AAPH/gBIB/w/////////h4AAB/8////H/wAAH/4f////////j+ABx/4////H/jgAf/+P////////H///4Pg////g+H////+P////////H//4AAAP///wAH////+P////////D////AP////8AAAAB/+P////////h////////////gAAAAAf////////w////////////gBgAAAf////////4P///////////8B/////////////+B////////////AP/////////////gH///////////4B/////////////8AP///////////Af/////////////gAH//////////AH/////////////+AAA///////QAAP//////////////+AAAAAAAAAAADv///////////////+AAAAAAAAAH///////////////////0AAAAAB////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "gato_a": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z//////z////////////////////Af////+A///////////////////+AP////8Af//////////////////+AH////4Af//////////////////8OD////wcP//////////////////8PB////g8P//////////////////8Pg////B+P//////////////////8Zwf//+DmP//////////////////4Y4P//8HGH//////////////////4YcP//8OCH//////////////////4YOH//4cCH//////////////////4YGH//4YCH//////////////////4ZjD//wwiH//////////////////4Zhh//hhiH//////////////////4Zwh//hjiH//////////////////4Z4QgADHiH//////////////////4Z8QAACPiH//////////////////4Z+AAAAfiH//////////////////4Z4ACQAHiH//////////////////4ZwB//wDiH//////////////////4ZAf//+AiH//////////////////4YB////gCH//////////////////4YH////4GH//////////////////4YP////8GH//////////////////8Qf/////AP//////////////////8A//////gP//////////////////8B//////wP//////////////////8D//////wP//////////////////8H8H//4P4P//////////////////8H4D//wH8P//////////////////8PzB//mD8P//////////////////8Png//PB+P//////////////////8fjA//GB+H//////////////////4fgA//AB+H//////////////////4fgA//AB/H////////////////+H4fgI//AR/H8f//////////////+AI/wB//gD/HAf///////////////AAf4B//wD/AA////////////////+AD8H//4P4AP/////////////////4A//////AD//////////////////4Q//////AH//////////////////8f//4H//+H//////////////////8P//8H//+H////////////////8AAB//8P//gAAP//////////////8AAB//+f//gAAP////////////////+H//+f//4P///////////////////D/+cOf/4f///////////////////A/+AEf/A///////////////////4A//AAf/AP/////////////////+AA//hx//AA/////////////////wB4P////+DAD////////////////Af8H////4H8A////////////////D/+B////wP/w///////////////////Af//+A//////////////////////AD//4A/////////////////////+AAH8AAf////////////////////8AAAAAAP////////////////////8PwAAB8P////////////////////8f+AAf+P////////////////////4f////+H////////////////////4f////+H////////////////////4//////H////////////////////w//////D////////////////////w//////D////////////////////x//////jwD//////////////////x//////jAA//////////////////h//////gAAf/////////////////h//////gH4H/////////////////j//////wf+D/////////////////j//////wf/h/////////////////D//////w8fx/////////////////D//////w4Hw/////////////////D8fxj+Pw4B4/////////////////D8fxj+Pw4B8f////////////////H8fxj+P48A8f////////////////H8fxj+P48AeP////////////////H8fxj+P4eAeP///////////////+H8fxj+P4PgOP////////////////H8fxj+P4PwOP////////////////H8fxj+P4DwOP////////////////H8fxj+P4BgOP////////////////H8fxj+P4wAeP////////////////H8fxj+P44AOP///////////////+H8fxj+P4cMeP////////////////H8fxj+P4/4eP////////////////H8fxj+P4f48f////////////////H8fxj+P4/w8f////////////////H8fxj+P4/h4f////////////////D8fxj+Pw/D4/////////////////D8fxj+Pw8Hx/////////////////D8fxj+PwgPh/////////////////j8fxj+PwA/D/////////////////h8fxj+PgD+H/////////////////h8fxj+Ph/8P/////////////////x8fxj+Pj/wf/////////////////w8fxj+PD/A//////////////////w8fxj+PD4D//////////////////4cfxj+OAAH//////////////////4MCBgQMAAf//////////////////8MCBgQMAH///////////////////+ADBgYAf/////////////////////ACBgQA//////////////////////AAAAAA///////////////////4AAAAAAAAAAB////////////////4AAAAAAAAAAB//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "gato_b": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////gAAAAAAAf//////////////////+AAAAAAAAH//////////////////8AAAAAAAAB//////////////////4f///////g//////////////////w////////w//////////////////h////////8f/////////////////j////////8P/////////////////H///3//fueP////////z//////z/H+Pxj4/PGeP////////Af////+A/HmHxj4/PGOP///////+AP////8AfHmHhjwfPGeP///////+AH////4AfH+DBjwfPGeP///////8OD////wcPHmABjwfPGeP///////8PB////g8PHiIZjiPPGeP///////8Pg////B+PHiMRjiPPGOP///////8Zwf//+DmPHiM5jgHPGeP///////4Y4P//8HGHHiP5jAHHH+P///////4YcP//8OCHHiP5jHHAOeP///////4YOH//4cCHHiPxjPjgMOP///////4YGH//4YCHHmPxiPj4+eP///////4ZjD//wwiHHnf73f3//+P///////4Zhh//hhiHj////////8P///////4Zwh//hjiHh////////8f///////4Z4QgADHiHx////////4f///////4Z8QAACPiHwf///////g////////4Z+AAAAfiH4D/gAAAAAB////////4Z4ACQAHiH+A/AAAAAAD////////4ZwB//wDiH/A8AAAAAAP////////4ZAf//+AiH/BwH//////////////4YB////gCH+DAf//////////////4YH////4GH8MD///////////////4YP////8GH4AP///////////////8Qf/////APgA////////////////8A//////gPAD////////////////8B//////wOAP////////////////8D//////wMA/////////////////8H//////4ID/////////////////8H+P//8f8AP/////////////////8P4D//wH8B//////////////////8PwB//gD+H//////////////////8fgQ//Ah+H//////////////////4fD4f+Hw+H//////////////////4eH8P8P4fH////////////////+H4eH8P8P4fH8f//////////////+AI/P+f+f8/HAf4//////////////AAf///////AA+Af/////////////+AD//////4AP4AP//////////////4A//////AD/gGH//////////////4Q//////AH+B/H//////////////8f//4H//+H8H/H//////////////8P//8H//+HwP+H////////////8AAB//8P//gAAPwP////////////8AAB//+f//gAAOAP//////////////+H//////4OCcA////////////////D//gA//4ePwP////////////////A//AA//A8Ph////////////////4A//AA//AIeD///////////////+AA//AA//AAeH///////////////wB4P/AA/+DAAf///////////////Af8H/AA/4HwAf///////////////D/+B/j5/wPxw///////////////////Afjx+A/zw///////////////////ADwD4A/jh/////////////////A+AAAAAAfjz////////////////+AMAAAAAAPjj////////////////8AAPwAAB8Pjj////////////////8cAf+AAf+Pjj////////////////4Mwf////+Hjj////////////////4MYf////+Hjz////////////////4mcP/////Hjx////////////////4j+H/////Djx////////////////4z/D/////Dx4////////////////4b/h/////jx4f///////////////8f/x/////jw8P///////////////8P/z/////h4+P///////////////+H///////h8eH////////////////H///////x8PD////////////////B///////x+Hj////////////////w///////w/Hj////////////////4P//////w/Dh////////////////8B///j+Pw/jx/////////////////AB//j+Pw/jx/////////////////AAf/j+P4/xx/////////////////GAf/j+P4/x5/////////////////H8//j+P4/xw////////////////+H///j+P4fx5/////////////////H///j+P4/xw/////////////////H///j+P4/x5/////////////////H///j+P4/hx/////////////////H///j+P4/jx/////////////////H///j+P4/jx////////////////+H///j+P4/Dh/////////////////H///j+P4/Hj/////////////////H///j+P4ePj/////////////////H///j+P48PH/////////////////H///j+P4weH/////////////////D///j+PwA+P/////////////////D///j+PwB8f/////////////////D///j+PwH4f/////////////////j///j+Pwfw//////////////////h///j+Ph/B//////////////////h///j+Ph8D//////////////////x///j+PjwH//////////////////w///j+PDAf//////////////////w///j+PAB///////////////////4f//j+OAH///////////////////4P//gQMAf///////////////////8P//gQMP////////////////////+D//gYAf/////////////////////AH+gQA//////////////////////AAAAAA///////////////////4AAAAAAAAAAB////////////////4AAAAAAAAAAB//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "leon_a": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wf/+B//8H///////////////////AH/4Af/wB//////////////////8AB/wAP/AAf/////////////////4PgDh+HAD4P/////////////////4/wAD/AAP+P/////////////////x4gAH/gAGPH/////////////////xgD8P/w/ADH/////////////////jgH+H/h/gDj/////////////////jAP/D/D/wBj/////////////////jAf/n/3/4Bj/////////////////jA//////8Bj/////////////////jg//////8Dj/////////////////xg//////4DH/////////////////wA//////gBH/////////////////4A//////AAP/////////////////4Y//4Af/34P/////////////////w8f/AAD//8P/////////////////h8f4AAAf/+H/////////////////j+/wH/gP//H/////////////////H//A//8D//j/////////////////H/+D///B//j/////////////////H/8P///w//j/////////////////H/4f///4f/j/////////////////H/wwH/gMP/j/////////////////H/hgD/AGH/j/////////////////j/jzz/nnH4H/////////////////h/H/////j4H/////////////////g/H8f/4/j8D/////////////////AePwH/gPx/h////////////////+EeP2H/sPx/w////////////////8O+PmD/MHx/4f///////////////8f8fgD/AH4/8f///////////////4/8fgD/AH4/+P///////////////4/8fwH/gP4/+P///////////////4/8fwB/AP4/+P///////////////4/8f8QAI/4/+P///////////////4/8f/4Af/4/+P///////////////4/8Af8A/54/+P///////////////8f8ef+A/4A/8f///////////////8P+P//B/9x/4f///////////////+H+Of/j/5x+w/////////////////D+Af/z/5x8B/////////////////geH/nzn8B8D/////////////////gfH/jjn/h+H/////////////////gPj/xCH/H/H/////////////////H/h/wAP+H/j/////////////////H/w/4Af8P/j/////////////////H/4f///4f/j/////////////////H/8P///w//j/////////////////H/+D///B//j/////////////////H//A//8D//j/////////////////j//wH/gP//H/////////////////h//4AAAf++H//////////////H//w///AAD/88P/////////////+Af/4fv/4Af/8Yf/////////////+AH/8AH/////8A//////////////+MD/+AH/////8B//////////////8eB//gf/////8H//////////////8Xh//4//////8f//////////////8Dw//4//////8f//////////////8Tw//8f///+/4///////////////8R4//8P/H/4/w///////////////8Y4//+H+H/4/h///////////////8c4///D8P/4/D///////////////8MY///gAP/wAH///////////////8OQ///wAH/gAP///////////////+CQ///8DD/DA////////////////+AR///8fh+H8f////////////////AD///4/wAP+P////////////////wD///w/4Af+H////////////////+D///x/+B//H////////////////+H///j/////j////////////////+H///h/9/f/D////////////////+H///A/4+P+B////////////////+H///A/4+P+B////////////////+H///A/4+P+B////////////////+H//+A/4+P+A/////////////////D//+I/4+P+I/////////////////D//+I/4+P+I/////////////////D//+I/4+P+I/////////////////h//+I/4+P+I/////////////////o//+I/4+P+I/////////////////w//4I/4+P+IP////////////////4f/gI/4+P+ID////////////////6P/AI/4+P+IB////////////////8H+CA/4+P+Ag////////////////+AcPA/4+P+B4f////////////////AAfA/4+P+B8P////////////////gA/A/4+P+B+P////////////////4A/g/4+P+D+H/////////////////h/g/4+P+D/H/////////////////x/w/4+P+H/H/////////////////x/w/4+P+H/H/////////////////x/4/4+P+P/H/////////////////x/4/4+P+P/H/////////////////w/4/4YP+P+H/////////////////4x4/4AP+OOP/////////////////4Q4/4AP+OEP/////////////////8A4/4AP+OAf/////////////////+A4mY+JmOA///////////////////AAiIAIiAB///////////////////gATAAEwAD///////////////////4ADAAAwAP////////////////////+AD/gA///////////////////////AH/wB///////////////////////wf/8H/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////", "leon_b": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+AAAAAAAH///////////////////4AAAAAAAB///////////////////gAAAAAAAAf//////////////////B///////4P//////////////////H///////+P////////////r////+P////////H////////////B////+P////////H///////////+A////8f////////j////////g//4Af/+D8f/hwOBwOfj///////+AP/wYP/4A8f/czmczmfj///////4AD/w8P/gAMfmfzmczmfj///////wfAHx+PgB8Efm/zmczmfj///////x/ADz/PAD/Ef+4QOBwOfj///////jwPBj/GDxHgf2+SeTye/j///////jAPgj/EHwBgfmeTOZzP/j///////HAPwD/APwBwfnMTmczmfj///////GAf4H/gf4Awfngzmczmfj///////GAf8H/g/4Awfn///////j///////GAf+H/h/4Awfn///////j///////HAf/f/7/4Bwf////////j///////jAP/////wBgf////////j///////jwP/////xHgf////////j///////w+P/////x9GP////////H///////wDP/////xAGP////////H//////+AAH/4Af/gABH///////+P//////8H4H/AAD/gfgB///////4P//////8f/v4AAAf3/4gD+AAAAAAf//////8f//wH/gP//44D+AAAAAB///////+f//A//8D//5+D+AAAAAH///////+P/+D///B//x+CD/////////////+P/8P///w//x8AP/////////////+H/4QH/gIf/h4A//////////////+D/wgD/AEP/BwD///////////////B/hzz/nmH+DgH///////////////g/j/////H8HAf///////////////wfH/////j4OB////////////////4PH4P/wfjwfH////////////////wePwH/gPx4PP///////////////4AePgD/AHx4Af///////////////wH+PhD/CHx/gP///////////////g/8fnz/Pn4/8H///////////////h/8fHx+Pj4/+H///////////mD//D/8fv7/f34//D///////////gAP+D/8f/5/f/4//B///////////wAD/H/8f/wAP/4//j///////////4eB+D/8f/4Af/4//B///////////4fA/B/8Af8A/54/+D///////////8Xw/g/8ef+A/4A/8H///////////8D4fwH+P//B/9x/gP///////////8R4f4AeOf/j/5x4Af///////////8Y8f/weAf+A/5x4P////////////8Mcf/4OH/4AP8Bwf////////////8OEf/wfH/xBH/h4P///////////8+HAf/g/j/iAj/H8H///////////8OB4f/B/h/CAh+H+D////////////xAA/+D/w/AAB8P/B////////////5gAf+H/4fB+B4f/h/////////////4Af+P/8PD/Bw//x//////////////8P+P/+Dn/jB//x//////////////8P+f//Ax/ED//5//////////////8H8f//wAAAP//4//////////////+H8f/v4AAAf3/4//////////////+H8H4H/AAD/gfg///////////////D+AAH/4Af/gAB///////////////D/wDP/////zAP///////////////h/++P/////x9////////////////h//+P/////x/////////////////g//+P/////x/////////////////w//+f/f/7/5/////////////////w//8f+H/h/4/////////////////w//8f8H/g/4/////////////////w//8f4H/gf4/////////////////wf/+PwD/APx/////////////////4f/+Pgj/EHx/////////////////4f/+PBj/GDx/////////////////8P//ADz/PAD/////////////////8P//AHx+PgD/////////////////8H//o/w8P+H/////////////////+H//w/wYP+H/////////////////+H//x/4Af/H/////////////////+H//j/+A//j/////////////////+H//h/9Bf/D//////////////////D//A/4qP+B//////////////////D//A/4+P+B//////////////////h//A/4+P+B//////////////////o/+A/4+P+A//////////////////wf+I/4+P+I//////////////////4f+I/4+P+I//////////////////8P+I/4+P+I//////////////////9H+I/4+P+I//////////////////+D+I/4+P+I///////////////////B4I/4+P+IP//////////////////ggI/4+P+ID//////////////////wAI/4+P+IB//////////////////4CA/4+P+Ag//////////////////8PA/4+P+B4f/////////////////4fA/4+P+B8P/////////////////4/A/4+P+B+P/////////////////w/g/4+P+D+H/////////////////x/g/4+P+D/H/////////////////x/w/4+P+H/H/////////////////x/w/4+P+H/H/////////////////x/4/4+P+P/H/////////////////x/4/4+P+P/H/////////////////w/4/4YP+P+H/////////////////4x4/4AP+OOP/////////////////4Q4/4AP+OEP/////////////////8A4/4AP+OAf/////////////////+A4mY+JmOA///////////////////AAiIAIiAB///////////////////gATAAEwAD///////////////////4ADAAAwAP////////////////////+AD/gA///////////////////////AH/wB///////////////////////wf/8H/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////"};
+const ANIMALS_LIST = ["perro", "pato", "zorro", "sapo", "gato", "leon"];
+const decoded = {};
+function getSprite(key) {
+  if (decoded[key]) return decoded[key];
+  const b64 = SPRITES_B64[key];
+  if (!b64) return null;
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  decoded[key] = arr;
+  return arr;
+}
+
+let arrowStyle = "corner"; // "corner" | "minimap" | "strip"
+let scene = "huevo";       // "huevo" | "dianoche" | "animales"
+let showLines = true;
+
+let eggTaps = 0;
+let eggAnimalIdx = 0;
+let isNight = false;
+let dnAnimalIdx = 2;
+let anIdx = 0;
+let frameB = false;
+
+const canvas = document.getElementById("epd");
+const ctx = canvas.getContext("2d", { alpha: false });
+const PAPER = [243, 242, 234];
+const INK   = [20, 20, 20];
+const fb = new Uint8Array(200 * 200);
+
+function fbClear(v = 0) { fb.fill(v ? 1 : 0); }
+function fbSet(x, y, v = 1) {
+  x = x | 0; y = y | 0;
+  if (x >= 0 && x < 200 && y >= 0 && y < 200) fb[y * 200 + x] = v ? 1 : 0;
+}
+function fbRect(x, y, w, h, v = 1) {
+  for (let yy = y; yy < y + h; yy++)
+    for (let xx = x; xx < x + w; xx++)
+      fbSet(xx, yy, v);
+}
+function fbStrokeRect(x, y, w, h, t = 1, v = 1) {
+  fbRect(x, y, w, t, v);
+  fbRect(x, y + h - t, w, t, v);
+  fbRect(x, y, t, h, v);
+  fbRect(x + w - t, y, t, h, v);
+}
+function fbLine(x0, y0, x1, y1, v = 1, thick = 1) {
+  x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+  const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  while (true) {
+    if (thick <= 1) fbSet(x0, y0, v);
+    else fbRect(x0 - Math.floor(thick / 2), y0 - Math.floor(thick / 2), thick, thick, v);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+function fbCircle(cx, cy, r, fill = false, v = 1, thick = 1.5) {
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) {
+      const d = Math.hypot(dx, dy);
+      if (fill ? d <= r : (d <= r && d >= r - thick)) fbSet(cx + dx, cy + dy, v);
+    }
+}
+function fbEllipse(cx, cy, rx, ry, fill = false, v = 1) {
+  for (let dy = -ry; dy <= ry; dy++)
+    for (let dx = -rx; dx <= rx; dx++) {
+      const n = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+      if (fill ? n <= 1.0 : (n <= 1.0 && n >= 0.84)) fbSet(cx + dx, cy + dy, v);
+    }
+}
+function fbTriangle(x1, y1, x2, y2, x3, y3, v = 1) {
+  const minX = Math.max(0, Math.floor(Math.min(x1, x2, x3)));
+  const maxX = Math.min(199, Math.ceil(Math.max(x1, x2, x3)));
+  const minY = Math.max(0, Math.floor(Math.min(y1, y2, y3)));
+  const maxY = Math.min(199, Math.ceil(Math.max(y1, y2, y3)));
+  const area = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const full = area(x1, y1, x2, y2, x3, y3);
+  if (full === 0) return;
+  for (let y = minY; y <= maxY; y++)
+    for (let x = minX; x <= maxX; x++) {
+      const w1 = area(x1, y1, x2, y2, x, y);
+      const w2 = area(x2, y2, x3, y3, x, y);
+      const w3 = area(x3, y3, x1, y1, x, y);
+      if (full > 0 ? (w1 >= 0 && w2 >= 0 && w3 >= 0) : (w1 <= 0 && w2 <= 0 && w3 <= 0)) fbSet(x, y, v);
+    }
+}
+
+const FONT = {
+  'A':["01110","10001","10001","11111","10001","10001","10001"],
+  'B':["11110","10001","10001","11110","10001","10001","11110"],
+  'C':["01111","10000","10000","01110","10000","10000","01111"],
+  'D':["11110","10001","10001","10001","10001","10001","11110"],
+  'E':["11111","10000","10000","11110","10000","10000","11111"],
+  'F':["11111","10000","10000","11110","10000","10000","10000"],
+  'G':["01111","10000","10000","10111","10001","10001","01111"],
+  'H':["10001","10001","10001","11111","10001","10001","10001"],
+  'I':["01110","00100","00100","00100","00100","00100","01110"],
+  'L':["10000","10000","10000","10000","10000","10000","11111"],
+  'M':["10001","11011","10101","10101","10001","10001","10001"],
+  'N':["10001","11001","10101","10011","10001","10001","10001"],
+  'O':["01110","10001","10001","10001","10001","10001","01110"],
+  'P':["11110","10001","10001","11110","10000","10000","10000"],
+  'R':["11110","10001","10001","11110","10100","10010","10001"],
+  'S':["01111","10000","10000","01110","00001","00001","11110"],
+  'T':["11111","00100","00100","00100","00100","00100","00100"],
+  'U':["10001","10001","10001","10001","10001","10001","01110"],
+  'V':["10001","10001","10001","10001","10001","01010","00100"],
+  'Z':["11111","00001","00010","00100","01000","10000","11111"],
+  '!':["00100","00100","00100","00100","00100","00000","00100"],
+  ' ':["00000","00000","00000","00000","00000","00000","00000"]
+};
+FONT['C'] = ["01111","10000","10000","10000","10000","10000","01111"];
+function drawText(str, x, y, scale = 1, v = 1, centerW = 0) {
+  const s = str.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const cw = 6 * scale;
+  const tw = s.length * cw - scale;
+  let ox = centerW ? Math.floor(x + (centerW - tw) / 2) : x;
+  for (let i = 0; i < s.length; i++) {
+    const g = FONT[s[i]] || FONT[' '];
+    for (let r = 0; r < 7; r++)
+      for (let c = 0; c < 5; c++)
+        if (g[r][c] === '1') fbRect(ox + c * scale, y + r * scale, scale, scale, v);
+    ox += cw;
+  }
+}
+
+function drawIcon(name, cx, cy, v = 1) {
+  if (name === "sound") {
+    fbRect(cx - 6, cy - 3, 4, 6, v);
+    fbTriangle(cx - 2, cy - 3, cx + 2, cy - 6, cx + 2, cy + 6, v);
+    fbTriangle(cx - 2, cy - 3, cx - 2, cy + 3, cx + 2, cy + 6, v);
+    fbLine(cx + 5, cy - 3, cx + 5, cy + 3, v, 1);
+    fbLine(cx + 7, cy - 5, cx + 7, cy + 5, v, 1);
+  } else if (name === "next") {
+    fbTriangle(cx - 5, cy - 5, cx - 5, cy + 5, cx + 2, cy, v);
+    fbRect(cx + 3, cy - 5, 2, 10, v);
+  } else if (name === "tap") {
+    fbLine(cx, cy - 6, cx, cy + 6, v, 2);
+    fbLine(cx - 6, cy, cx + 6, cy, v, 2);
+    fbLine(cx - 4, cy - 4, cx + 4, cy + 4, v, 1);
+    fbLine(cx - 4, cy + 4, cx + 4, cy - 4, v, 1);
+  } else if (name === "egg") {
+    fbEllipse(cx, cy, 4, 6, false, v);
+  } else if (name === "sun") {
+    fbCircle(cx, cy, 3, true, v);
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI / 4;
+      fbLine(cx + Math.cos(ang) * 5, cy + Math.sin(ang) * 5, cx + Math.cos(ang) * 7, cy + Math.sin(ang) * 7, v, 1);
+    }
+  } else if (name === "moon") {
+    fbCircle(cx, cy, 5, true, v);
+    fbCircle(cx + 3, cy - 2, 4, true, v ? 0 : 1);
+  }
+}
+
+function drawAnimal(animalId, dstX, dstY, scale = 1, isB = false, invert = false) {
+  const bytes = getSprite(`${animalId}_${isB ? 'b' : 'a'}`);
+  if (!bytes) return;
+  const W = 168, H = 128, rowBytes = 21;
+  const outW = Math.floor(W * scale), outH = Math.floor(H * scale);
+  for (let oy = 0; oy < outH; oy++) {
+    const sy = Math.floor(oy / scale);
+    const rowStart = sy * rowBytes;
+    for (let ox = 0; ox < outW; ox++) {
+      const sx = Math.floor(ox / scale);
+      const byte = bytes[rowStart + (sx >> 3)];
+      const isBlack = (byte & (0x80 >> (sx & 7))) === 0;
+      if (isBlack) fbSet(dstX + ox, dstY + oy, invert ? 0 : 1);
+    }
+  }
+}
+
+// Flecha horizontal recta hacia la derecha (para BOOT)
+function drawArrowRight(tipX, tipY, len = 15, head = 6, v = 1) {
+  fbTriangle(tipX, tipY, tipX - head, tipY - head, tipX - head, tipY + head, v);
+  fbRect(tipX - len, tipY - 2, len - head + 1, 5, v);
+}
+
+// Flecha diagonal hacia abajo-derecha ↘ (para PWR en el menton)
+function drawArrowDiagDownRight(tipX, tipY, len = 14, head = 7, v = 1) {
+  fbLine(tipX - len, tipY - len, tipX - 3, tipY - 3, v, 3);
+  fbTriangle(tipX, tipY, tipX - head - 1, tipY - 1, tipX - 1, tipY - head - 1, v);
+}
+
+// Mini-diagrama 1-bit de los 2 botones del costado derecho (arriba=BOOT, abajo=PWR)
+function drawTwoButtonGlyph(x, y, highlightTop, ink, bg) {
+  // Borde derecho simbolico de la carcasa
+  fbRect(x, y, 2, 22, ink);
+  // Boton superior (BOOT)
+  if (highlightTop) {
+    fbRect(x + 2, y + 2, 6, 7, ink);
+  } else {
+    fbStrokeRect(x + 2, y + 2, 6, 7, 1, ink);
+  }
+  // Boton inferior (PWR)
+  if (!highlightTop) {
+    fbRect(x + 2, y + 13, 6, 7, ink);
+  } else {
+    fbStrokeRect(x + 2, y + 13, 6, 7, 1, ink);
+  }
+}
+
+// ============================================================================
+// DIBUJO DE FLECHAS ADAPTADO A LA DISPOSICION REAL DE LA FOTO
+// BOOT = borde derecho inferior (~y=170..195) | PWR = menton abajo-derecha (↘)
+// ============================================================================
+function drawRealButtonGuides(bootMeta, pwrMeta, darkBg = false) {
+  const ink = darkBg ? 0 : 1;
+  const bg  = darkBg ? 1 : 0;
+
+  if (arrowStyle === "corner") {
+    // ESTILO A: Dos bloques en la zona inferior-derecha alineados al angulo real
+    // 1) BOOT: pestaña negra a la altura de BOOT (y=134..166) con flecha → al borde derecho
+    fbRect(130, 132, 70, 32, bg);
+    fbRect(132, 134, 68, 28, ink);
+    drawIcon(bootMeta.icon, 144, 148, bg);
+    drawText(bootMeta.short, 154, 145, 1, bg);
+    drawArrowRight(197, 148, 13, 5, bg);
+
+    // 2) PWR: pestaña blanca con doble borde en la esquina inferior-derecha (y=168..198) con flecha ↘ al menton
+    fbRect(114, 167, 85, 32, bg);
+    fbStrokeRect(115, 168, 83, 30, 2, ink);
+    drawIcon(pwrMeta.icon, 129, 183, ink);
+    drawText(pwrMeta.short, 141, 180, 1, ink);
+    drawArrowDiagDownRight(194, 195, 11, 6, ink);
+
+  } else if (arrowStyle === "minimap") {
+    // ESTILO B: Mini-diagrama de los 2 botoncitos (arriba pintado / abajo pintado) + flechas → y ↘
+    // Caja superior (BOOT = boton de arriba)
+    fbRect(120, 130, 80, 32, bg);
+    fbStrokeRect(122, 132, 76, 28, 2, ink);
+    drawTwoButtonGlyph(127, 135, true, ink, bg);
+    drawIcon(bootMeta.icon, 150, 146, ink);
+    drawText(bootMeta.short, 160, 143, 1, ink);
+    drawArrowRight(195, 146, 11, 5, ink);
+
+    // Caja inferior (PWR = boton de abajo en menton)
+    fbRect(120, 165, 80, 34, bg);
+    fbRect(122, 167, 76, 30, ink);
+    drawTwoButtonGlyph(127, 171, false, bg, ink);
+    drawIcon(pwrMeta.icon, 150, 182, bg);
+    drawText(pwrMeta.short, 160, 179, 1, bg);
+    drawArrowDiagDownRight(194, 194, 10, 5, bg);
+
+  } else {
+    // ESTILO C: Banda inferior limpia (y=164..199) con las 2 acciones y flechas → (BOOT) y ↘ (PWR)
+    fbRect(0, 163, 200, 37, bg);
+    fbRect(0, 163, 200, 2, ink);
+
+    // Izquierda-centro: PWR (boton de abajo, con flecha ↘ larga al menton)
+    // Derecha: BOOT (boton de arriba, pegado al borde derecho con flecha → directa!)
+    // Orden intuitivo: BOOT a la derecha tocando el borde con →, y debajo/izquierda PWR con ↘
+    fbRect(2, 167, 94, 30, bg);
+    fbStrokeRect(2, 167, 94, 30, 2, ink);
+    drawTwoButtonGlyph(7, 171, false, ink, bg);
+    drawIcon(pwrMeta.icon, 28, 182, ink);
+    drawText(pwrMeta.short, 39, 179, 1, ink);
+    drawArrowDiagDownRight(91, 193, 9, 5, ink);
+
+    fbRect(100, 167, 98, 30, ink);
+    drawTwoButtonGlyph(105, 171, true, bg, ink);
+    drawIcon(bootMeta.icon, 126, 182, bg);
+    drawText(bootMeta.short, 138, 179, 1, bg);
+    drawArrowRight(194, 182, 13, 5, bg);
+  }
+}
+
+function renderScene(flash = false) {
+  const darkBg = (scene === "dianoche" && isNight);
+  fbClear(darkBg ? 1 : 0);
+  const ink = darkBg ? 0 : 1;
+
+  // Desplazamos un poco la ilustracion hacia arriba-izquierda cuando las flechas ocupan esquina inf-der
+  const shiftX = (arrowStyle === "strip") ? 0 : -22;
+  const shiftY = (arrowStyle === "strip") ? -14 : -8;
+
+  if (scene === "huevo") {
+    drawText(eggTaps < 3 ? "TOCA EL HUEVO!" : "SORPRESA!", 0, 6, 1, 1, 200);
+    fbRect(0, 17, 200, 1, 1);
+
+    const cx = 100 + shiftX;
+    const cy = 96 + shiftY;
+
+    if (eggTaps < 3) {
+      const wobble = (eggTaps === 1) ? -4 : (eggTaps === 2 ? 4 : 0);
+      fbEllipse(cx + wobble, cy + 4, 34, 46, false, 1);
+      fbEllipse(cx + wobble, cy + 4, 32, 44, false, 1);
+      fbCircle(cx + wobble - 12, cy - 12, 4, false, 1);
+      fbCircle(cx + wobble + 13, cy + 14, 5, false, 1);
+      if (eggTaps >= 1) {
+        fbLine(cx + wobble - 16, cy - 4, cx + wobble - 3, cy + 4, 1, 2);
+        fbLine(cx + wobble - 3, cy + 4, cx + wobble + 8, cy - 4, 1, 2);
+      }
+      if (eggTaps >= 2) {
+        fbLine(cx + wobble + 8, cy - 4, cx + wobble + 19, cy + 7, 1, 2);
+        fbLine(cx + wobble - 3, cy + 4, cx + wobble - 8, cy + 18, 1, 2);
+        drawText("CRAC!", cx - 18, cy - 52, 1, 1);
+      }
+      for (let i = 0; i < 3; i++) {
+        fbCircle(cx - 14 + i * 14, cy + 60, 4, i < eggTaps, 1);
+      }
+    } else {
+      const anim = ANIMALS_LIST[eggAnimalIdx];
+      const sc = 0.78;
+      const w = Math.floor(168 * sc), h = Math.floor(128 * sc);
+      drawAnimal(anim, Math.floor(cx - w / 2), Math.floor(cy - h / 2 - 2), sc, true, false);
+      drawIcon("tap", cx - 40, cy - 38, 1);
+      drawIcon("tap", cx + 40, cy - 34, 1);
+      drawText(anim, Math.floor(cx - 46), cy + 52, 2, 1, 92);
+    }
+
+    drawRealButtonGuides(
+      { icon: eggTaps < 3 ? "tap" : "sound", short: eggTaps < 3 ? "TOC!" : "HOLA" },
+      { icon: "egg", short: "OTRO" },
+      false
+    );
+
+  } else if (scene === "dianoche") {
+    drawText(isNight ? "ES DE NOCHE!" : "ES DE DIA!", 0, 6, 1, ink, 200);
+    fbRect(0, 17, 200, 1, ink);
+
+    const cx = 100 + shiftX;
+    const cy = 100 + shiftY;
+    if (isNight) {
+      fbCircle(cx + 34, 36, 11, true, ink);
+      fbCircle(cx + 39, 33, 9, true, 1);
+      drawText("ZZZ", cx - 38, 32, 2, ink);
+    } else {
+      fbCircle(cx + 34, 36, 9, true, ink);
+      for (let a = 0; a < 8; a++) {
+        const ang = a * Math.PI / 4;
+        fbLine(cx + 34 + Math.cos(ang) * 12, 36 + Math.sin(ang) * 12, cx + 34 + Math.cos(ang) * 16, 36 + Math.sin(ang) * 16, ink, 2);
+      }
+    }
+
+    const anim = ANIMALS_LIST[dnAnimalIdx];
+    const sc = 0.78;
+    const w = Math.floor(168 * sc), h = Math.floor(128 * sc);
+    drawAnimal(anim, Math.floor(cx - w / 2), Math.floor(cy - h / 2 + 12), sc, !isNight, darkBg);
+
+    drawRealButtonGuides(
+      { icon: isNight ? "sun" : "moon", short: isNight ? "DIA" : "NOCH" },
+      { icon: "next", short: "OTRO" },
+      darkBg
+    );
+
+  } else {
+    const anim = ANIMALS_LIST[anIdx];
+    drawText("MODO ANIMALES", 0, 6, 1, 1, 200);
+    fbRect(0, 17, 200, 1, 1);
+
+    const cx = 100 + shiftX;
+    const cy = 92 + shiftY;
+    const sc = 0.80;
+    const w = Math.floor(168 * sc), h = Math.floor(128 * sc);
+    drawAnimal(anim, Math.floor(cx - w / 2), Math.floor(cy - h / 2), sc, frameB, false);
+    drawText(anim, Math.floor(cx - 46), cy + 54, 2, 1, 92);
+
+    drawRealButtonGuides(
+      { icon: "sound", short: "OIGO" },
+      { icon: "next", short: "MAS" },
+      false
+    );
+  }
+
+  // Volcar a canvas
+  const img = ctx.createImageData(200, 200);
+  const d = img.data;
+  for (let i = 0; i < 40000; i++) {
+    const c = fb[i] ? INK : PAPER;
+    const p = i * 4;
+    d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+
+  if (flash) {
+    canvas.classList.add("epd-flash");
+    setTimeout(() => canvas.classList.remove("epd-flash"), 90);
+  }
+}
+
+// Audio sintetizado + WAV real
+let ac = null;
+function playTone(freq, dur = 0.14, wave = "triangle", slide = null) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ac) ac = new AC();
+  if (ac.state === "suspended") ac.resume();
+  const now = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = wave;
+  o.frequency.setValueAtTime(freq, now);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.14, now + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(now); o.stop(now + dur + 0.02);
+}
+function playAnimalSound(name) {
+  const a = new Audio(`../data/sounds/${name}.wav`);
+  a.play().catch(() => playTone(520, 0.25, "sine", 780));
+}
+
+function pressBoot() {
+  const el = document.getElementById("btnBoot");
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 110);
+  const fbBar = document.getElementById("feedbackBar");
+
+  if (scene === "huevo") {
+    if (eggTaps < 3) {
+      eggTaps++;
+      if (eggTaps < 3) {
+        playTone(260 + eggTaps * 120, 0.12, "square", 180);
+        fbBar.textContent = `🥚 ¡CRAC! Toque ${eggTaps}/3 con BOOT (botón superior). ¡Tocá otra vez!`;
+      } else {
+        const anim = ANIMALS_LIST[eggAnimalIdx];
+        playTone(523, 0.15, "triangle", 1046);
+        setTimeout(() => playAnimalSound(anim), 160);
+        fbBar.textContent = `🎉 ¡SORPRESA! ¡Nació un ${anim.toUpperCase()}!`;
+      }
+      renderScene(eggTaps === 3);
+    } else {
+      const anim = ANIMALS_LIST[eggAnimalIdx];
+      playAnimalSound(anim);
+      fbBar.textContent = `🐾 ¡${anim.toUpperCase()} saluda! Tocá PWR (botón de abajo) para otro huevo.`;
+    }
+  } else if (scene === "dianoche") {
+    isNight = !isNight;
+    playTone(isNight ? 420 : 520, 0.22, "sine", isNight ? 240 : 840);
+    fbBar.textContent = isNight ? "🌙 ¡NOCHE! (BOOT)" : "☀️ ¡DÍA! (BOOT)";
+    renderScene(true);
+  } else {
+    frameB = true;
+    const anim = ANIMALS_LIST[anIdx];
+    playAnimalSound(anim);
+    fbBar.textContent = `🔊 BOOT: reproduciendo ${anim.toUpperCase()}...`;
+    renderScene(false);
+    setTimeout(() => { frameB = false; renderScene(false); }, 950);
+  }
+}
+
+function pressPwr() {
+  const el = document.getElementById("btnPwr");
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 110);
+  const fbBar = document.getElementById("feedbackBar");
+
+  if (scene === "huevo") {
+    eggTaps = 0;
+    eggAnimalIdx = (eggAnimalIdx + 1) % ANIMALS_LIST.length;
+    playTone(440, 0.10, "sine", 580);
+    fbBar.textContent = "🥚 PWR (botón inferior): ¡huevo nuevo misterioso!";
+    renderScene(true);
+  } else if (scene === "dianoche") {
+    dnAnimalIdx = (dnAnimalIdx + 1) % ANIMALS_LIST.length;
+    playTone(390, 0.09, "triangle", 520);
+    fbBar.textContent = `🐾 PWR (botón inferior): personaje ${ANIMALS_LIST[dnAnimalIdx].toUpperCase()}.`;
+    renderScene(false);
+  } else {
+    anIdx = (anIdx + 1) % ANIMALS_LIST.length;
+    frameB = false;
+    playTone(460, 0.08, "triangle", 620);
+    fbBar.textContent = `➡️ PWR (botón inferior): siguiente animal (${ANIMALS_LIST[anIdx].toUpperCase()}).`;
+    renderScene(true);
+  }
+}
+
+document.getElementById("btnBoot").onclick = pressBoot;
+document.getElementById("btnPwr").onclick = pressPwr;
+
+document.querySelectorAll("[data-style]").forEach(btn => {
+  btn.onclick = () => {
+    arrowStyle = btn.dataset.style;
+    document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("active", b === btn));
+    renderScene(false);
+  };
+});
+
+document.querySelectorAll("[data-scene]").forEach(btn => {
+  btn.onclick = () => {
+    scene = btn.dataset.scene;
+    document.querySelectorAll("[data-scene]").forEach(b => b.classList.toggle("active", b === btn));
+    renderScene(true);
+  };
+});
+
+document.getElementById("btnToggleLines").onclick = (e) => {
+  showLines = !showLines;
+  document.getElementById("alignSvg").style.display = showLines ? "block" : "none";
+  e.target.classList.toggle("active", showLines);
+  e.target.textContent = showLines ? "📏 Líneas guía externas: ON" : "📏 Líneas guía externas: OFF";
+};
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "a" || k === "arrowup") { e.preventDefault(); pressBoot(); }
+  else if (k === "b" || k === "arrowdown") { e.preventDefault(); pressPwr(); }
+});
+
+renderScene(false);
+</script>
+</body>
+</html>

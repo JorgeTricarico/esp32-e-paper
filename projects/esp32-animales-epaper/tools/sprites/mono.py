@@ -320,7 +320,7 @@ def draw_uh_ah_text(draw: ImageDraw.ImageDraw, x0: float, y0: float) -> None:
     draw.ellipse(pt(ex - 1.2, y0 + 9.3) + pt(ex + 1.2, y0 + 11.7), fill=0)
 
 
-def draw_frame_b() -> Image.Image:
+def draw_frame_b(with_bubble: bool = True) -> Image.Image:
     img = Image.new("L", (W, H), 255)
     draw = ImageDraw.Draw(img)
     cx = 66.0
@@ -358,22 +358,23 @@ def draw_frame_b() -> Image.Image:
     # Lengüita blanca abajo dentro de la boca
     draw.ellipse(pt(cx - 3.2, 58.2) + pt(cx + 3.2, 61.5), fill=255)
 
-    # --- Burbuja de diálogo arriba a la derecha: "¡UH AH!" ---
-    bx0, by0, bx1, by1 = 97.0, 4.0, 165.0, 30.0
-    tail_bubble = [pt(108, 27), pt(100, 36), pt(117, 28)]
-    draw.polygon(tail_bubble, fill=255)
-    draw.rounded_rectangle(
-        pt(bx0, by0) + pt(bx1, by1),
-        radius=10 * SCALE,
-        fill=255,
-        outline=0,
-        width=int(round(2.8 * SCALE)),
-    )
-    draw.polygon(tail_bubble, fill=255)
-    draw_thick_curve(draw, [(108, 29), (100, 36), (117, 29)], width=2.8 * SCALE, fill=0)
-    draw.rounded_rectangle(pt(bx0 + 3, by0 + 3) + pt(bx1 - 3, by1 - 3), radius=8 * SCALE, fill=255)
+    if with_bubble:
+        # --- Burbuja de diálogo arriba a la derecha: "¡UH AH!" ---
+        bx0, by0, bx1, by1 = 97.0, 4.0, 165.0, 30.0
+        tail_bubble = [pt(108, 27), pt(100, 36), pt(117, 28)]
+        draw.polygon(tail_bubble, fill=255)
+        draw.rounded_rectangle(
+            pt(bx0, by0) + pt(bx1, by1),
+            radius=10 * SCALE,
+            fill=255,
+            outline=0,
+            width=int(round(2.8 * SCALE)),
+        )
+        draw.polygon(tail_bubble, fill=255)
+        draw_thick_curve(draw, [(108, 29), (100, 36), (117, 29)], width=2.8 * SCALE, fill=0)
+        draw.rounded_rectangle(pt(bx0 + 3, by0 + 3) + pt(bx1 - 3, by1 - 3), radius=8 * SCALE, fill=255)
 
-    draw_uh_ah_text(draw, x0=104.0, y0=11.0)
+        draw_uh_ah_text(draw, x0=104.0, y0=11.0)
 
     return finalize_1bit(img)
 

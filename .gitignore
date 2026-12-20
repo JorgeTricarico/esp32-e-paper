@@ -15,5 +15,15 @@ test.txt
 projects/*/backup/*.bin
 projects/*/tools/voices/
 projects/*/tools/voice_cache/
+projects/*/tools/.song_cache/
+projects/*/tools/.wav_backup/
+projects/*/tools/.openmoji_cache/
+projects/*/tools/.abc_extra_audio_cache/
+projects/*/tools/songs_preview/
+projects/*/tools/voice_casting/
+projects/*/tools/abc_phrases_preview/
+projects/*/tools/abc_sfx_preview/
+projects/*/tools/abc_extra_sfx_preview/
+projects/*/tools/num_audio_preview/
 .pytest_cache/
 **/.pytest_cache/

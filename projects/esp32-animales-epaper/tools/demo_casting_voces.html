@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>Casting de Voces — ESP32 Animales, ABC y Números</title>
+<style>
+  :root {
+    --bg: #141614;
+    --panel: #1d211d;
+    --panel2: #272c27;
+    --border: #384038;
+    --text: #f3f2ea;
+    --muted: #c2c8be;
+    --accent: #f5b942;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 26px 20px 60px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 21px; color: var(--accent); }
+  header p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+  .player-bar {
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+    background: #171b17;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+  .now-playing { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .now-playing span { color: var(--accent); }
+  audio { height: 34px; width: 320px; max-width: 100%; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ref-card {
+    border-color: #6b5328;
+    background: #1a1915;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .card h2 { margin: 0; font-size: 16.5px; color: var(--text); }
+  .meta { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .ref-card .tag { color: #fde68a; border-color: #8a6a2a; }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .play-btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid #454f45;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .play-btn:hover { border-color: var(--accent); }
+  .play-btn.active {
+    background: #365314;
+    border-color: #84cc16;
+    color: #f7fee7;
+  }
+  .play-btn small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: #d4dad0;
+    margin-top: 3px;
+  }
+  .play-btn.active small { color: #ecfccb; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎙️ Casting de Voces Dulces para Todo el Dispositivo (12 kHz ADPCM)</h1>
+      <p>
+        Todas las muestras ya pasaron por la <b>compresión real IMA-ADPCM 4-bit @ 12 kHz</b> del ESP32, pero usando velocidades nativas de cada modelo (sin el filtro robótico <code>atempo</code>). Elegí la que más te guste para actualizar Números, Abecedario y Animales.
+      </p>
+    </header>
+
+    <div class="player-bar">
+      <div class="now-playing">Reproduciendo: <span id="nowLabel">Tocá cualquier botón para escuchar</span></div>
+      <audio id="player" controls></audio>
+    </div>
+
+    <div class="cards">
+      
+      <article class="card" id="card-kokoro_dora">
+        <div class="card-head">
+          <div>
+            <h2>Kokoro Dora (Neuronal Cálida · Natural)</h2>
+            <p class="meta">Kokoro-82M ef_dora · speed=0.92 nativo</p>
+          </div>
+          <span class="tag">CANDIDATA</span>
+        </div>
+        <p class="desc">Modelo neuronal local de alta naturalidad, cálido y expresivo, sin artefactos de velocidad.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/kokoro_dora_numeros.wav" data-label="Kokoro Dora (Neuronal Cálida · Natural) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/kokoro_dora_abc.wav" data-label="Kokoro Dora (Neuronal Cálida · Natural) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/kokoro_dora_animales.wav" data-label="Kokoro Dora (Neuronal Cálida · Natural) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+      <article class="card" id="card-piper_daniela">
+        <div class="card-head">
+          <div>
+            <h2>Daniela (Argentina · Piper High)</h2>
+            <p class="meta">Piper es_AR-daniela-high · length_scale=1.08</p>
+          </div>
+          <span class="tag">CANDIDATA</span>
+        </div>
+        <p class="desc">Voz argentina rioplatense femenina de alta definición corriendo local sin internet.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/piper_daniela_numeros.wav" data-label="Daniela (Argentina · Piper High) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/piper_daniela_abc.wav" data-label="Daniela (Argentina · Piper High) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/piper_daniela_animales.wav" data-label="Daniela (Argentina · Piper High) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+      <article class="card" id="card-piper_claude">
+        <div class="card-head">
+          <div>
+            <h2>Claude (Latina Dulce · Piper High)</h2>
+            <p class="meta">Piper es_MX-claude-high · length_scale=1.08</p>
+          </div>
+          <span class="tag">CANDIDATA</span>
+        </div>
+        <p class="desc">Voz femenina latinoamericana suave y pausada, muy clara para niños chicos.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/piper_claude_numeros.wav" data-label="Claude (Latina Dulce · Piper High) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/piper_claude_abc.wav" data-label="Claude (Latina Dulce · Piper High) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/piper_claude_animales.wav" data-label="Claude (Latina Dulce · Piper High) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+      <article class="card" id="card-gtts_es_us_clean">
+        <div class="card-head">
+          <div>
+            <h2>Google es-US (Limpio, sin atempo)</h2>
+            <p class="meta">Google TTS tl=es-US · sin filtro atempo</p>
+          </div>
+          <span class="tag">CANDIDATA</span>
+        </div>
+        <p class="desc">La voz femenina de Google Estados Unidos sin la distorsión robótica del atempo.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/gtts_es_us_clean_numeros.wav" data-label="Google es-US (Limpio, sin atempo) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_es_us_clean_abc.wav" data-label="Google es-US (Limpio, sin atempo) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_es_us_clean_animales.wav" data-label="Google es-US (Limpio, sin atempo) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+      <article class="card" id="card-gtts_es_419_clean">
+        <div class="card-head">
+          <div>
+            <h2>Google es-419 (Limpio, sin atempo)</h2>
+            <p class="meta">Google TTS tl=es-419 · sin filtro atempo</p>
+          </div>
+          <span class="tag">CANDIDATA</span>
+        </div>
+        <p class="desc">Misma voz latina actual pero sin el filtro atempo que la volvía metálica.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/gtts_es_419_clean_numeros.wav" data-label="Google es-419 (Limpio, sin atempo) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_es_419_clean_abc.wav" data-label="Google es-419 (Limpio, sin atempo) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_es_419_clean_animales.wav" data-label="Google es-419 (Limpio, sin atempo) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+      <article class="card ref-card" id="card-gtts_actual">
+        <div class="card-head">
+          <div>
+            <h2>Referencia Actual (gTTS + atempo)</h2>
+            <p class="meta">Audio actual grabado en el ESP32</p>
+          </div>
+          <span class="tag">ACTUAL</span>
+        </div>
+        <p class="desc">La voz actual del dispositivo (con filtro atempo) para comparar la mejora lado a lado.</p>
+        <div class="btn-grid">
+          <button type="button" class="play-btn" data-src="voice_casting/gtts_actual_numeros.wav" data-label="Referencia Actual (gTTS + atempo) · Números">▶ Números<small>Uno. Dos. Tres. Cuatro. Diez. Catorce. Veinticuatro. Treinta.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_actual_abc.wav" data-label="Referencia Actual (gTTS + atempo) · Abecedario">▶ Abecedario<small>A de avión. Eme de mono. Eñe de ñandú.</small></button><button type="button" class="play-btn" data-src="voice_casting/gtts_actual_animales.wav" data-label="Referencia Actual (gTTS + atempo) · Animales y Modos">▶ Animales y Modos<small>Perro. Elefante. Lechuza. Modo números.</small></button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+<script>
+const player = document.getElementById("player");
+const nowLabel = document.getElementById("nowLabel");
+const btns = Array.from(document.querySelectorAll(".play-btn"));
+
+btns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    btns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    nowLabel.textContent = btn.dataset.label;
+    player.src = btn.dataset.src;
+    player.currentTime = 0;
+    player.play().catch(() => {});
+  });
+});
+</script>
+</body>
+</html>

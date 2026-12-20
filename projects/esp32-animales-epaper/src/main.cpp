@@ -1,7 +1,10 @@
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <Preferences.h>
+#include <ctype.h>
 #include <esp_sleep.h>
 #include <driver/rtc_io.h>
+#include "soc/usb_serial_jtag_struct.h"
 #ifdef ENABLE_SD_FALLBACK
 #include <SD.h>
 #include <SPI.h>
@@ -14,7 +17,31 @@
 #include "input_manager.h"
 #include "ota_manager.h"
 #include "assets/animals_gfx.h"
+#include "assets/abc_gfx.h"
+#include "assets/abc_sfx.h"
+#include "assets/abc_phrases.h"
+#include "assets/abc_extra.h"
+#include "assets/abc_extra_sfx.h"
+#include "assets/num_gfx.h"
+#include "assets/songs_gfx.h"
 #include <WiFi.h>
+
+// Estado persistente entre Deep Sleeps (RTC RAM) y reinicios frios (NVS)
+static const uint32_t RTC_STATE_MAGIC = 0xABC20263UL;
+RTC_DATA_ATTR static uint32_t s_rtcMagic = 0;
+RTC_DATA_ATTR static uint8_t  s_rtcMode = MODE_ANIMALS;
+RTC_DATA_ATTR static uint8_t  s_rtcAnimalIdx = 0;
+RTC_DATA_ATTR static uint8_t  s_rtcAbcIdx = 0;
+RTC_DATA_ATTR static uint8_t  s_rtcNumIdx = 0;
+RTC_DATA_ATTR static uint8_t  s_rtcSongIdx = 0;
+RTC_DATA_ATTR static bool     s_rtcSpellMode = true;
+
+static AppMode s_bootMode = MODE_ANIMALS;
+static uint8_t s_bootAnimalIdx = 0;
+static uint8_t s_bootAbcIdx = 0;
+static uint8_t s_bootNumIdx = 0;
+static uint8_t s_bootSongIdx = 0;
+static bool    s_bootSpellMode = true;
 
 // Colas FreeRTOS entre tareas
 static QueueHandle_t s_eventQueue = nullptr;
@@ -29,13 +56,133 @@ struct AppEventMsg {
 };
 
 struct AudioCmd {
-    uint8_t animalIndex;
+    AppMode mode;
+    uint8_t itemIndex;
     bool spellLetters;
+    bool isModeSplash;
+    uint8_t abcSlot;
 };
+
+static AppMode sanitizeMode(uint8_t raw) {
+    if (raw == (uint8_t)MODE_ABC) return MODE_ABC;
+    if (raw == (uint8_t)MODE_NUMBERS) return MODE_NUMBERS;
+    if (raw == (uint8_t)MODE_SONGS) return MODE_SONGS;
+    return MODE_ANIMALS;
+}
+
+static void loadSavedState(AppMode &mode, uint8_t &animalIdx, uint8_t &abcIdx,
+                           uint8_t &numIdx, uint8_t &songIdx, bool &spellMode) {
+    if (s_rtcMagic == RTC_STATE_MAGIC) {
+        mode = sanitizeMode(s_rtcMode);
+        animalIdx = (ANIMAL_COUNT > 0) ? (uint8_t)(s_rtcAnimalIdx % ANIMAL_COUNT) : 0;
+        abcIdx = (ABC_COUNT > 0) ? (uint8_t)(s_rtcAbcIdx % ABC_COUNT) : 0;
+        numIdx = (NUM_COUNT > 0) ? (uint8_t)(s_rtcNumIdx % NUM_COUNT) : 0;
+        songIdx = (SONG_COUNT > 0) ? (uint8_t)(s_rtcSongIdx % SONG_COUNT) : 0;
+        spellMode = s_rtcSpellMode;
+        return;
+    }
+
+    mode = MODE_ANIMALS;
+    animalIdx = 0;
+    abcIdx = 0;
+    numIdx = 0;
+    songIdx = 0;
+    spellMode = true;
+
+    Preferences prefs;
+    if (prefs.begin("libro_cfg", true)) {
+        uint8_t m = prefs.getUChar("mode", (uint8_t)MODE_ANIMALS);
+        uint8_t a = prefs.getUChar("animal", 0);
+        uint8_t c = prefs.getUChar("abc", 0);
+        uint8_t n = prefs.getUChar("num", 0);
+        uint8_t sng = prefs.getUChar("song", 0);
+        bool s = prefs.getBool("spell", true);
+        prefs.end();
+
+        mode = sanitizeMode(m);
+        animalIdx = (ANIMAL_COUNT > 0) ? (uint8_t)(a % ANIMAL_COUNT) : 0;
+        abcIdx = (ABC_COUNT > 0) ? (uint8_t)(c % ABC_COUNT) : 0;
+        numIdx = (NUM_COUNT > 0) ? (uint8_t)(n % NUM_COUNT) : 0;
+        songIdx = (SONG_COUNT > 0) ? (uint8_t)(sng % SONG_COUNT) : 0;
+        spellMode = s;
+    }
+
+    s_rtcMagic = RTC_STATE_MAGIC;
+    s_rtcMode = (uint8_t)mode;
+    s_rtcAnimalIdx = animalIdx;
+    s_rtcAbcIdx = abcIdx;
+    s_rtcNumIdx = numIdx;
+    s_rtcSongIdx = songIdx;
+    s_rtcSpellMode = spellMode;
+}
+
+static void savePersistedState(AppMode mode, uint8_t animalIdx, uint8_t abcIdx,
+                               uint8_t numIdx, uint8_t songIdx, bool spellMode) {
+    s_rtcMagic = RTC_STATE_MAGIC;
+    s_rtcMode = (uint8_t)mode;
+    s_rtcAnimalIdx = animalIdx;
+    s_rtcAbcIdx = abcIdx;
+    s_rtcNumIdx = numIdx;
+    s_rtcSongIdx = songIdx;
+    s_rtcSpellMode = spellMode;
+
+    Preferences prefs;
+    if (prefs.begin("libro_cfg", false)) {
+        if (prefs.getUChar("mode", 255) != (uint8_t)mode) {
+            prefs.putUChar("mode", (uint8_t)mode);
+        }
+        if (prefs.getUChar("animal", 255) != animalIdx) {
+            prefs.putUChar("animal", animalIdx);
+        }
+        if (prefs.getUChar("abc", 255) != abcIdx) {
+            prefs.putUChar("abc", abcIdx);
+        }
+        if (prefs.getUChar("num", 255) != numIdx) {
+            prefs.putUChar("num", numIdx);
+        }
+        if (prefs.getUChar("song", 255) != songIdx) {
+            prefs.putUChar("song", songIdx);
+        }
+        if (!prefs.isKey("spell") || prefs.getBool("spell", !spellMode) != spellMode) {
+            prefs.putBool("spell", spellMode);
+        }
+        prefs.end();
+    }
+}
+
+static bool isUsbHostConnected() {
+    uint32_t sof1 = USB_SERIAL_JTAG.fram_num.sof_frame_index;
+    vTaskDelay(pdMS_TO_TICKS(10));
+    uint32_t sof2 = USB_SERIAL_JTAG.fram_num.sof_frame_index;
+    return sof1 != sof2;
+}
+
+static void buildLetterWavPath(char key, char *out, size_t len) {
+    if (key == '~') {
+        snprintf(out, len, "/letters/ny.wav");
+    } else {
+        char c = (char)tolower((unsigned char)key);
+        snprintf(out, len, "/letters/%c.wav", c);
+    }
+}
 
 static inline bool sendAppEvent(AppEventType type, int8_t letterIdx = -1, TickType_t waitTicks = 0) {
     AppEventMsg msg = {type, letterIdx};
     return (xQueueSend(s_eventQueue, &msg, waitTicks) == pdTRUE);
+}
+
+struct SongStageProgressCtx {
+    uint8_t nextStage;
+    const uint8_t *cuePct;
+};
+
+static void onSongVocalProgress(uint8_t pct, void *rawCtx) {
+    SongStageProgressCtx *ctx = static_cast<SongStageProgressCtx *>(rawCtx);
+    if (!ctx || !ctx->cuePct || s_abortAudio) return;
+    while (ctx->nextStage <= 3 && pct >= ctx->cuePct[ctx->nextStage]) {
+        sendAppEvent(EVT_SONG_STAGE, static_cast<int8_t>(ctx->nextStage), 0);
+        ctx->nextStage++;
+    }
 }
 
 static void abortableDelayMs(uint32_t ms) {
@@ -139,58 +286,273 @@ static void taskAudio(void *pvParameters) {
                 s_abortAudio = false;
                 audio.clearAbort();
             }
-            if (cmd.animalIndex < ANIMAL_COUNT && !s_abortAudio) {
-                const AnimalAsset &asset = ANIMALS[cmd.animalIndex];
-                log_i("Reproduciendo %s...", asset.audio_path);
-                if (cmd.spellLetters) {
-                    // Mantener el amplificador encendido desde el sonido inicial para que
-                    // la primera letra no sufra el soft-start del NS4150B.
-                    audio.beginSession();
-                }
-                audio.playWavFile(asset.audio_path);
 
-                if (cmd.spellLetters && !s_abortAudio) {
-                    abortableDelayMs(220);
-                    for (uint8_t i = 0; i < asset.letter_count && !s_abortAudio; i++) {
-                        char letterPath[32];
-                        snprintf(letterPath, sizeof(letterPath), "/letters/%c.wav", asset.letter_keys[i]);
-                        if (!LittleFS.exists(letterPath)) {
-                            log_w("Letra faltante, omitiendo: %s", letterPath);
-                            continue;
-                        }
-                        if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
-                        sendAppEvent(EVT_SPELL_LETTER, (int8_t)i, portMAX_DELAY);
-                        if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
-                        if (s_abortAudio) break;
-
-                        if (audio.playWavFile(letterPath) > 0 && !s_abortAudio) {
-                            abortableDelayMs(50);
-                        }
+            if (cmd.isModeSplash) {
+                if (!s_abortAudio) {
+                    if (cmd.mode == MODE_NUMBERS) {
+                        audio.playAdpcmFile("/nums/modo_numeros.adp");
+                    } else if (cmd.mode == MODE_SONGS) {
+                        audio.playAdpcmFile("/songs/modo_canciones.adp");
+                    } else {
+                        const char *splashWav = (cmd.mode == MODE_ABC) ? "/abc/modo_abc.wav" : "/abc/modo_animales.wav";
+                        audio.playWavFile(splashWav);
                     }
-                    if (!s_abortAudio) {
-                        // Resaltar toda la palabra completa (-2) al decir el nombre entero
-                        if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
-                        sendAppEvent(EVT_SPELL_LETTER, -2, portMAX_DELAY);
-                        if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
-                        if (!s_abortAudio) {
-                            abortableDelayMs(80);
-                            char namePath[32];
-                            snprintf(namePath, sizeof(namePath), "/names/%s.wav", asset.id);
-                            audio.playWavFile(namePath);
-                        }
+                }
+                continue;
+            }
 
-                        // Limpiar resaltado y repetir el sonido del animal al terminar la palabra
-                        if (!s_abortAudio) {
+            if (cmd.mode == MODE_SONGS) {
+                if (cmd.itemIndex < SONG_COUNT && !s_abortAudio) {
+                    const SongAsset &song = SONGS[cmd.itemIndex];
+                    log_i("Reproduciendo Cancion %s (voz + letras sincronizadas)...", song.id);
+                    audio.setVolume(88);
+                    audio.beginSession();
+
+                    sendAppEvent(EVT_SONG_STAGE, 0, 0);
+                    SongStageProgressCtx progCtx = {1, song.cue_pct};
+                    audio.playAdpcmFile(song.vocal_path, onSongVocalProgress, &progCtx);
+
+                    audio.endSession();
+                    audio.setVolume(98);
+                }
+            } else if (cmd.mode == MODE_NUMBERS) {
+                if (cmd.itemIndex < NUM_COUNT && !s_abortAudio) {
+                    uint8_t numVal = (uint8_t)(cmd.itemIndex + 1);
+                    log_i("Reproduciendo Numero %u (conteo=%d)...", (unsigned)numVal, (int)cmd.spellLetters);
+                    audio.beginSession();
+
+                    auto playNumIdx = [](uint8_t idx) {
+                        if (idx < NUM_COUNT && !s_abortAudio) {
+                            char numPath[24];
+                            snprintf(numPath, sizeof(numPath), "/nums/%u.adp", (unsigned)(idx + 1));
+                            audio.playAdpcmFile(numPath);
+                        }
+                    };
+
+                    if (!cmd.spellLetters || numVal == 1) {
+                        playNumIdx(cmd.itemIndex);
+                    } else if (numVal <= 10) {
+                        for (uint8_t step = 1; step <= numVal && !s_abortAudio; step++) {
                             if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
-                            sendAppEvent(EVT_SPELL_LETTER, -1, portMAX_DELAY);
+                            sendAppEvent(EVT_NUM_STEP, (int8_t)step, portMAX_DELAY);
                             if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
-                            if (!s_abortAudio) {
-                                abortableDelayMs(140);
-                                audio.playWavFile(asset.audio_path);
+                            if (s_abortAudio) break;
+                            playNumIdx((uint8_t)(step - 1));
+                            if (step < numVal && !s_abortAudio) {
+                                abortableDelayMs(70);
+                            }
+                        }
+                    } else {
+                        // 11..30: primero las decenas ("Diez" -> "Veinte" -> "Treinta") y luego las unidades sueltas
+                        uint8_t tens = (uint8_t)(numVal / 10);
+                        uint8_t units = (uint8_t)(numVal % 10);
+                        for (uint8_t t = 1; t <= tens && !s_abortAudio; t++) {
+                            uint8_t stepVal = (uint8_t)(t * 10);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_NUM_STEP, (int8_t)stepVal, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                            if (s_abortAudio) break;
+                            playNumIdx((uint8_t)(stepVal - 1));
+                            if ((t < tens || units > 0) && !s_abortAudio) {
+                                abortableDelayMs(110);
+                            }
+                        }
+                        for (uint8_t u = 1; u <= units && !s_abortAudio; u++) {
+                            uint8_t stepVal = (uint8_t)(tens * 10 + u);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_NUM_STEP, (int8_t)stepVal, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                            if (s_abortAudio) break;
+                            playNumIdx((uint8_t)(stepVal - 1));
+                            if (u < units && !s_abortAudio) {
+                                abortableDelayMs(70);
                             }
                         }
                     }
+
                     audio.endSession();
+                }
+            } else if (cmd.mode == MODE_ABC) {
+                if (cmd.itemIndex < ABC_COUNT && !s_abortAudio) {
+                    const AbcAsset &asset = ABC_ITEMS[cmd.itemIndex];
+                    uint8_t slot = cmd.abcSlot;
+                    if (slot >= ABC_SLOTS_PER_LETTER) slot = 0;
+                    log_i("Reproduciendo ABC %s (slot %u/3)...", asset.id, (unsigned)(slot + 1));
+                    audio.beginSession();
+
+                    if (slot == 0) {
+                        // Slot 0: frase natural completa "<Letra> de <Palabra>"
+                        // (DISP_PARTIAL_SPRITE_B ya invirtio la letra y dejo Frame A; si !spellLetters, ya marco ► PALABRA ◄)
+                        if (cmd.itemIndex < ABC_PHRASE_COUNT && !s_abortAudio) {
+                            const AbcPhraseAsset &phrase = ABC_PHRASES[cmd.itemIndex];
+                            if (phrase.adpcm_data != nullptr && phrase.adpcm_len > 0) {
+                                audio.playAdpcmProgmem(phrase.adpcm_data, phrase.adpcm_len,
+                                                       phrase.sample_count, ABC_PHRASE_SAMPLE_RATE);
+                            }
+                            audio.flushDma();
+                        }
+
+                        char namePath[32];
+                        if (asset.name_audio) {
+                            snprintf(namePath, sizeof(namePath), "%s", asset.name_audio);
+                        } else {
+                            snprintf(namePath, sizeof(namePath), "/names/%s.wav", asset.id);
+                        }
+
+                        // Sonido sincronizado con Frame B (letra vuelve a normal y el dibujo cobra vida)
+                        if (cmd.itemIndex < ABC_SFX_COUNT && !s_abortAudio) {
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_ABC_PHASE, 1, portMAX_DELAY);
+                            // 110 ms alinea el arranque del audio (~20 ms I2S) con el giro fisico del e-Ink (~120-150 ms)
+                            abortableDelayMs(110);
+                            if (!s_abortAudio) {
+                                const AbcSfxAsset &sfx = ABC_SFX[cmd.itemIndex];
+                                if (sfx.wav_path != nullptr && audio.fileExists(sfx.wav_path)) {
+                                    audio.playWavFile(sfx.wav_path);
+                                } else if (sfx.adpcm_data != nullptr && sfx.adpcm_len > 0) {
+                                    audio.playAdpcmProgmem(sfx.adpcm_data, sfx.adpcm_len, sfx.sample_count, ABC_SFX_SAMPLE_RATE);
+                                }
+                                audio.flushDma();
+                            }
+                            if (!s_abortAudio && s_epdReadySem) {
+                                xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(500));
+                            }
+                        }
+
+                        // Volver dibujo a Frame A y deletrear letra por letra (si esta activado)
+                        if (cmd.spellLetters && !s_abortAudio) {
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_ABC_PHASE, 0, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                            if (!s_abortAudio) {
+                                abortableDelayMs(120);
+                            }
+                            for (uint8_t i = 0; i < asset.letter_count && !s_abortAudio; i++) {
+                                char letterPath[32];
+                                buildLetterWavPath(asset.letter_keys[i], letterPath, sizeof(letterPath));
+                                if (!audio.fileExists(letterPath)) {
+                                    log_w("Letra faltante, omitiendo: %s", letterPath);
+                                    continue;
+                                }
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                                sendAppEvent(EVT_SPELL_LETTER, (int8_t)i, portMAX_DELAY);
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                                if (s_abortAudio) break;
+
+                                if (audio.playWavFile(letterPath) > 0 && !s_abortAudio) {
+                                    abortableDelayMs(50);
+                                }
+                            }
+                            if (!s_abortAudio) {
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                                sendAppEvent(EVT_SPELL_LETTER, -2, portMAX_DELAY);
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                                if (!s_abortAudio) {
+                                    abortableDelayMs(80);
+                                    audio.playWavFile(namePath);
+                                }
+                                if (!s_abortAudio) {
+                                    if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                                    sendAppEvent(EVT_SPELL_LETTER, -1, portMAX_DELAY);
+                                    if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                                }
+                            }
+                        }
+                    } else {
+                        // Slots 1 y 2: frase drenada + Frame B sincronizado con SFX (al terminar avanza al siguiente sin reproducir)
+                        const AbcExtraItem &ex = ABC_EXTRA[cmd.itemIndex][slot - 1];
+                        audio.playAdpcmFileSlice(ABC_EXTRA_PHRASE_PATH, ex.audio_off, ex.audio_len,
+                                                 ex.audio_samples, ABC_EXTRA_PHRASE_RATE);
+                        audio.flushDma();
+                        if (!s_abortAudio) {
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_ABC_PHASE, (int8_t)(slot * 4 + 1), portMAX_DELAY);
+                            abortableDelayMs(110);
+                        }
+                        if (!s_abortAudio) {
+                            if (ex.sfx_kind == ABC_EXTRA_SFX_ANIMAL && ex.sfx_idx < ANIMAL_COUNT) {
+                                const char *sp = ANIMALS[ex.sfx_idx].audio_path;
+                                if (sp != nullptr && audio.fileExists(sp)) {
+                                    audio.playWavFile(sp);
+                                }
+                            } else if (ex.sfx_kind == ABC_EXTRA_SFX_BASE && ex.sfx_idx < ABC_SFX_COUNT) {
+                                const AbcSfxAsset &sfx = ABC_SFX[ex.sfx_idx];
+                                if (sfx.wav_path != nullptr && audio.fileExists(sfx.wav_path)) {
+                                    audio.playWavFile(sfx.wav_path);
+                                } else if (sfx.adpcm_data != nullptr && sfx.adpcm_len > 0) {
+                                    audio.playAdpcmProgmem(sfx.adpcm_data, sfx.adpcm_len,
+                                                           sfx.sample_count, ABC_SFX_SAMPLE_RATE);
+                                }
+                            } else if (ex.sfx_kind == ABC_EXTRA_SFX_EXTRA && ex.sfx_idx < ABC_EXTRA_SFX_COUNT) {
+                                const AbcExtraSfxAsset &esfx = ABC_EXTRA_SFX[ex.sfx_idx];
+                                if (esfx.adpcm_data != nullptr && esfx.adpcm_len > 0) {
+                                    audio.playAdpcmProgmem(esfx.adpcm_data, esfx.adpcm_len,
+                                                           esfx.sample_count, ABC_EXTRA_SFX_SAMPLE_RATE);
+                                }
+                            }
+                            audio.flushDma();
+                        }
+                        if (!s_abortAudio && s_epdReadySem) {
+                            xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(500));
+                        }
+                    }
+
+                    audio.endSession();
+                }
+            } else {
+                if (cmd.itemIndex < ANIMAL_COUNT && !s_abortAudio) {
+                    const AnimalAsset &asset = ANIMALS[cmd.itemIndex];
+                    log_i("Reproduciendo %s...", asset.audio_path);
+                    if (cmd.spellLetters) {
+                        // Mantener el amplificador encendido desde el sonido inicial para que
+                        // la primera letra no sufra el soft-start del NS4150B.
+                        audio.beginSession();
+                    }
+                    audio.playWavFile(asset.audio_path);
+
+                    if (cmd.spellLetters && !s_abortAudio) {
+                        abortableDelayMs(220);
+                        for (uint8_t i = 0; i < asset.letter_count && !s_abortAudio; i++) {
+                            char letterPath[32];
+                            buildLetterWavPath(asset.letter_keys[i], letterPath, sizeof(letterPath));
+                            if (!audio.fileExists(letterPath)) {
+                                log_w("Letra faltante, omitiendo: %s", letterPath);
+                                continue;
+                            }
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_SPELL_LETTER, (int8_t)i, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                            if (s_abortAudio) break;
+
+                            if (audio.playWavFile(letterPath) > 0 && !s_abortAudio) {
+                                abortableDelayMs(50);
+                            }
+                        }
+                        if (!s_abortAudio) {
+                            // Resaltar toda la palabra completa (-2) al decir el nombre entero
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_SPELL_LETTER, -2, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                            if (!s_abortAudio) {
+                                abortableDelayMs(80);
+                                char namePath[32];
+                                snprintf(namePath, sizeof(namePath), "/names/%s.wav", asset.id);
+                                audio.playWavFile(namePath);
+                            }
+
+                            // Limpiar resaltado y repetir el sonido del animal al terminar la palabra
+                            if (!s_abortAudio) {
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                                sendAppEvent(EVT_SPELL_LETTER, -1, portMAX_DELAY);
+                                if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
+                                if (!s_abortAudio) {
+                                    abortableDelayMs(140);
+                                    audio.playWavFile(asset.audio_path);
+                                }
+                            }
+                        }
+                        audio.endSession();
+                    }
                 }
             }
             if (!s_abortAudio) {
@@ -207,26 +569,16 @@ static void taskInput(void *pvParameters) {
     pinMode(PIN_BTN_BOOT, INPUT_PULLUP);
     pinMode(PIN_BTN_PWR, INPUT_PULLUP);
 
-    ButtonDebouncer pwrBtn(true);
-    ButtonDebouncer bootBtn(true);
+    DualButtonManager btnMgr;
 
     while (true) {
         uint32_t now = millis();
         bool rawPwr = (digitalRead(PIN_BTN_PWR) == LOW);
         bool rawBoot = (digitalRead(PIN_BTN_BOOT) == LOW);
-        if (rawPwr && rawBoot) {
-            rawPwr = false;
-            rawBoot = false;
-        }
 
-        AppEventType evtPwr = pwrBtn.update(rawPwr, now, true);
-        if (evtPwr != EVT_NONE) {
-            sendAppEvent(evtPwr);
-        }
-
-        AppEventType evtBoot = bootBtn.update(rawBoot, now, false);
-        if (evtBoot != EVT_NONE) {
-            sendAppEvent(evtBoot);
+        AppEventType evt = btnMgr.update(rawPwr, rawBoot, now);
+        if (evt != EVT_NONE) {
+            sendAppEvent(evt);
         }
 
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -236,46 +588,123 @@ static void taskInput(void *pvParameters) {
 // ==============================================================================
 // CORE 1: task_display — Maquina de estados, framebuffer y refrescos EPD
 // ==============================================================================
+static void drawActiveModeScreen(AppMode m, uint8_t idx, uint8_t abcSlot = 0) {
+    if (m == MODE_ABC) {
+        epd.drawAbcScreen(idx, false, abcSlot);
+    } else if (m == MODE_NUMBERS) {
+        epd.drawNumScreen(idx, -1);
+    } else if (m == MODE_SONGS) {
+        epd.drawSongScreen(idx, 0, -1);
+    } else {
+        epd.drawAnimalScreen(idx, false);
+    }
+}
+
 static void taskDisplay(void *pvParameters) {
-    AppStateMachine fsm(ANIMAL_COUNT);
+    AppStateMachine fsm(ANIMAL_COUNT, ABC_COUNT, NUM_COUNT, SONG_COUNT);
+    fsm.setInitialState(s_bootMode, s_bootAnimalIdx, s_bootAbcIdx, s_bootSpellMode, s_bootNumIdx, s_bootSongIdx);
+
     uint32_t lastActivityMs = millis();
     uint32_t lastAwakeOtaMs = millis();
     uint32_t lastBattCheckMs = millis();
     uint32_t animStartMs = 0;
     bool animTimerSent = false;
+    uint8_t abcSlot = 0;
 
     while (true) {
         AppEventMsg msg = {EVT_NONE, -1};
         if (xQueueReceive(s_eventQueue, &msg, pdMS_TO_TICKS(50)) == pdTRUE) {
             AppEventType evt = msg.type;
             if (evt == EVT_NEXT_ANIMAL || evt == EVT_PLAY_ANIMAL ||
-                evt == EVT_TOGGLE_SPELL_MODE || evt == EVT_POWER_OFF) {
+                evt == EVT_TOGGLE_SPELL_MODE || evt == EVT_TOGGLE_MODE ||
+                evt == EVT_POWER_OFF || evt == EVT_AUDIO_DONE) {
                 lastActivityMs = millis();
             }
 
-            if (evt == EVT_SPELL_LETTER) {
-                epd.drawLetterHighlight(fsm.getCurrentAnimal(), msg.letterIdx);
-                epd.displayPartial();
+            if (evt == EVT_ABC_PHASE) {
+                if (fsm.getState() == STATE_ANIMATING && fsm.getMode() == MODE_ABC) {
+                    uint8_t phase = (uint8_t)msg.letterIdx;
+                    uint8_t slot = phase / 4;
+                    uint8_t sub = phase % 4;
+                    if (slot > 2) slot = 0;
+                    log_i("ABC_PHASE idx=%u slot=%u sub=%u", (unsigned)fsm.getCurrentAbc(), (unsigned)slot, (unsigned)sub);
+                    epd.drawAbcZone2(fsm.getCurrentAbc(), sub == 2, sub == 1, slot);
+                    if (sub >= 2) {
+                        epd.drawAbcLetterHighlight(fsm.getCurrentAbc(), (sub == 2) ? -2 : -1, slot);
+                        epd.displayPartialWindow(0, 22, EPD_WIDTH, EPD_HEIGHT - 22);
+                    } else {
+                        epd.displayPartialWindow(0, 22, EPD_WIDTH, 130);
+                    }
+                }
                 if (s_epdReadySem) {
                     xSemaphoreGive(s_epdReadySem);
                 }
                 continue;
             }
 
-            if (evt == EVT_NEXT_ANIMAL && fsm.getState() == STATE_ANIMATING) {
-                // Cancelar de inmediato el audio/deletreo en curso para pasar al siguiente animal
+            if (evt == EVT_NUM_STEP) {
+                if (fsm.getState() == STATE_ANIMATING && fsm.getMode() == MODE_NUMBERS) {
+                    epd.drawNumZone2(fsm.getCurrentNum(), msg.letterIdx);
+                    epd.displayPartialWindow(0, 22, EPD_WIDTH, 132);
+                }
+                if (s_epdReadySem) {
+                    xSemaphoreGive(s_epdReadySem);
+                }
+                continue;
+            }
+
+            if (evt == EVT_SONG_STAGE) {
+                if (fsm.getState() == STATE_ANIMATING && fsm.getMode() == MODE_SONGS) {
+                    uint8_t st = (msg.letterIdx < 0) ? 0 : (uint8_t)msg.letterIdx;
+                    if (st > 3) st = 3;
+                    epd.drawSongStage(fsm.getCurrentSong(), st);
+                    epd.drawSongFooter(fsm.getCurrentSong(), static_cast<int8_t>(st));
+                    epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                }
+                continue;
+            }
+
+            if (evt == EVT_SPELL_LETTER) {
+                if (fsm.getState() == STATE_ANIMATING) {
+                    if (fsm.getMode() == MODE_ABC) {
+                        epd.drawAbcLetterHighlight(fsm.getCurrentAbc(), msg.letterIdx);
+                    } else {
+                        epd.drawLetterHighlight(fsm.getCurrentAnimal(), msg.letterIdx);
+                    }
+                    epd.displayPartial();
+                }
+                if (s_epdReadySem) {
+                    xSemaphoreGive(s_epdReadySem);
+                }
+                continue;
+            }
+
+            bool abortPlay = (evt == EVT_PLAY_ANIMAL && (fsm.getMode() == MODE_SONGS || fsm.getMode() == MODE_ABC));
+            if ((evt == EVT_NEXT_ANIMAL || evt == EVT_TOGGLE_MODE || abortPlay) &&
+                fsm.getState() == STATE_ANIMATING) {
+                // Cancelar de inmediato el audio/deletreo/cancion en curso
                 s_abortAudio = true;
                 audio.requestAbort();
                 if (s_epdReadySem) xSemaphoreGive(s_epdReadySem);
             }
+            if (evt == EVT_NEXT_ANIMAL || evt == EVT_TOGGLE_MODE) {
+                abcSlot = 0;
+            }
 
             StepResult res = fsm.handleEvent(evt);
-            log_i("EVT=%u -> animal=%u (%s) action=%u",
-                  (unsigned)evt, (unsigned)res.animalIndex,
-                  ANIMALS[res.animalIndex].id, (unsigned)res.displayAction);
+            const char *itemId = (res.mode == MODE_ABC)
+                                     ? ((res.animalIndex < ABC_COUNT) ? ABC_ITEMS[res.animalIndex].id : "?")
+                                     : ((res.mode == MODE_NUMBERS)
+                                            ? "num"
+                                            : ((res.mode == MODE_SONGS)
+                                                   ? ((res.animalIndex < SONG_COUNT) ? SONGS[res.animalIndex].id : "?")
+                                                   : ((res.animalIndex < ANIMAL_COUNT) ? ANIMALS[res.animalIndex].id : "?")));
+            log_i("EVT=%u -> mode=%u item=%u (%s) action=%u",
+                  (unsigned)evt, (unsigned)res.mode, (unsigned)res.animalIndex,
+                  itemId, (unsigned)res.displayAction);
 
             if (res.triggerAudio) {
-                AudioCmd cmd = {res.animalIndex, fsm.isSpellModeEnabled()};
+                AudioCmd cmd = {res.mode, res.animalIndex, fsm.isSpellModeEnabled(), false, abcSlot};
                 xQueueSend(s_audioQueue, &cmd, 0);
                 animStartMs = millis();
                 animTimerSent = false;
@@ -284,7 +713,7 @@ static void taskDisplay(void *pvParameters) {
             switch (res.displayAction) {
                 case DISP_FULL_ANIMAL:
                     epd.setBatteryLevel(sampleBatteryLevel());
-                    epd.drawAnimalScreen(res.animalIndex, false);
+                    drawActiveModeScreen(res.mode, res.animalIndex, abcSlot);
                     epd.displayFull();
                     break;
 
@@ -293,31 +722,92 @@ static void taskDisplay(void *pvParameters) {
                         lastBattCheckMs = millis();
                         epd.setBatteryLevel(sampleBatteryLevel());
                     }
-                    epd.drawAnimalScreen(res.animalIndex, false);
+                    drawActiveModeScreen(res.mode, res.animalIndex, abcSlot);
                     epd.displayPartial();
                     break;
 
                 case DISP_PARTIAL_TOGGLE_SPELL:
                     epd.setSpellMode(fsm.isSpellModeEnabled());
-                    epd.drawAnimalScreen(res.animalIndex, false);
+                    savePersistedState(fsm.getMode(), fsm.getCurrentAnimal(), fsm.getCurrentAbc(),
+                                       fsm.getCurrentNum(), fsm.getCurrentSong(), fsm.isSpellModeEnabled());
+                    drawActiveModeScreen(res.mode, res.animalIndex, abcSlot);
                     epd.displayPartial();
                     break;
 
                 case DISP_PARTIAL_SPRITE_B:
-                    epd.drawAnimalSpriteOnly(res.animalIndex, true);
-                    epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
+                    if (res.mode == MODE_ABC) {
+                        // Tarjeta de letra invertida + dibujo del slot actual durante la frase
+                        epd.drawAbcZone2(res.animalIndex, true, false, abcSlot);
+                        if (abcSlot > 0 || !fsm.isSpellModeEnabled()) {
+                            epd.drawAbcLetterHighlight(res.animalIndex, -2, abcSlot);
+                        }
+                        epd.displayPartialWindow(0, 22, EPD_WIDTH, EPD_HEIGHT - 22);
+                    } else if (res.mode == MODE_NUMBERS) {
+                        // En modo rapido (o numero 1), resaltar de inmediato todas las manzanas/canastas (-2).
+                        // En conteo paso a paso (N>=2), EVT_NUM_STEP dibuja cada paso sincronizado con el audio.
+                        if (!fsm.isSpellModeEnabled() || res.animalIndex == 0) {
+                            epd.drawNumZone2(res.animalIndex, -2);
+                            epd.displayPartialWindow(0, 22, EPD_WIDTH, 132);
+                        }
+                    } else if (res.mode == MODE_SONGS) {
+                        // EVT_SONG_STAGE(0) dispara el refresco de parte 0 al iniciar el canto
+                    } else {
+                        epd.drawAnimalSpriteOnly(res.animalIndex, true);
+                        epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
+                    }
                     break;
 
                 case DISP_PARTIAL_SPRITE_A:
-                    epd.drawAnimalSpriteOnly(res.animalIndex, false);
-                    epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
+                    if (res.mode == MODE_ABC) {
+                        abcSlot = (uint8_t)((abcSlot + 1) % ABC_SLOTS_PER_LETTER);
+                        epd.drawAbcZone2(res.animalIndex, false, false, abcSlot);
+                        epd.drawAbcLetterHighlight(res.animalIndex, -1, abcSlot);
+                        epd.displayPartialWindow(0, 22, EPD_WIDTH, EPD_HEIGHT - 22);
+                    } else if (res.mode == MODE_NUMBERS) {
+                        epd.drawNumZone2(res.animalIndex, -1);
+                        epd.displayPartialWindow(0, 22, EPD_WIDTH, 132);
+                    } else if (res.mode == MODE_SONGS) {
+                        epd.drawSongStage(res.animalIndex, 0);
+                        epd.drawSongFooter(res.animalIndex, -1);
+                        epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                    } else {
+                        epd.drawAnimalSpriteOnly(res.animalIndex, false);
+                        epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
+                    }
                     break;
 
+                case DISP_MODE_SPLASH_AND_FULL: {
+                    savePersistedState(res.mode, fsm.getCurrentAnimal(), fsm.getCurrentAbc(),
+                                       fsm.getCurrentNum(), fsm.getCurrentSong(), fsm.isSpellModeEnabled());
+                    AudioCmd splashCmd = {res.mode, res.animalIndex, false, true, 0};
+                    xQueueSend(s_audioQueue, &splashCmd, 0);
+                    epd.drawModeSplash(res.mode);
+                    epd.displayPartial();
+                    vTaskDelay(pdMS_TO_TICKS(1050));
+                    epd.setBatteryLevel(sampleBatteryLevel());
+                    drawActiveModeScreen(res.mode, res.animalIndex, abcSlot);
+                    epd.displayFull();
+                    AppEventMsg junk;
+                    while (xQueueReceive(s_eventQueue, &junk, 0) == pdTRUE) {
+                        if (junk.type == EVT_POWER_OFF) {
+                            savePersistedState(fsm.getMode(), fsm.getCurrentAnimal(), fsm.getCurrentAbc(),
+                                               fsm.getCurrentNum(), fsm.getCurrentSong(), fsm.isSpellModeEnabled());
+                            enterDeepSleep(true);
+                        }
+                    }
+                    lastActivityMs = millis();
+                    break;
+                }
+
                 case DISP_SLEEP_SCREEN:
+                    savePersistedState(fsm.getMode(), fsm.getCurrentAnimal(), fsm.getCurrentAbc(),
+                                       fsm.getCurrentNum(), fsm.getCurrentSong(), fsm.isSpellModeEnabled());
                     enterDeepSleep(true);
                     break;
 
                 case DISP_DEEP_SLEEP_KEEP_SCREEN:
+                    savePersistedState(fsm.getMode(), fsm.getCurrentAnimal(), fsm.getCurrentAbc(),
+                                       fsm.getCurrentNum(), fsm.getCurrentSong(), fsm.isSpellModeEnabled());
                     enterDeepSleep(false);
                     break;
 
@@ -336,9 +826,14 @@ static void taskDisplay(void *pvParameters) {
             }
         }
 
-        // Ahorro de energia: 3 minutos de inactividad -> Deep Sleep
+        // Ahorro de energia: 3 minutos de inactividad -> Deep Sleep (omitir si hay host USB conectado)
         if (fsm.getState() == STATE_IDLE && (millis() - lastActivityMs) >= INACTIVITY_TIMEOUT_MS) {
-            sendAppEvent(EVT_INACTIVITY_TIMEOUT);
+            if (isUsbHostConnected()) {
+                log_i("Host USB activo: se evita auto-sleep por inactividad");
+                lastActivityMs = millis();
+            } else {
+                sendAppEvent(EVT_INACTIVITY_TIMEOUT);
+            }
         }
 
         // Si estuvo encendido durante la primera hora (intervalo=10 min), chequear OTA tambien despierto
@@ -402,13 +897,20 @@ void setup() {
     }
 #endif
 
-    // 3. Inicializar pantalla e-Paper con 1 Refresco Completo inicial
+    // 3. Restaurar estado guardado e inicializar pantalla e-Paper con 1 Refresco Completo
+    loadSavedState(s_bootMode, s_bootAnimalIdx, s_bootAbcIdx, s_bootNumIdx, s_bootSongIdx, s_bootSpellMode);
     pinMode(PIN_VBAT_ADC, INPUT);
     if (!epd.begin()) {
         log_e("Fallo inicializando EpdDriver!");
     } else {
         epd.setBatteryLevel(sampleBatteryLevel());
-        epd.drawAnimalScreen(0, false);
+        epd.setSpellMode(s_bootSpellMode);
+        uint8_t idx = (s_bootMode == MODE_ABC)
+                          ? s_bootAbcIdx
+                          : ((s_bootMode == MODE_NUMBERS)
+                                 ? s_bootNumIdx
+                                 : ((s_bootMode == MODE_SONGS) ? s_bootSongIdx : s_bootAnimalIdx));
+        drawActiveModeScreen(s_bootMode, idx);
         epd.displayFull();
     }
 

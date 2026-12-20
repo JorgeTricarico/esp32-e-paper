@@ -30,6 +30,7 @@ PORT = 8765
 
 sys.path.insert(0, str(ROOT_DIR / "tools"))
 import prepare_letters as pl  # noqa: E402
+import generate_abc_graphics as gag  # noqa: E402
 
 _PIPER_LOCK = threading.Lock()
 _PIPER_CACHE: dict[str, object] = {}
@@ -37,6 +38,7 @@ _KEY_LOCKS_GUARD = threading.Lock()
 _KEY_LOCKS: dict[tuple, threading.Lock] = {}
 
 ALLOWED_VOICES = {
+    "data_local": "Audios pre-generados en data/ (gTTS es-419 directo)",
     "gtts_es_419": "Google TTS (Latino / Mujer, voz única humana)",
     "gtts_es_es": "Google TTS (España / Mujer, voz única humana)",
     "es_MX-claude-high": "Piper Local: Claude (México / Mujer, voz única)",
@@ -44,7 +46,6 @@ ALLOWED_VOICES = {
     "es_MX-ald-medium": "Piper Local: Ald (México / Hombre, voz única)",
     "es_ES-davefx-medium": "Piper Local: Davefx (España / Hombre, voz única)",
     "sapi_helena": "Windows SAPI5: Microsoft Helena (España / Mujer)",
-    "spanishdict": "SpanishDict (Referencia: mezcla locutores H/M en origen)",
 }
 
 ALLOWED_STYLES = {
@@ -155,7 +156,7 @@ def build_manifest() -> dict:
     gfx_path = ROOT_DIR / "src" / "assets" / "animals_gfx.h"
     text = gfx_path.read_text(encoding="utf-8")
     table_m = re.search(r"static const AnimalAsset ANIMALS\[ANIMAL_COUNT\] = \{(.*?)\};", text, re.S)
-    names_map = dict(pl.NAME_ITEMS)
+    names_map = dict(pl.ALL_NAME_ITEMS)
     animals = []
     if table_m:
         pattern = re.compile(
@@ -172,24 +173,60 @@ def build_manifest() -> dict:
                 "sound": f"/data{audio_path}",
                 "sprite_a": f"/assets/custom_sprites/{aid}_a.png",
                 "sprite_b": f"/assets/custom_sprites/{aid}_b.png",
-                "letter_keys": list(lkeys),
+                "letter_keys": [("ny" if c == "~" else c) for c in lkeys],
                 "letter_x": lx,
                 "letter_w": lw,
             })
 
+    abc_items = []
+    for idx, (aid, glyph, word_upper, lkeys, reused) in enumerate(gag.ABC_ITEMS):
+        display_letter = "Ñ" if glyph == "~" else glyph
+        letter_key = "ny" if glyph == "~" else glyph.lower()
+        has_abc_sprite = (ROOT_DIR / "assets" / "abc_sprites" / f"{aid}_a.png").exists()
+        sprite_dir = "abc_sprites" if (has_abc_sprite or not reused) else "custom_sprites"
+        sfx_url = f"/data/sounds/{aid}.wav" if reused else f"/tools/abc_sfx_preview/{aid}.wav"
+        abc_items.append({
+            "id": aid,
+            "index": idx,
+            "letter": display_letter,
+            "glyph": glyph,
+            "letter_key": letter_key,
+            "is_vowel": display_letter in gag.VOWELS,
+            "reused": reused,
+            "name": word_upper,
+            "badge": f"/api/abc_badge?glyph={urllib.parse.quote(glyph)}",
+            "sfx_url": sfx_url,
+            "phrase_audio": f"/tools/abc_phrases_preview/{aid}.wav",
+            "letter_audio": f"/data/letters/{letter_key}.wav",
+            "name_audio": f"/data/names/{aid}.wav",
+            "sprite_a": f"/assets/{sprite_dir}/{aid}_a.png",
+            "sprite_b": f"/assets/{sprite_dir}/{aid}_b.png",
+            "letter_keys": [("ny" if c == "~" else c) for c in lkeys],
+        })
+
     voices = []
     for vid, label in ALLOWED_VOICES.items():
-        if vid.startswith("gtts_") or vid in ("spanishdict", "sapi_helena") or (ROOT_DIR / "tools" / "voices" / f"{vid}.onnx").exists():
+        if vid.startswith("gtts_") or vid in ("data_local", "spanishdict", "sapi_helena") or (ROOT_DIR / "tools" / "voices" / f"{vid}.onnx").exists():
             voices.append({"id": vid, "label": label})
 
     styles = [{"id": sid, "label": label} for sid, label in ALLOWED_STYLES.items()]
-    return {"animals": animals, "voices": voices, "styles": styles}
+    return {
+        "animals": animals,
+        "abc": abc_items,
+        "abc_clips": {
+            "de": "/data/abc/de.wav",
+            "modo_abc": "/data/abc/modo_abc.wav",
+            "modo_animales": "/data/abc/modo_animales.wav",
+        },
+        "voices": voices,
+        "styles": styles,
+    }
 
 
 def render_or_get_voice_wav(voice_id: str, kind: str, key: str, tempo: float, style: str = "natural") -> Path:
-    if voice_id not in ALLOWED_VOICES:
+    if voice_id not in ALLOWED_VOICES and voice_id != "spanishdict":
         raise ValueError(f"Voz no permitida: {voice_id}")
-    if kind not in ("letter", "name"):
+    if kind not in ("letter", "name", "abc"):
         raise ValueError(f"Tipo invalido: {kind}")
     if style not in ALLOWED_STYLES:
         style = "natural"
@@ -199,7 +236,13 @@ def render_or_get_voice_wav(voice_id: str, kind: str, key: str, tempo: float, st
     tempo = max(0.55, min(1.50, tempo))
     tempo_int = round(tempo * 100)
 
-    if voice_id == "spanishdict":
+    if kind == "abc":
+        p = ROOT_DIR / "data" / "abc" / f"{key}.wav"
+        if not p.exists():
+            raise FileNotFoundError(f"No existe {p.name}")
+        return p
+
+    if voice_id in ("data_local", "spanishdict"):
         p = ROOT_DIR / "data" / ("letters" if kind == "letter" else "names") / f"{key}.wav"
         if not p.exists():
             raise FileNotFoundError(f"No existe {p.name}")
@@ -214,7 +257,7 @@ def render_or_get_voice_wav(voice_id: str, kind: str, key: str, tempo: float, st
         if dst.exists() and dst.stat().st_size > 1000:
             return dst
 
-        items = dict(pl.LETTER_ITEMS if kind == "letter" else pl.NAME_ITEMS)
+        items = dict(pl.LETTER_ITEMS if kind == "letter" else pl.ALL_NAME_ITEMS)
         if key not in items:
             raise FileNotFoundError(f"Clave desconocida: {key}")
         spoken = items[key]
@@ -249,6 +292,13 @@ def render_or_get_voice_wav(voice_id: str, kind: str, key: str, tempo: float, st
         return dst
 
 
+def _image_to_png_bytes(img) -> bytes:
+    import io
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 class StudioHandler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -263,6 +313,14 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def send_bytes(self, code: int, content_type: str, data: bytes) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -281,24 +339,44 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json(200, build_manifest())
                 return
 
+            if parsed.path == "/api/abc_badge":
+                qs = urllib.parse.parse_qs(parsed.query)
+                glyph = qs.get("glyph", ["A"])[0]
+                if glyph == "ny":
+                    glyph = "~"
+                img = gag.render_badge_bitmap(glyph)
+                self.send_bytes(200, "image/png", _image_to_png_bytes(img))
+                return
+
             if parsed.path == "/api/audio":
                 qs = urllib.parse.parse_qs(parsed.query)
-                voice_id = qs.get("voice", ["gtts_es_419"])[0]
+                voice_id = qs.get("voice", ["data_local"])[0]
                 kind = qs.get("kind", ["letter"])[0]
                 key = qs.get("key", ["a"])[0]
                 tempo = float(qs.get("tempo", ["0.85"])[0])
                 style = qs.get("style", ["natural"])[0]
                 wav_path = render_or_get_voice_wav(voice_id, kind, key, tempo, style)
-                data = wav_path.read_bytes()
-                self.send_response(200)
-                self.send_header("Content-Type", "audio/wav")
-                self.send_header("Cache-Control", "no-store")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
+                self.send_bytes(200, "audio/wav", wav_path.read_bytes())
                 return
 
-            if parsed.path.startswith(("/tools/studio.html", "/assets/custom_sprites/", "/data/")):
+            if parsed.path.startswith("/assets/abc_sprites/"):
+                rel = parsed.path.lstrip("/")
+                target = ROOT_DIR / rel
+                if target.exists() and target.is_file():
+                    return super().do_GET()
+                m = re.fullmatch(r"assets/abc_sprites/([a-z0-9_]+)_(a|b)\.png", rel)
+                if m:
+                    aid, frame = m.groups()
+                    for idx, (item_id, glyph, _w, _lk, reused) in enumerate(gag.ABC_ITEMS):
+                        if item_id == aid:
+                            spr_a, spr_b = gag.load_abc_sprite_pair(aid, glyph, idx, reused=reused)
+                            img = spr_b if frame == "b" else spr_a
+                            self.send_bytes(200, "image/png", _image_to_png_bytes(img))
+                            return
+                self.send_json(404, {"error": "Sprite ABC no encontrado"})
+                return
+
+            if parsed.path.startswith(("/tools/studio.html", "/tools/abc_sfx_preview/", "/tools/abc_phrases_preview/", "/assets/custom_sprites/", "/data/")):
                 return super().do_GET()
 
             self.send_json(404, {"error": "Ruta no permitida"})

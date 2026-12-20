@@ -113,7 +113,7 @@ def main() -> int:
     # Pie sutil de portada
     draw.line([(16, 180), (183, 180)], fill=0, width=1)
     f_foot = load_font(10)
-    t3 = "15 PERSONAJES  •  VOZ Y LETRAS"
+    t3 = "ANIMALES  •  ABECEDARIO"
     b3 = draw.textbbox((0, 0), t3, font=f_foot)
     draw.text(((EPD_W - (b3[2] - b3[0])) // 2 - b3[0], 184 - b3[1]), t3, fill=0, font=f_foot)
 

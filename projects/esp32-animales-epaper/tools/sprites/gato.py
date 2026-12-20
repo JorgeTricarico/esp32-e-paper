@@ -232,7 +232,7 @@ def draw_miau_text(draw: ImageDraw.ImageDraw, x0: float, y0: float) -> None:
     draw.ellipse(pt(ex - 1.3, y0 + 9.8) + pt(ex + 1.3, y0 + 12.4), fill=0)
 
 
-def draw_frame_b() -> Image.Image:
+def draw_frame_b(with_bubble: bool = True) -> Image.Image:
     img = Image.new("L", (W, H), 255)
     draw = ImageDraw.Draw(img)
     cx = 72.0  # Mismo centro que Frame A
@@ -262,16 +262,17 @@ def draw_frame_b() -> Image.Image:
     # Lengüita blanca abajo dentro de la boca
     draw.ellipse(pt(cx - 2.5, 64.5) + pt(cx + 2.5, 67.2), fill=255)
 
-    # --- Burbuja de diálogo arriba a la derecha: "¡MIAU!" ---
-    bx0, by0, bx1, by1 = 102.0, 5.0, 164.0, 33.0
-    tail_bubble = [pt(113, 29), pt(99, 43), pt(123, 31)]
-    draw.polygon(tail_bubble, fill=255)
-    draw.rounded_rectangle(pt(bx0, by0) + pt(bx1, by1), radius=10 * SCALE, fill=255, outline=0, width=int(round(3.0 * SCALE)))
-    draw.polygon(tail_bubble, fill=255)
-    draw_thick_curve(draw, [(112, 32), (99, 43), (122, 32)], width=3.0 * SCALE, fill=0)
-    draw.rounded_rectangle(pt(bx0 + 3, by0 + 3) + pt(bx1 - 3, by1 - 3), radius=8 * SCALE, fill=255)
+    if with_bubble:
+        # --- Burbuja de diálogo arriba a la derecha: "¡MIAU!" ---
+        bx0, by0, bx1, by1 = 102.0, 5.0, 164.0, 33.0
+        tail_bubble = [pt(113, 29), pt(99, 43), pt(123, 31)]
+        draw.polygon(tail_bubble, fill=255)
+        draw.rounded_rectangle(pt(bx0, by0) + pt(bx1, by1), radius=10 * SCALE, fill=255, outline=0, width=int(round(3.0 * SCALE)))
+        draw.polygon(tail_bubble, fill=255)
+        draw_thick_curve(draw, [(112, 32), (99, 43), (122, 32)], width=3.0 * SCALE, fill=0)
+        draw.rounded_rectangle(pt(bx0 + 3, by0 + 3) + pt(bx1 - 3, by1 - 3), radius=8 * SCALE, fill=255)
 
-    draw_miau_text(draw, x0=108.5, y0=12.5)
+        draw_miau_text(draw, x0=108.5, y0=12.5)
 
     return finalize_1bit(img)
 

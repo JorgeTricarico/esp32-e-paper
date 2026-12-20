@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="data:," />
-<title>Studio — Libro de Animales ESP32 e-Paper</title>
+<title>Studio — Libro de Animales & Abecedario ESP32 e-Paper</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -20,7 +20,7 @@
   body {
     margin: 0; font-family: system-ui, -apple-system, sans-serif;
     background: var(--bg); color: var(--text);
-    display: grid; grid-template-columns: 250px 1fr 400px; height: 100vh;
+    display: grid; grid-template-columns: 270px 1fr 400px; height: 100vh;
   }
   @media (max-width: 1040px) {
     body { grid-template-columns: 1fr; height: auto; }
@@ -28,34 +28,77 @@
   aside, main, section { padding: 16px; overflow-y: auto; border-right: 1px solid var(--border); }
   section { border-right: none; }
   h1, h2, h3 { margin: 0 0 10px; font-weight: 700; }
-  h2 { font-size: 15px; color: var(--accent); }
+  h1 { font-size: 24px; }
+  h2 { font-size: 16px; color: var(--accent); }
   h3 { font-size: 14px; color: #e2e8f0; }
+
+  .mode-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 8px 6px; font-size: 12px; font-weight: 700; border-radius: 8px;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+  }
+  .mode-btn.active {
+    background: #1d4ed8; color: #fff; border-color: var(--accent);
+  }
+
   .animal-item {
     display: flex; align-items: center; justify-content: space-between;
     padding: 8px 10px; margin-bottom: 6px; border-radius: 8px;
-    background: var(--panel); border: 1px solid transparent; cursor: pointer;
+    background: var(--panel); border: 1px solid transparent; cursor: pointer; font-size: 13px;
   }
   .animal-item.active { border-color: var(--accent); background: #172554; }
   .badge { font-size: 11px; padding: 2px 6px; border-radius: 99px; background: #334155; color: var(--muted); }
   .badge.ok { background: #14532d; color: #86efac; }
+
+  /* Simulador fiel 200x200 (escala 1.2x -> 240x240) */
   .epd-sim {
     width: 240px; height: 240px; margin: 12px auto;
     background: #ffffff; color: #000000; border: 6px solid #475569; border-radius: 10px;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 6px 8px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    padding: 4px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    box-sizing: content-box;
   }
-  .epd-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; border-bottom: 1px solid #000; padding-bottom: 3px; }
-  .epd-sprite { width: 168px; height: 128px; image-rendering: pixelated; object-fit: contain; }
-  .epd-name { width: 100%; text-align: center; border-top: 1px solid #000; padding-top: 4px; font-size: 24px; font-weight: 900; letter-spacing: 3px; }
+  .epd-top {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; border-bottom: 1px solid #000; padding: 0 8px 3px;
+  }
+  .epd-zone2 {
+    width: 100%; height: 154px; display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+  }
+  .epd-zone2.abc-layout {
+    justify-content: flex-start;
+    padding-left: 9px; /* 8px * 1.2 */
+    gap: 0;
+  }
+  .epd-badge {
+    width: 67px; height: 154px; /* 56x128 * 1.2 */
+    image-rendering: pixelated; object-fit: contain;
+    display: none;
+  }
+  .epd-badge.visible { display: block; }
+  .epd-badge.inverted { filter: invert(1); }
+
+  .epd-sprite { width: 202px; height: 154px; image-rendering: pixelated; object-fit: contain; }
+  .epd-sprite.abc-sprite { width: 154px; height: 154px; } /* 128x128 * 1.2 */
+
+  .epd-name {
+    width: 100%; text-align: center; border-top: 1px solid #000; padding-top: 4px;
+    font-size: 24px; font-weight: 900; letter-spacing: 3px; min-height: 40px;
+  }
   .epd-name span { display: inline-block; padding-bottom: 3px; border-bottom: 4px solid transparent; }
+  .epd-name span.subtle-initial { border-bottom: 1px solid #000; }
   .epd-name span.active-letter { border-bottom-color: #000; }
+
   .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
   button {
     background: #2563eb; color: #fff; border: none; border-radius: 8px;
     padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 13px;
   }
   button.secondary { background: #334155; }
-  button.ok { background: #16a34a; }
+  button.ok { background: #15803d; }
   button.danger { background: var(--danger); }
   button.purple { background: #7c3aed; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -80,13 +123,18 @@
     background: #020617; border: 1px solid var(--border); border-radius: 8px;
     padding: 10px; font-size: 11px; overflow-x: auto; max-height: 190px; margin-top: 8px;
   }
-  .frames-row { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+  .frames-row { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
   .frame-card { background: #fff; color: #000; padding: 6px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: 700; }
-  .frame-card img { display: block; width: 168px; height: 128px; image-rendering: pixelated; }
+  .frame-card img { display: block; width: 168px; height: 128px; image-rendering: pixelated; object-fit: contain; }
+  .frame-card.abc img { width: 128px; height: 128px; }
 </style>
 </head>
 <body>
   <aside>
+    <div class="mode-tabs">
+      <button id="tabAnimals" class="mode-btn active" onclick="setMode('animals')">Animales (24)</button>
+      <button id="tabAbc" class="mode-btn" onclick="setMode('abc')">Abecedario (27)</button>
+    </div>
     <h2 id="listTitle">Personajes</h2>
     <div id="animalList"></div>
   </aside>
@@ -96,27 +144,42 @@
     <div class="epd-sim">
       <div class="epd-top">
         <span id="spellBadge">A̶</span>
-        <span id="dotsBadge">1/15</span>
-        <span>[|||]</span>
+        <span id="dotsBadge">1/24</span>
+        <span id="modeTag">ANIM</span>
       </div>
-      <img id="epdSprite" class="epd-sprite" src="" alt="sprite" />
+      <div id="epdZone2" class="epd-zone2">
+        <img id="epdBadge" class="epd-badge" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="badge" />
+        <img id="epdSprite" class="epd-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="sprite" />
+      </div>
       <div id="epdName" class="epd-name"></div>
     </div>
 
     <div id="playbackStatus" class="status-bar">Listo</div>
 
-    <div class="controls">
+    <div id="controlsAnimals" class="controls">
       <button onclick="playSoundOnly()">1. Sonido Animal</button>
       <button onclick="playLettersOnly()" class="ok">2. Letra por Letra</button>
       <button onclick="playWordOnly()" class="purple">3. Lectura de Palabra</button>
       <button onclick="playFullSpelling()" class="secondary">Todo Seguido</button>
       <button onclick="toggleFrame()" class="secondary">Frame A / B</button>
+      <button onclick="playModeClip('modo_animales')" class="secondary">Audio Modo Animales</button>
+      <button onclick="stopAudio()" class="danger">Detener</button>
+    </div>
+
+    <div id="controlsAbc" class="controls" style="display:none;">
+      <button id="btnAbcSfx" onclick="playAbcSfxOnly()">1. Sonido Imagen</button>
+      <button id="btnAbcPhrase" onclick="playAbcPhrase(false, true)" class="ok">A de Avión + Sonido</button>
+      <button id="btnAbcPhraseSpell" onclick="playAbcPhrase(true, true)" class="purple">Todo (Frase + Sonido + Deletreo)</button>
+      <button onclick="playAbcLetterOnly()" class="secondary">Solo Letra</button>
+      <button onclick="playWordOnly()" class="secondary">Solo Palabra</button>
+      <button onclick="toggleFrame()" class="secondary">Frame A / B</button>
+      <button onclick="playModeClip('modo_abc')" class="secondary">Audio Modo ABC</button>
       <button onclick="stopAudio()" class="danger">Detener</button>
     </div>
 
     <div class="frames-row">
-      <div class="frame-card">Frame A (Reposo)<img id="imgA" alt="Frame A" /></div>
-      <div class="frame-card">Frame B (Acción)<img id="imgB" alt="Frame B" /></div>
+      <div id="cardA" class="frame-card">Frame A (Reposo)<img id="imgA" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="Frame A" /></div>
+      <div id="cardB" class="frame-card">Frame B (Acción)<img id="imgB" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="Frame B" /></div>
     </div>
   </main>
 
@@ -157,7 +220,7 @@
       <h3>Ajustes (<span id="cfgAnimalName">-</span> o TODOS a la vez)</h3>
       <div class="field">
         <label>Estado</label>
-        <select id="animalStatus" onchange="saveAnimalNote()">
+        <select id="animalStatus" onchange="saveItemNote()">
           <option value="aprobado">Aprobado</option>
           <option value="ajustar_dibujo">Ajustar dibujo / animación</option>
           <option value="ajustar_sonido">Ajustar sonido</option>
@@ -166,7 +229,7 @@
       </div>
       <div class="field">
         <label>Estilo de animación Frame B</label>
-        <select id="animStyle" onchange="saveAnimalNote()">
+        <select id="animStyle" onchange="saveItemNote()">
           <option value="estandar">Estándar (actual)</option>
           <option value="quieto_solo_boca">Quieto (solo boca/expresión)</option>
           <option value="movimiento_suave">Movimiento suave</option>
@@ -174,10 +237,10 @@
       </div>
       <div class="field">
         <label>Notas (opcional)</label>
-        <textarea id="animalNotes" oninput="saveAnimalNote()" placeholder="Notas puntuales..."></textarea>
+        <textarea id="animalNotes" oninput="saveItemNote()" placeholder="Notas puntuales..."></textarea>
       </div>
       <div class="btn-row">
-        <button id="applyAllBtn" class="ok" onclick="applyToAllAnimals()">Aplicar Estado y Estilo a TODOS (15)</button>
+        <button id="applyAllBtn" class="ok" onclick="applyToAllItems()">Aplicar Estado y Estilo a TODOS</button>
       </div>
     </div>
 
@@ -192,8 +255,9 @@
   </section>
 
 <script>
-const STORAGE_KEY = "esp32_animales_studio_v3";
-let manifest = { animals: [], voices: [], styles: [] };
+const STORAGE_KEY = "esp32_animales_studio_v4";
+let manifest = { animals: [], abc: [], abc_clips: {}, voices: [], styles: [] };
+let curMode = "animals"; // "animals" | "abc"
 let curIdx = 0;
 let showFrameB = false;
 let currentAudio = null;
@@ -204,15 +268,28 @@ let playToken = 0;
 
 let state = {
   global: {
-    letter_voice: "gtts_es_419",
+    letter_voice: "data_local",
     letter_style: "natural",
     letter_tempo: 0.95,
     letter_pause_ms: 140,
-    word_voice: "gtts_es_419",
+    word_voice: "data_local",
     word_tempo: 0.84,
   },
-  animals: {}
+  animals: {},
+  abc: {}
 };
+
+function getActiveList() {
+  return curMode === "abc" ? (manifest.abc || []) : (manifest.animals || []);
+}
+
+function getActiveNotesMap() {
+  return curMode === "abc" ? state.abc : state.animals;
+}
+
+function getCurrentItem() {
+  return getActiveList()[curIdx] || null;
+}
 
 function setStatus(msg, isError = false) {
   const el = document.getElementById("playbackStatus");
@@ -253,10 +330,12 @@ function stopAudio(resetMsg = true) {
     res(false);
   }
   document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
+  document.getElementById("epdBadge").classList.remove("inverted");
   document.getElementById("spellBadge").textContent = "A̶";
   showFrameB = false;
-  if (manifest.animals[curIdx]) {
-    document.getElementById("epdSprite").src = manifest.animals[curIdx].sprite_a;
+  const item = getCurrentItem();
+  if (item) {
+    document.getElementById("epdSprite").src = item.sprite_a;
   }
   if (resetMsg) setStatus("Listo");
 }
@@ -320,6 +399,7 @@ async function init() {
       if (saved && saved.global) {
         Object.assign(state.global, saved.global);
         if (saved.animals) state.animals = saved.animals;
+        if (saved.abc) state.abc = saved.abc;
       }
     } catch {}
 
@@ -361,26 +441,65 @@ async function init() {
         state.animals[a.id] = { status: "aprobado", anim_style: "estandar", notes: "" };
       }
     });
+    (manifest.abc || []).forEach(a => {
+      if (!state.abc[a.id]) {
+        state.abc[a.id] = { status: "aprobado", anim_style: "estandar", notes: "" };
+      }
+    });
 
-    document.getElementById("listTitle").textContent = `Personajes (${manifest.animals.length})`;
-    renderList();
-    selectAnimal(0);
+    document.getElementById("tabAnimals").textContent = `Animales (${manifest.animals.length})`;
+    document.getElementById("tabAbc").textContent = `Abecedario (${(manifest.abc || []).length})`;
+    setMode("animals");
   } catch (e) {
     setStatus(`Error cargando manifest: ${e.message}`, true);
   }
 }
 
+function setMode(mode) {
+  stopAudio();
+  curMode = mode;
+  curIdx = 0;
+
+  const isAbc = mode === "abc";
+  document.getElementById("tabAnimals").classList.toggle("active", !isAbc);
+  document.getElementById("tabAbc").classList.toggle("active", isAbc);
+
+  document.getElementById("controlsAnimals").style.display = isAbc ? "none" : "flex";
+  document.getElementById("controlsAbc").style.display = isAbc ? "flex" : "none";
+
+  document.getElementById("epdZone2").classList.toggle("abc-layout", isAbc);
+  document.getElementById("epdBadge").classList.toggle("visible", isAbc);
+  document.getElementById("epdSprite").classList.toggle("abc-sprite", isAbc);
+  document.getElementById("cardA").classList.toggle("abc", isAbc);
+  document.getElementById("cardB").classList.toggle("abc", isAbc);
+  document.getElementById("modeTag").textContent = isAbc ? "ABC" : "ANIM";
+
+  const items = getActiveList();
+  document.getElementById("listTitle").textContent = isAbc
+    ? `Abecedario (${items.length})`
+    : `Personajes (${items.length})`;
+  document.getElementById("applyAllBtn").textContent = `Aplicar Estado y Estilo a TODOS (${items.length})`;
+
+  renderList();
+  if (items.length > 0) selectItem(0);
+}
+
 function renderList() {
   const list = document.getElementById("animalList");
   list.innerHTML = "";
-  manifest.animals.forEach((a, i) => {
-    const cfg = state.animals[a.id];
+  const items = getActiveList();
+  const notesMap = getActiveNotesMap();
+
+  items.forEach((a, i) => {
+    const cfg = notesMap[a.id] || { status: "aprobado", anim_style: "estandar", notes: "" };
     const div = document.createElement("div");
     div.className = "animal-item" + (i === curIdx ? " active" : "");
-    div.onclick = () => selectAnimal(i);
+    div.onclick = () => selectItem(i);
 
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = `${i + 1}. ${a.name}`;
+    nameSpan.textContent = curMode === "abc"
+      ? `${i + 1}. ${a.letter} — ${a.name}`
+      : `${i + 1}. ${a.name}`;
 
     const badge = document.createElement("span");
     badge.className = "badge" + (cfg.status === "aprobado" ? " ok" : "");
@@ -392,28 +511,39 @@ function renderList() {
   });
 }
 
-function selectAnimal(i) {
-  if (!manifest.animals[i]) return;
+function selectItem(i) {
+  const items = getActiveList();
+  if (!items[i]) return;
   stopAudio();
   curIdx = i;
-  const a = manifest.animals[i];
-  document.getElementById("curTitle").textContent = a.name;
+  const a = items[i];
+  const isAbc = curMode === "abc";
+
+  document.getElementById("curTitle").textContent = isAbc ? `${a.letter} — ${a.name}` : a.name;
   document.getElementById("cfgAnimalName").textContent = a.name;
   document.getElementById("imgA").src = a.sprite_a;
   document.getElementById("imgB").src = a.sprite_b;
   document.getElementById("epdSprite").src = a.sprite_a;
-  document.getElementById("dotsBadge").textContent = `${i + 1}/${manifest.animals.length}`;
+  document.getElementById("dotsBadge").textContent = `${i + 1}/${items.length}`;
+
+  if (isAbc) {
+    document.getElementById("epdBadge").src = a.badge;
+    const niceWord = a.name.charAt(0) + a.name.slice(1).toLowerCase();
+    document.getElementById("btnAbcPhrase").textContent = `${a.letter} de ${niceWord} + Sonido`;
+    document.getElementById("btnAbcPhraseSpell").textContent = `Todo (${a.letter} de ${niceWord} + Sonido + Deletreo)`;
+  }
 
   const nameDiv = document.getElementById("epdName");
   nameDiv.innerHTML = "";
   [...a.name].forEach((ch, idx) => {
     const sp = document.createElement("span");
     sp.id = `ltr_${idx}`;
+    if (isAbc && idx === 0) sp.classList.add("subtle-initial");
     sp.textContent = ch;
     nameDiv.appendChild(sp);
   });
 
-  const cfg = state.animals[a.id];
+  const cfg = getActiveNotesMap()[a.id] || { status: "aprobado", anim_style: "estandar", notes: "" };
   document.getElementById("animalStatus").value = cfg.status;
   document.getElementById("animStyle").value = cfg.anim_style;
   document.getElementById("animalNotes").value = cfg.notes;
@@ -423,9 +553,9 @@ function selectAnimal(i) {
 }
 
 function toggleFrame() {
-  if (!manifest.animals[curIdx]) return;
+  const a = getCurrentItem();
+  if (!a) return;
   showFrameB = !showFrameB;
-  const a = manifest.animals[curIdx];
   document.getElementById("epdSprite").src = showFrameB ? a.sprite_b : a.sprite_a;
 }
 
@@ -434,10 +564,23 @@ function onGlobalChanged() {
   updateJson();
 }
 
+function buildAudioUrl(voice, kind, key, tempo, style = "natural") {
+  return `/api/audio?voice=${encodeURIComponent(voice)}&kind=${encodeURIComponent(kind)}&key=${encodeURIComponent(key)}&tempo=${encodeURIComponent(tempo)}&style=${encodeURIComponent(style)}`;
+}
+
+async function playModeClip(clipKey) {
+  stopAudio();
+  const token = playToken;
+  const url = (manifest.abc_clips && manifest.abc_clips[clipKey]) || `/data/abc/${clipKey}.wav`;
+  await playWav(url, token);
+  if (token === playToken) setStatus("Listo");
+}
+
 async function playSoundOnly() {
   stopAudio();
   const token = playToken;
-  const a = manifest.animals[curIdx];
+  const a = getCurrentItem();
+  if (!a || !a.sound) return;
   document.getElementById("epdSprite").src = a.sprite_b;
   await playWav(a.sound, token);
   if (token === playToken) {
@@ -449,7 +592,8 @@ async function playSoundOnly() {
 async function playLettersOnly() {
   stopAudio();
   const token = playToken;
-  const a = manifest.animals[curIdx];
+  const a = getCurrentItem();
+  if (!a) return;
   const pauseMs = parseInt(document.getElementById("letterPause").value, 10);
   const voice = document.getElementById("letterVoice").value;
   const style = document.getElementById("letterStyle").value;
@@ -461,7 +605,7 @@ async function playLettersOnly() {
     document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
     const el = document.getElementById("ltr_" + i);
     if (el) el.classList.add("active-letter");
-    const url = `/api/audio?voice=${encodeURIComponent(voice)}&kind=letter&key=${encodeURIComponent(a.letter_keys[i])}&tempo=${encodeURIComponent(tempo)}&style=${encodeURIComponent(style)}`;
+    const url = buildAudioUrl(voice, "letter", a.letter_keys[i], tempo, style);
     if (!(await playWav(url, token))) return;
     if (el) el.classList.remove("active-letter");
     if (!(await sleepCancelable(pauseMs, token))) return;
@@ -475,20 +619,120 @@ async function playLettersOnly() {
 async function playWordOnly() {
   stopAudio();
   const token = playToken;
-  const a = manifest.animals[curIdx];
+  const a = getCurrentItem();
+  if (!a) return;
   const voice = document.getElementById("wordVoice").value;
   const tempo = document.getElementById("wordTempo").value;
   document.querySelectorAll(".epd-name span").forEach(s => s.classList.add("active-letter"));
-  const url = `/api/audio?voice=${encodeURIComponent(voice)}&kind=name&key=${encodeURIComponent(a.id)}&tempo=${encodeURIComponent(tempo)}`;
+  const url = buildAudioUrl(voice, "name", a.id, tempo);
   await playWav(url, token);
   document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
   if (token === playToken) setStatus("Listo");
 }
 
+async function playAbcLetterOnly() {
+  stopAudio();
+  const token = playToken;
+  const a = getCurrentItem();
+  if (!a) return;
+  const voice = document.getElementById("letterVoice").value;
+  const style = document.getElementById("letterStyle").value;
+  const tempo = document.getElementById("letterTempo").value;
+  document.getElementById("epdBadge").classList.add("inverted");
+  await playWav(buildAudioUrl(voice, "letter", a.letter_key, tempo, style), token);
+  if (token === playToken) {
+    document.getElementById("epdBadge").classList.remove("inverted");
+    setStatus("Listo");
+  }
+}
+
+async function playAbcSfxOnly() {
+  stopAudio();
+  const token = playToken;
+  const a = getCurrentItem();
+  if (!a || !a.sfx_url) return;
+  document.getElementById("epdSprite").src = a.sprite_b;
+  document.getElementById("epdBadge").classList.add("inverted");
+  await playWav(a.sfx_url, token);
+  if (token === playToken) {
+    document.getElementById("epdSprite").src = a.sprite_a;
+    document.getElementById("epdBadge").classList.remove("inverted");
+    setStatus("Listo");
+  }
+}
+
+async function playAbcPhrase(withSpelling, withSfx = true) {
+  stopAudio();
+  const token = playToken;
+  const a = getCurrentItem();
+  if (!a) return;
+
+  const pauseMs = parseInt(document.getElementById("letterPause").value, 10);
+  const lVoice = document.getElementById("letterVoice").value;
+  const lStyle = document.getElementById("letterStyle").value;
+  const lTempo = document.getElementById("letterTempo").value;
+  const wVoice = document.getElementById("wordVoice").value;
+  const wTempo = document.getElementById("wordTempo").value;
+  const deUrl = (manifest.abc_clips && manifest.abc_clips.de) || "/data/abc/de.wav";
+
+  if (withSpelling) document.getElementById("spellBadge").textContent = "A";
+
+  // 1) Tiempo 1: Letra invertida + dibujo en Frame A + frase completa natural
+  document.getElementById("epdSprite").src = a.sprite_a;
+  document.getElementById("epdBadge").classList.add("inverted");
+  document.querySelectorAll(".epd-name span").forEach(s => s.classList.add("active-letter"));
+  if (a.phrase_audio) {
+    if (!(await playWav(a.phrase_audio, token))) return;
+  } else {
+    if (!(await playWav(buildAudioUrl(lVoice, "letter", a.letter_key, lTempo, lStyle), token))) return;
+    if (!(await sleepCancelable(40, token))) return;
+    if (!(await playWav(deUrl, token))) return;
+    if (!(await sleepCancelable(40, token))) return;
+    if (!(await playWav(buildAudioUrl(wVoice, "name", a.id, wTempo), token))) return;
+  }
+  document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
+
+  // 2) Tiempo 2: Letra vuelve a blanco + dibujo pasa a Frame B sincronizado con el sonido
+  document.getElementById("epdBadge").classList.remove("inverted");
+  if (withSfx && a.sfx_url) {
+    if (!(await sleepCancelable(140, token))) return;
+    document.getElementById("epdSprite").src = a.sprite_b;
+    if (!(await playWav(a.sfx_url, token))) return;
+  }
+
+  // 3) Tiempo 3: Dibujo vuelve a Frame A y deletreo opcional
+  document.getElementById("epdSprite").src = a.sprite_a;
+  if (withSpelling) {
+    if (!(await sleepCancelable(160, token))) return;
+    for (let i = 0; i < a.letter_keys.length; i++) {
+      if (token !== playToken) return;
+      document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
+      const el = document.getElementById("ltr_" + i);
+      if (el) el.classList.add("active-letter");
+      const lUrl = buildAudioUrl(lVoice, "letter", a.letter_keys[i], lTempo, lStyle);
+      if (!(await playWav(lUrl, token))) return;
+      if (el) el.classList.remove("active-letter");
+      if (!(await sleepCancelable(pauseMs, token))) return;
+    }
+    if (!(await sleepCancelable(120, token))) return;
+    document.querySelectorAll(".epd-name span").forEach(s => s.classList.add("active-letter"));
+    if (!(await playWav(buildAudioUrl(wVoice, "name", a.id, wTempo), token))) return;
+    document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
+  }
+
+  if (token === playToken) {
+    document.getElementById("epdSprite").src = a.sprite_a;
+    document.getElementById("epdBadge").classList.remove("inverted");
+    document.getElementById("spellBadge").textContent = "A̶";
+    setStatus("Listo");
+  }
+}
+
 async function playFullSpelling() {
   stopAudio();
   const token = playToken;
-  const a = manifest.animals[curIdx];
+  const a = getCurrentItem();
+  if (!a) return;
   const pauseMs = parseInt(document.getElementById("letterPause").value, 10);
   const lVoice = document.getElementById("letterVoice").value;
   const lStyle = document.getElementById("letterStyle").value;
@@ -506,14 +750,14 @@ async function playFullSpelling() {
     document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
     const el = document.getElementById("ltr_" + i);
     if (el) el.classList.add("active-letter");
-    const lUrl = `/api/audio?voice=${encodeURIComponent(lVoice)}&kind=letter&key=${encodeURIComponent(a.letter_keys[i])}&tempo=${encodeURIComponent(lTempo)}&style=${encodeURIComponent(lStyle)}`;
+    const lUrl = buildAudioUrl(lVoice, "letter", a.letter_keys[i], lTempo, lStyle);
     if (!(await playWav(lUrl, token))) return;
     if (el) el.classList.remove("active-letter");
     if (!(await sleepCancelable(pauseMs, token))) return;
   }
   if (!(await sleepCancelable(140, token))) return;
   document.querySelectorAll(".epd-name span").forEach(s => s.classList.add("active-letter"));
-  const wUrl = `/api/audio?voice=${encodeURIComponent(wVoice)}&kind=name&key=${encodeURIComponent(a.id)}&tempo=${encodeURIComponent(wTempo)}`;
+  const wUrl = buildAudioUrl(wVoice, "name", a.id, wTempo);
   if (!(await playWav(wUrl, token))) return;
   document.querySelectorAll(".epd-name span").forEach(s => s.classList.remove("active-letter"));
   if (!(await sleepCancelable(140, token))) return;
@@ -525,10 +769,10 @@ async function playFullSpelling() {
   }
 }
 
-function saveAnimalNote() {
-  const a = manifest.animals[curIdx];
+function saveItemNote() {
+  const a = getCurrentItem();
   if (!a) return;
-  state.animals[a.id] = {
+  getActiveNotesMap()[a.id] = {
     status: document.getElementById("animalStatus").value,
     anim_style: document.getElementById("animStyle").value,
     notes: document.getElementById("animalNotes").value,
@@ -537,18 +781,20 @@ function saveAnimalNote() {
   updateJson();
 }
 
-function applyToAllAnimals() {
+function applyToAllItems() {
   const st = document.getElementById("animalStatus").value;
   const anim = document.getElementById("animStyle").value;
-  manifest.animals.forEach(a => {
-    const prevNotes = (state.animals[a.id] && state.animals[a.id].notes) || "";
-    state.animals[a.id] = { status: st, anim_style: anim, notes: prevNotes };
+  const items = getActiveList();
+  const map = getActiveNotesMap();
+  items.forEach(a => {
+    const prevNotes = (map[a.id] && map[a.id].notes) || "";
+    map[a.id] = { status: st, anim_style: anim, notes: prevNotes };
   });
   renderList();
   updateJson();
   const btn = document.getElementById("applyAllBtn");
-  btn.textContent = "¡Aplicado a los 15!";
-  setTimeout(() => { btn.textContent = "Aplicar Estado y Estilo a TODOS (15)"; }, 1800);
+  btn.textContent = `¡Aplicado a los ${items.length}!`;
+  setTimeout(() => { btn.textContent = `Aplicar Estado y Estilo a TODOS (${items.length})`; }, 1800);
 }
 
 function updateJson() {
@@ -583,11 +829,13 @@ function copyAllJson() {
 }
 
 function copyOneJson() {
-  const a = manifest.animals[curIdx];
+  const a = getCurrentItem();
   if (!a) return;
+  const map = getActiveNotesMap();
   const payload = {
+    mode: curMode,
     global: state.global,
-    animal: { id: a.id, name: a.name, ...state.animals[a.id] }
+    item: { id: a.id, name: a.name, ...map[a.id] }
   };
   copyText(JSON.stringify(payload, null, 2), "copyOneBtn", "¡Copiado!", "Copiar Solo Este");
 }

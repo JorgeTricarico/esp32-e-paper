@@ -138,3 +138,9 @@ pio device monitor -b 115200
   * Copito responderá con voz por el parlante mientras su boca se mueve (`SPEAKING`).
   * Al finalizar, volverá a descansar con una sonrisa (`IDLE`).
 * **Forzar Portal de Configuración:** Mantén presionado el botón **BOOT** durante 4 segundos.
+
+---
+
+## 🔒 Pendiente: auditoría del funnel y del pull-OTA
+
+Antes de tocar el proxy del Pi3 o la autenticación OTA, leer [`pi3/SEGURIDAD_FUNNEL.md`](pi3/SEGURIDAD_FUNNEL.md). Contiene los hallazgos de la revisión de 2026-11-21, en particular el truncamiento del `.bin` a 1 MiB en el funnel y la ausencia de firma en el firmware.

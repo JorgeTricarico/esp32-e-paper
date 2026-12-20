@@ -2,7 +2,7 @@
 
 Libro infantil interactivo autónomo para la placa **Waveshare ESP32-S3-ePaper-1.54** (`ESP32-S3`, pantalla e-Paper 200×200 1-bit `SSD1681`, códec de audio `ES8311` + amplificador `NS4150B`, 4 MB LittleFS).
 
-Diseñado para aprender los **15 personajes**, sus **sonidos reales** y el **deletreo letra por letra** en español latinoamericano con sincronización visual en pantalla sin luz azul y consumo mínimo en Deep Sleep.
+Diseñado para aprender los **24 personajes**, sus **sonidos reales** y el **deletreo letra por letra** en español latinoamericano con sincronización visual en pantalla sin luz azul y consumo mínimo en Deep Sleep.
 
 <p align="center">
   <img src="tools/cover_preview.png" alt="Portada e-Paper 200x200" width="240" />
@@ -12,8 +12,8 @@ Diseñado para aprender los **15 personajes**, sus **sonidos reales** y el **del
 
 ## ✨ Características Principales
 
-- **15 Personajes Ilustrados (2 frames cada uno: Reposo + Acción):**
-  `Perro`, `Gato`, `Vaca`, `Pato`, `León`, `Oveja`, `Sapo`, `Elefante`, `Mono`, `Caballo`, `Tigre`, `Grillo`, `Cerdo`, `Esqueleto` y `Monstruo`.
+- **24 Personajes Ilustrados (2 frames cada uno: Reposo + Acción):**
+  `Perro`, `Gorrión`, `Gato`, `Benteveo`, `Vaca`, `Hornero`, `Pato`, `Tero`, `León`, `Colibrí`, `Oveja`, `Lechuza`, `Sapo`, `Jirafa`, `Elefante`, `Tortuga`, `Mono`, `Zorro`, `Caballo`, `Tigre`, `Grillo`, `Cerdo`, `Esqueleto` y `Monstruo`.
 - **Modo Deletreo Interactivo (activado por defecto):**
   1. Reproduce el **sonido del animal** y anima el sprite a Frame B.
   2. Subraya **letra por letra** en la pantalla e-Paper mientras pronuncia cada letra (`B` = *"be larga"*, `V` = *"ve corta"*, `W` = *"doble ve"*, `Y` = *"i griega"*).
@@ -30,7 +30,7 @@ Diseñado para aprender los **15 personajes**, sus **sonidos reales** y el **del
   - Simulador e-Paper en el navegador (`http://127.0.0.1:8765`) para comparar 8 fuentes de voz, velocidades independientes y estilos de pronunciación.
 
 <p align="center">
-  <img src="tools/preview_sheet.png" alt="Grilla de los 15 personajes" width="720" />
+  <img src="tools/preview_sheet.png" alt="Grilla de los 24 personajes" width="720" />
 </p>
 
 ---

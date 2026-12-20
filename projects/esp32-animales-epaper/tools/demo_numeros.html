@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>Demo Modo Números Ilustrado — 1 al 20 / 30 (ESP32-S3 e-Paper 200×200)</title>
+<style>
+  :root {
+    --bg: #141614;
+    --panel: #1d211d;
+    --panel2: #272c27;
+    --border: #384038;
+    --text: #f3f2ea;
+    --muted: #c2c8be;
+    --accent: #f5b942;
+    --accent2: #86efac;
+    --paper: #f3f2ea;
+    --ink: #141414;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(390px, 490px) 1fr;
+  }
+  @media (max-width: 960px) { body { grid-template-columns: 1fr; } }
+
+  .stage-col {
+    padding: 22px 20px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .stage-title { text-align: center; }
+  .stage-title h1 { margin: 0; font-size: 19px; }
+  .stage-title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+  .case-assembly {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-right: 72px;
+  }
+  .white-case {
+    width: 312px;
+    height: 430px;
+    background: linear-gradient(155deg, #fbfbf8 0%, #e7e6df 100%);
+    border: 2px solid #c9c7be;
+    border-radius: 28px;
+    padding: 34px 24px 16px;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .epd-recess {
+    width: 264px;
+    height: 264px;
+    background: #d8d7cf;
+    padding: 7px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  canvas#epd {
+    display: block;
+    width: 250px;
+    height: 250px;
+    background: var(--paper);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 1px solid #9e9d95;
+  }
+  canvas#epd.epd-flash { filter: invert(1) contrast(1.18); }
+
+  .chin-area {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .usb-row { display: flex; align-items: center; gap: 26px; }
+  .hole-pair { display: flex; flex-direction: column; gap: 4px; }
+  .tiny-hole { width: 4px; height: 4px; border-radius: 50%; background: #6b6960; }
+  .usb-port { width: 34px; height: 9px; border-radius: 99px; background: #2c2d2a; border: 1px solid #78766d; }
+
+  .right-rail {
+    position: absolute;
+    left: 310px;
+    top: 0;
+    width: 78px;
+    height: 430px;
+  }
+  .sd-slot { position: absolute; top: 64px; left: 0; display: flex; align-items: center; gap: 5px; }
+  .sd-slit { width: 7px; height: 92px; background: #3d3e3a; border-radius: 0 3px 3px 0; border: 1px solid #8a887f; border-left: none; }
+  .sd-lbl { font-size: 11px; font-weight: 700; color: var(--muted); writing-mode: vertical-rl; }
+
+  .side-btn {
+    position: absolute;
+    left: -1px;
+    width: 82px;
+    height: 54px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    user-select: none;
+  }
+  .side-btn .cap {
+    width: 14px;
+    height: 44px;
+    background: linear-gradient(90deg, #e5e4dd 0%, #ffffff 55%, #d6d4cb 100%);
+    border: 2px solid #9d9b92;
+    border-left: none;
+    border-radius: 0 7px 7px 0;
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.06s, border-color 0.14s;
+    flex: 0 0 14px;
+  }
+  .side-btn:hover .cap { border-color: var(--accent); background: #fff9e6; }
+  .side-btn:active .cap, .side-btn.pressed .cap { transform: translateX(-4px); }
+  .side-btn .badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 7px;
+    text-align: left;
+    line-height: 1.2;
+  }
+  .side-btn:hover .badge { border-color: var(--accent); }
+  .side-btn .b-name { display: block; font-size: 11.5px; font-weight: 800; }
+  .side-btn .b-key  { display: block; font-size: 11px; color: var(--muted); }
+  .side-btn.boot .b-name { color: var(--accent); }
+  .side-btn.pwr  .b-name { color: var(--accent2); }
+  .side-btn.boot { top: 248px; }
+  .side-btn.pwr  { top: 328px; }
+
+  .status-box {
+    width: 100%;
+    max-width: 400px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    text-align: center;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ctrl-col {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 16px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 14.5px; color: var(--accent); }
+  .card p { margin: 0 0 10px; font-size: 13px; line-height: 1.48; color: var(--muted); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid #454f45;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { background: #365314; border-color: #84cc16; color: #f7fee7; }
+
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 640px) { .num-grid { grid-template-columns: repeat(5, 1fr); } }
+  .num-btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid #454f45;
+    border-radius: 8px;
+    padding: 7px 0;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .num-btn:hover { border-color: var(--accent); }
+  .num-btn.active { background: #365314; border-color: #84cc16; color: #f7fee7; }
+
+  .audio-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  select {
+    width: 100%;
+    background: #141714;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 12.5px;
+  }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #141714; border: 1px solid #303730; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat strong { display: block; font-size: 14px; color: var(--text); }
+  .stat span { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+  <div class="stage-col">
+    <div class="stage-title">
+      <h1>🍎 Demo Números Ilustrados (1 al 20 / 30)</h1>
+      <p>Ilustración 1-bit 4× supersampled · fondo blanco limpio · manzanas + canastitas de 10</p>
+    </div>
+
+    <div class="case-assembly">
+      <div class="white-case">
+        <div class="epd-recess">
+          <canvas id="epd" width="200" height="200"></canvas>
+        </div>
+        <div class="chin-area">
+          <div class="usb-row">
+            <div class="hole-pair"><div class="tiny-hole"></div><div class="tiny-hole"></div></div>
+            <div class="usb-port"></div>
+            <div class="hole-pair"><div class="tiny-hole"></div><div class="tiny-hole"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-rail">
+        <div class="sd-slot"><div class="sd-slit"></div><span class="sd-lbl">MicroSD</span></div>
+        <button class="side-btn boot" id="btnBoot" type="button" title="Clic corto: Contar | Mantener: Modo Conteo / Rápido">
+          <span class="cap"></span>
+          <span class="badge"><span class="b-name">BOOT</span><span class="b-key">Contar</span></span>
+        </button>
+        <button class="side-btn pwr" id="btnPwr" type="button" title="Clic corto: Siguiente número">
+          <span class="cap"></span>
+          <span class="badge"><span class="b-name">PWR ⏻</span><span class="b-key">Siguiente</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      Mirá el <b>14</b>: canastita ilustrada de 10 manzanas + 4 manzanas sueltas. Tocá <b>BOOT</b> para contarlas.
+    </div>
+  </div>
+
+  <div class="ctrl-col">
+
+    <div class="card">
+      <h2>1. Arte ilustrado 1-bit (cero bloques negros) y rango</h2>
+      <p>Todos los objetos usan <b>cuerpo blanco con contorno fino, brillo y detalles</b>. Al contar, las pendientes se atenúan y cada fruta contada resalta con <b>halo circular limpio y hojita marcada</b>:</p>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="chip active" data-shape="apple" type="button">🍎 Manzanas ilustradas</button>
+        <button class="chip" data-shape="flower" type="button">🌼 Flores con carita</button>
+        <button class="chip" data-shape="star" type="button">⭐ Estrellas con carita</button>
+      </div>
+      <div class="btn-row">
+        <button class="chip active" data-max="20" type="button">1 al 20 (más ágil)</button>
+        <button class="chip" data-max="30" type="button">1 al 30 (completo)</button>
+        <button class="chip active" id="btnCountMode" type="button">🔢 Conteo desde la decena</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Probá cualquier número (te recomiendo mirar 4, 10, 14, 20 y 25)</h2>
+      <div class="num-grid" id="numGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Voz de prueba</h2>
+      <div class="audio-row">
+        <div>
+          <label for="voiceSelect">Voz en español (Web Speech API)</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <button class="chip active" id="btnMute" type="button">🔊 Audio: ON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Presupuesto estimado en el ESP32-S3</h2>
+      <div class="stats-row">
+        <div class="stat"><strong>~12 KB</strong><span>Bitmaps 1-bit (manzana + canasta + números)</span></div>
+        <div class="stat"><strong id="estVoice">~58 KB</strong><span>Voces ADPCM 12 kHz</span></div>
+        <div class="stat"><strong id="estLeft">~151 KB</strong><span>Libre en app0 (sin tocar LittleFS)</span></div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const ART = {"basket_idle": {"w": 42, "h": 84, "b64": "///////A///////A///////A///A///A//4AH//A//x/j//A//n/5//A//P/8//A/+f/+f/A/8///P/A/8///P/A/8///P/A/AAAAA/A+P///8fA+/////fA8/////PA8/n/9/PA8+D/w/PA8+5/vfPA889/vfPA889/vfPA8+T/mfPA8/H/w/PA8/////PA8/3/9/PA8/n/5/PA8+D/gfPA8+9/vfPA889/vfPA8+9/vfPA8+D/gfPA8/n/5/PA8/////PA8/n/9/PA8/H/w/PA8+T/mfPA889/vfPA889/vfPA8+5/vfPA8+D/w/PA8/////PA8/////PA8/n/9/PA8/D/w/PA8+Z/mfPA889/vfPA889/vfPA8+Z/mfPA8/D/w/PA8/////PA8/////PA8/n/9/PA8/D/w/PA8+5/mfPA889/vfPA889/vfPA8+R/mfPA8/H/w/PA8/////PA8AAAAAPA8AAAAAPA8+AAAfPA8wAAAHPA8j///zPA8n++P7PA8n8cH5PA8n8535PA8n+5z5PA8n+5z5PA8n+5z5PA8n+5n5PA8n8cH5PA8n8eP5PA8n///7PA8T///zPA+YAAAHfA+OAAAMfA/AAAAA/A///////A///////A///////A///////A///////A///////A"}, "basket_act": {"w": 42, "h": 84, "b64": "///////A/gAAAB/A8AAAAAPA4//A//HAz/4AH/zAn/x/j/5An/n/5/5Av/P/8/9Av+f/+f9Av8///P9Av8///P9Av8///P9AvAAAAA9AuP///8dAu/////dAs/////NAs/n/9/NAs+D/w/NAs+5/vfNAs89/vfNAs89/vfNAs+T/mfNAs/H/w/NAs/////NAs/3/9/NAs/n/5/NAs+D/gfNAs+9/vfNAs89/vfNAs+9/vfNAs+D/gfNAs/n/5/NAs/////NAs/n/9/NAs/H/w/NAs+T/mfNAs89/vfNAs89/vfNAs+5/vfNAs+D/w/NAs/////NAs/////NAs/n/9/NAs/D/w/NAs+Z/mfNAs89/vfNAs89/vfNAs+Z/mfNAs/D/w/NAs/////NAs/////NAs/n/9/NAs/D/w/NAs+5/mfNAs89/vfNAs89/vfNAs+R/mfNAs/H/w/NAs/////NAsAAAAANAsAAAAANAs+AAAfNAswAAAHNAsgAAADNAsgBAgDNAsgDD4BNAsgDCIBNAsgBGIBNAsgBGIBNAsgBGIBNAsgBCIBNAsgDj4BNAsgABgBNAswAAADNAsQAAADNAuYAAAHdAuOAAAMdAnAAAAA5An/////5Az/////zA4/////HA8AAAAAPA/gAAAB/A///////A"}, "basket_sm_idle": {"w": 36, "h": 82, "b64": "//////D/////8P/////w//4H//D/+AH/8P/x+P/w/+f+f/D/z/8/8P+f/5/w/5//n/D/v//f8P4AAAfw+AAAAfDx///48PP///zw5/f/fnDnw/x+cOeZ+R5w573z3nDnvfPecOeZ+55w58P8PnDn///+cOf//35w5+f+fnDnw/g+cOe9+55w573z3nDnvfPecOeB+D5w5+f+fnDn///+cOf3/35w58P8fnDnmfk+cOe9895w573z3nDnvfuecOfD+D5w5////nDn///+cOf3/35w58P8PnDnmfuecOe9895w573z3nDnmfkecOfD/H5w5////nDn9/9+cOfn/n5w54H4PnDnvfPecOe9895w5737nnDnw/g+cOf///5w4AAAAHDgAAAAcOb3ve5w5gAADnDmf//mcOT/+/Zw5fjg+nDl+cz6cOX9znpw5f3OenDl/c56cOX9zvpw5fjg+nDl+OH6cOT///Jw9P//9vDzAAAM8PmAABnw+AAAA/D/AAAP8P/////w//////D/////8P/////w//////A="}, "basket_sm_act": {"w": 36, "h": 82, "b64": "//////D8AAAD8PAAAADw5/4H/nDP+AH/MJ/x+P+Qv+f+f9A/z/8/wD+f/5/AP5//n8A/v//fwD4AAAfAOAAAAcAx///4wDP///zAJ/f/fkAnw/x+QCeZ+R5AJ73z3kAnvfPeQCeZ+55AJ8P8PkAn///+QCf//35AJ+f+fkAnw/g+QCe9+55AJ73z3kAnvfPeQCeB+D5AJ+f+fkAn///+QCf3/35AJ8P8fkAnmfk+QCe9895AJ73z3kAnvfueQCfD+D5AJ////kAn///+QCf3/35AJ8P8PkAnmfueQCe9895AJ73z3kAnmfkeQCfD/H5AJ////kAn9/9+QCfn/n5AJ4H4PkAnvfPeQCe9895AJ737nkAnw/g+QCf///5AIAAAAEAgAAAAQCb3ve5AJgAADkAmAAAGQCYAAAZAJAYeAkAkBhECQCQCMQJAJAIxAkAkAjECQCQCMQJAJAcbAkAkBw4CQCQAAAJANAAABsAzAAAMwDmAABnAuAAAA9CfAAAPkM////8w4////nDwAAAA8PwAAAPw//////A="}, "nums": {"1": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D/////+H/////w/////+Af////8P/////AH/////D/////h4/////w/////h+H////8P////w/g/////D////4f4P////w////8f+D////8P///+P/g/////D////j/4P////w////5/+D////8P///+P/g/////D////x34P////w////8B+D////8P////gfg/////D////+H4P////w/////x+D////8P////+fg/////D/////n4P////w/////5+D////8P////+fg/////D/////n4P////w/////5+D////8P////+fg/////D/////n4P////w/////5+D////8P////+fg/////D/////n4P////w/////5+D////8P////8fg/////D////4H4P////w////8B+B////8P///+H/8f////D////j//j////w////5//4f///8P///+f/+D////D////j//g////w////8AAAP///8P////gAAD////D////8AAA////w/////gAAf///8P////8AAP////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "2": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D/////+P/////w/////4AP////8P////4AA/////D////8H+D////w////8H/4f///8P///+H//D////D////D//8f///w////j///D///8P///5/8/4////D///+f4D+H///w////H8Afg///8P///58AH4P///D///+GAB+D///w////wAA/g///8P///+AAP4P///D////wAH8D///w////+AD/A///8P////8B/gP///D/////h/4H///w/////g/8B///8P////w/+Af///D////4f+AP///w////8f/AH///8P///+P/AD////D////H/AB////w////x/gA////8P///4/wA/////D///+P4Af////w////n8AP////8P///5+AAP////D///+fgAA////w////H7/8H///8P///x///w////D///8f//+P///w////n///w///8P///5///4P///D///+P//8D///w////wAAAA///8P///+AAAAP///D////wAAAD///w////+AAAB///8P////4AAA////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "3": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D/////wD/////w/////gAH////8P////gOA/////D////wf+D////w////4f/4////8P///8f//H////D///+P//4////w////j//+H///8P///4/gfw////D////PgD8P///w////wgAfB///8P///+AAHwf///D////wAD8H///w////+AA/B///8P////wB/wf///D////+H/4H///w/////H/+B///8P////z//Af///D////8//gH///w/////H/8D///8P////w//h////D////+A/8f///w/////wB/D///8P////+AP4f///D/////wD+H///w////8fAfh///8P///8B/H4P///D///+AP5+D///w////Hx8fg///8P///x8AP4P///D///8/gH8D///w////H+D/A///8P///5///gP///D///+P//wH///w////x//4B///8P///8P/8Af///D////w/8AP///w////+AAAH///8P////wAAD////D////+AAB////w/////wAA////8P/////AA/////D//////D/////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "4": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D//////wP////w//////wB////8P/////4MP////D/////8Px////w//////H8P///8P/////j/B////D/////x/wf///w/////8f8H///8P////+P/B////D/////H/wf///w/////j/8H///8P////4//B////D////8f/wf///w////+P58H///8P////n+/B////D////x/Pwf///w////4/j8H///8P///8f4/B////D////H8Pwf///w////j+D8H///8P///x/g/A////D///4/wPwH///w///+f///x///8P///H///+P///D///z////h///w///8////4P//8P///H///+D///D///4f///A///w////AAD+AP//8P///4AA/AD///D////AAPwA///w////4AD8Af//8P////wA/Af///D//////Pwf///w//////z8H///8P/////8fB////D//////Hwf///w//////4YH///8P//////AB////D//////4Af///w///////AH///8P//////4D////D///////n////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "5": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////AAAA////w////gAAAH///8P///4///x////D///8f//+P///w////H///x///8P///x///4P///D///+f//+D///w////n//+A///8P///5/AAAP///D///+fgAAD///w////n4AAB///8P///5+DwA////D///+f//g////w////n//+P///8P///x///x////D///8f//8P///w////H///h///8P///x/4P8f///D///8/4B/D///w////P8APw///8P///z+AD8H///D///8fAAfh///w////jADH4f//8P///4ADx+H///D////gB8fg///w////8A/H4P//8P///+Afz8D///D///+Af4/A///w////gH8fwP//8P///x4eH8H///D///8/AD+B///w////P4D/gf//8P///z///wH///D///8f//4D///w////j//8A///8P///4f/+Af///D////D/+AH///w////4H8AD///8P////gAAB////D////8AAA////w/////gAA////8P////+AA/////D/////8B/////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "6": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P//////f/////D/////+A/////w//////AH////8P/////hx/////D/////x+P////w/////4/h////8P////8f4P////D////+P+D////w/////H/A////8P////j/gP////D////x/wD////w////8fwB////8P///+P4A/////D////n8Af////w////x/AH////8P///8/gAf////D///+P/+D////w////n//4f///8P///5///j////D///8f//8f///w////H///j///8P///z///4f///D///8/wD+H///w////P4Afw///8P///z8AD8P///D///8/AA/B///w////PwAPwf//8P///z8Hz8H///D///8/B8/B///w////P4ePwf//8P///x+HH8H///D///8fgB+B///w////n8A/gf//8P///4/w/wH///D////P//8D///w////x//+A///8P///+P//AP///D////x//AH///w////+D/AD///8P////wAAA////D////+AAAf///w/////wAAf///8P/////AAP////D/////8Af////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "7": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D///+AAAAf///w////AAAAB///8P///h/4AAP///D///5////z///w///8f///8f//8P///H////D///D///x////gf//w///+P///4H//8P///wAAP8B///D///+AAH+Af//w////wAD/AP//8P///+AA/gD///D////wAf4B///w//////H8A///8P/////j+Af///D/////5/gP///w/////8fwH///8P/////P4B////D/////j+A////w/////4/Af///8P////8fwH////D/////H4D////w/////z+A////8P////4/Af////D////+fwH////w/////H8D////8P////x+A/////D////4/gf////w////+PwH////8P////n8D/////D////x/A/////w////8/gf////8P///+P4H/////D////j8B/////w////5/A/////8P///+PgP/////D////j4D/////w////8AB/////8P////gAf/////D////8AP/////w/////gH/////8P////8D//////D/////z//////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "8": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D/////wB/////w/////gAH////8P////wPAf////D////4f/D////w////8f/4f///8P///+P//H////D////H//4////w////z///H///8P///4/gfw////D///+fwD8P///w////n4A/B///8P///5+APwf///D///+fgD8H///w////n4A/B///8P///5/Afwf///D///+P8f8H///w////j//+B///8P///8f//Af///D////j//gH///w////x//+D///8P///4///w////D///+P+f+P///w////H+B/j///8P///x/AP4f///D///8/gB/D///w////PwAPw///8P///z8AD8H///D///4/AY/B///w///+PwePwf//8P///z8HH8H///D///8/gB/B///w////P8A/gf//8P///x///4H///D///+P//8B///w////j//+A///8P///8P//AP///D////h//AD///w////8B8AB///8P////gAAA////D////8AAAf///w/////gAAP///8P////+AAP////D/////+A/////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "9": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P/////gP/////D////+AA/////w////+AAD////8P////B/4f////D////h//j////w////x//8f///8P///4///j////D///+f//8f///w////H8D/j///8P///z+AP4f///D///4/AB/H///w///+PwAfw///8P///n4AD8P///D///5+A8/B///w///+fgfPwf//8P///n4Pz8H///D///5/D4/B///w///+PwYPwf//8P///j+AP8H///D///8/4P/B///w////H///wf//8P///5///8H///D///+P//+B///w////w///gf//8P///+D//4H///D////wHn8D///w////+AB/A///8P////wA/gP///D/////Af4H///w/////4P8B///8P////4H/A////D////wH/gP///w////4H/wH///8P///8P/4B////D///+P/4A////w////j/8Af///8P///5/8AH////D///+P8AD////w////h4AB////8P///8AAB/////D////gAB/////w////8AA/////8P////gB//////D////8B//////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "10": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////n///////w////gf/4A///8P///gD/4AD///D///w4/4Pwf//w///4fH8P/D//8P//4fw/H/8f//D//+P8Pj//j//w///H+Dx/P4//8P//z/g8/A/H//D//8/4OPgHw//w///H+Dj4A+H/8P//4Hg58APh//D///B4MfAD4f/w///4eDHgM+D/8P///Hgx4HHg//D///x4M+Bx4P/w///8eDPg8eD/8P///Hgz4PHg//D///x4MeDx4P/w///8eDHg8+D/8P///Hgx4PPg//D///x4MfDz4P/w///8eDnw4+D/8P///Hg58MfA//D///B4OPgHwP/w///geDz8D8D/8P//x/8cfz+B//D//8//jH//Af/w///P/4Y//gH/8P//x/8HD/wD//D//+AAA4PwA//w///gAAPAAAf/8P//+AAH4AAP//D///wAB/AAH//w///+AA/4AD//8P///////wD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "11": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////w///D///8P///wH//Af///D///4Y//hj///w///4eH/h4f//8P//8Pw/w/D///D//+H8P4fw///w///H+D8f4P//8P//x/g/H+D///D//8/4Pz/g///w///H+D8f4P//8P//wng/CeD///D//+B4P4Hg///w///weD/B4P//8P///Hg/8eD///D///x4P/Hg///w///8eD/x4P//8P///Hg/8eD///D///x4P/Hg///w///8eD/x4P//8P///Hg/8eD///D///x4P/Hg///w///8eD/x4P//8P///Hg/8eD///D///h4P+Hg///w///geD+B4P//8P//w/4fD/h///D//8f/Hx/8f//w///P/4c//h//8P//z/8HP/wf//D//8P+Aw/4D//w///gAAOAAA//8P//8AADwAAP//D///gAB+AAH//w///8AA/wAD//8P///4A//gD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "12": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////w///H///8P///wH/+AH///D///4Y/+AA///w///4eH+D+D//8P//8Pw/D/4f//D//+H8Ph//H//w///H+Dx//4//8P//x/g8fx+H//D//8/4PPwHw//w///H+Dx4B8P/8P//wng8AAfB//D//+B4PgAPgf/w///weD+AD4H/8P///Hg/wB+B//D///x4P+B/A//w///8eD/g/gP/8P///Hg/w/wD//D///x4P4f4B//w///8eD8f4Af/8P///Hg+P8AP//D///x4Pj8AH//w///8eD5+AD//8P///Hg8fAD///D///h4PPgAf//w///geDz4AB//8P//w/4c//8P//D//8f/DP//j//w///P/4T//8P/8P//z/8Ef//D//D//8P+AhwDAf/w///gAAIAAAH/8P//8AADgAAB//D///gAB8AAA//w///8AA/gAAf/8P///4A//P+f//D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "13": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////n///////w////gf/8D///8P///gD/4AP///D///w4/4AA///w///4fH8H+H//8P//4fw+H/4///D//+P8Pn//H//w///H+Dx//w//8P//z/g+fB+P//D//8/4PjAPh//w///H+D4AB4f/8P//4Hg/gA+D//D///B4P8APg//w///4eD/AfwP/8P///Hg/w/8D//D///x4P8f+A//w///8eD/P/gP/8P///Hg/x/8H//D///x4P+B/h//w///8eD/wH4f/8P///Hg/+A+H//D///x4PwQHw//w///8eD4CB8P/8P///Hg8ccfD//D///B4PPAHgf/w///geDz4D4H/8P//x/8c/j+B//D//8//jH//A//w///P/4Y//gP/8P//x/8GH/wD//D//+AAAwPgB//w///gAAPAAAf/8P//+AAHwAAP//D///wAB+AAH//w///+AA/4AH//8P///////gH///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "14": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////gf//wP//8P///wH//wB///D///wY//4cP//w///4fH/+Ph//8P//8Pw//H8P//D//+P8P/j/D//w///H+D/4/w//8P//z/g/8f8H//D//8/4P+P/B//w///H+D/H/wf/8P//4Hg/x98H//D//+B4P4+fB//w///4eD8fnwf/8P///Hg/Hx8H//D///x4Pj8fB//w///8eDx+Hw//8P///Hg4/B8H//D///x4Mfw/B//w///8eDH//+P/8P///Hgz///h//D///x4M///4P/w///8eDH//+D/8P///Hg4AB8A//D///B4PAAfAP/w///geD4AHwD/8P//w/8fAB8B//D//8//j8AfA//w///P/4f/Hwf/8P//x/8H/54H//D//8AAA/+OB//w///gAAP/wAf/8P//+AAH/+AP//D///wAB//wD//w///+AA//+B//8P////////w///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "15": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////n///////w////gf8AAD//8P///gD+AAAf//D///w4/DADj//w///4fHz//8f/8P//4fw8///D//D//+P8PH//wf/w///H+Dx//wH/8P//z/g8eAAB//D//8/4PHgAAf/w///H+Dx4AAP/8P//4Hg8//4H//D///B4PP//H//w///4eDz//4//8P///Hg8///H//D///x4PP8Hw//w///8eDj8B8P/8P///Hg4+APh//D///x4PPAD4f/w///8eDwAA+H/8P///Hg+ABPg//D///x4PwAz4P/w///8eD4AY+D/8P///Hg8AcfA//D///B4PGAHwP/w///geDjwD8D/8P//x/8Y/D+B//D//8//iP//Af/w///P/4R//gH/8P//x/8GP/wD//D//+AAAg/wA//w///gAAOAAAf/8P//+AAHwAAP//D///wAB+AAH//w///+AB/wAH//8P///////AH///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "16": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////D///P///w////Af//A///8P///gD//gH///D///w4//xx///w///w/H/4+P//8P//4fw/8fh///D//8P4P+PwP//w///H+D/H4D//8P//z/g/j8A///D//8f4Px+AP//w///GeD8fAH//8P//4Hg+PgD///D///B4PnwAf//w///4eDx/+D//8P///Hg8f/4f//D///x4PP//H//w///8eDz//4//8P///Hg4/z/H//D///x4OPgHw//w///8eDjwB8P/8P///Hg48APB//D///x4OPADwf/w///8eDjwA8H/8P//+Hg4+GPB//D//+B4PPgHwf/w///A/Bz8B8H/8P//x/8cfh+B//D//8//jn//gf/w///P/4Y//wH/8P//x/8DH/4D//D//+AAA4f4A//w///wAAPAAAf/8P//+AAH4AAH//D///wAB/AAD//w///+AB/4AD//8P///////gD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "17": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////D///////w////Af4AAB//8P///gD8AAAH//D///w4+AAAA//w///w/HH//+P/8P//4fwx///x//D//8P4Mf//8P/w///H+BD//+B/8P//z/g4AA/Af/D//8f4PAAfgH/w///GeD4AHwD/8P//4Hg/AD8A//D///B4P4B+Af/w///4eD/8fAP/8P///Hg//PwH//D///x4P/j4D//w///8eD/5+A//8P///Hg/8fAf//D///x4P/PwP//w///8eD/j4D//8P///Hg/4+B///D///x4P+fAf//w///8eD/HwP//8P//+Hg/z4D///D//+B4P4+B///w///A/B+fgf//8P//x/8fHwH///D//8//jx8D///w///P/4c+A///8P//x/8DPgf///D//+AAAxwH///w///wAAOAB///8P//+AAHwA////D///wAB+AP///w///+AB/wH///8P//////+D////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "18": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////n///////w////gf/8D///8P///gD/8AH///D///w4/8AA///w///4fH+H+H//8P//4fw/H/4///D//+P8Pj//H//w///H+D4//w//8P//z/g8fA+H//D//8/4PHgPh//w///H+Dz4D4f/8P//4Hg8+A+D//D///B4PPgPg//w///4eDx+P4P/8P///Hg+f/8D//D///x4Pj/+A//w///8eD4f/gP/8P///Hg+P/8H//D///x4PH//h//w///8eDz8H8f/8P///Hg4+AfD//D///x4OPgHw//w///8eDjwB8H/8P///Hg48AfB//D///B4OPAHwf/w///geDj4B8H/8P//x/8Y/A/B//D//8//jP//gf/w///P/4R//wH/8P//x/8CP/4B//D//+AAAwf4A//w///gAAOAAAP/8P//+AAHwAAH//D///wAB+AAD//w///+AB/4AD//8P///////gD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "19": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////D//8f///w////Af/gA///8P///hj/wAD///D///h4/wf4f//w///w/D4f/D//8P//4fw+P/8f//D//8f4PH//j//w///H+Dj8H4//8P//z/g4+A/H//D//8f4OfAHw//w///CeDnwB8P/8P//4Hg58APh//D///B4OfAj4f/w///4eDnwY+H/8P///Hg58AfB//D///x4OPgPwP/w///8eDj/P8D/8P///Hg8f//B//D///x4PD//wf/w///8eD4f/4H/8P///Hg/B/+B//D///x4P4Afgf/w///8eD/AHwP/8P//+Hg/4D8D//D//+B4P8D+A//w///D/h8B/Af/8P//x/8eD/gH//D//8//jj/wD//w///P/wR/wA//8P//w/4AfwAf//D//+AAAnwAP//w///wAAIAAH//8P//+AAHAAD///D///wAD4AD///w////AB/AD///8P//////4D////D///////n////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "20": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////Af/4A///8P///AA/4AD///D///A4H4Pwf//w///h/w8P/D//8P//h//HH/8f//D//4//4j//j//w//8f/+B/P4f/8P//P4Pw/A/H//D//z4B8PgHw//w//8cAfD4A+H/8P//gAHx8APh//D//8AD4fAT4f/w///gB+HgM+D/8P//8A/B4HHg//D///g/weBx4P/w///4f4Pg8eD/8P//4f8B4PHg//D//+P8AeDx4P/w///H8AHg8+D/8P//j+AB4PPg//D//5+AAfDz4P/w//8fABnw4+D/8P//HwA58MfA//D//z4ACPgHwP/w//8+AAD8D8D/8P//P//gfz+B//D//z//8H//Af/w//8f//A//gH/8P//H//gD/wD//D//4AAAAPwA//w///AAABAAAf/8P//4AAAYAAP//D///AAAPAAH//w///4AAH8AH//8P///////wH///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "21": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////x///D///8P///gB//Af///D///gAP/hj///w///g/g/h4f//8P//w/+Hw/D///D//4f/x4fw///w//8f/+Mf4P//8P//H8fhH+D///D//z8B8D/g///w//8eAfAf4P//8P//AAHwCeD///D//4AD4AHg///w///gA+BB4P//8P//8AfgceD///D///gfwPHg///w///4P4Dx4P//8P//8P8A8eD///D//+H+AfHg///w///H+AHx4P//8P//j/AD8eD///D//4/AB/Hg///w//+fgA/x4P//8P//HwA/8eD///D//z4AH+Hg///w//8+AAeB4P//8P//P//DD/h///D//z//4x/8f//w//8///A//h//8P//H//wP/wf//D//4cAwA/4D//w//+AAAAAAA//8P//4AAAQAAP//D///AAAOAAH//w///4AAHwAD//8P///z/n/gD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "22": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////g//+D///8P///AB/8AH///D///AAH8AAf//w///h/w+H/D//8P//w/+HD/4f//D//4//xj//D//w//8f/+B//4f/8P//P4Pw/g/H//D//z8B8PwHw//w//8cAfBwB8P/8P//gAHwAAfB//D//4AD4AAPgf/w///gB+AAH4H/8P//8A/gwD+B//D///gfwOB/A//w///4f4Dh/gP/8P//8P8Aw/wD//D//+P8AY/wB//w///H+AMf4A//8P//j+ACP4AP//D//4/ABj8AH//w//8fgBx+AH//8P//HwA8fAD///D//z4ADPgAP//w//8+AAT4AB//8P//P//A//8P//D//z//8P//x//w//8///D//8P/8P//H//wf//B//D//4AAAAAAAf/w//+AAAAAAAH/8P//4AAAAAAB//D///AAAMAAA//w///4AAHgAAf/8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "23": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w///+AP/4D///8P//+AA/4AH///D///B8H4HA///w///B/48P+H//8P//h//GP/4///D//w//4n//H//w//8f7+B//w//8P//PwPwfA+H//D//x4B8DAPh//w//8IAfAAB4P/8P//gAPgAA+D//D//8AD4EAfg//w///gB+Bg/wP/8P//8A/Ax/8D//D///g/wM/+A//w///wfwDH/gf/8P//4f4Ax/8H//D//8P8AeA/j//w///H8APwH4f/8P//j8AHmA+H//D//5+ADgQHw//w//8fABwCB8P/8P//HwA8ccfD//D//z4ABPgPgf/w//8+f4D8H4H/8P//P//g//8B//D//z//8H//A//w//8f//A//gP/8P//D//gD/gD//D//4AAAAHAB//w///AAABAAA//8P//4AAAYAAP//D///AAAPAAP//w///4AAH4AH//8P///////wP///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "24": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////g///wP//8P///AB//wB///D///AAH/4cP//w///h/w/+Ph//8P//w/+H/H8P//D//4//w/j/D//w//8f/+H4/w//8P//P4Px8f8H//D//z8B8OP/B//w//8cAfDH/wf/8P//gAHwR98H//D//4AD4A+fB//w///gB+Afnwf/8P//8A/gHx8H//D///gfwD8fB//w///4f4B+Hw//8P//8P8A/B8H//D//+P8Afw/B//w///H+AH//+P/8P//j+AD///h//D//4/AA///4P/w//8fgBH//+D/8P//HwA4AB8A//D//z4ADAAfAP/w//8+AAYAHwD/8P//P//DAB8B//D//z//8cAfA//w//8///D/Hwf/8P//H//wf54H//D//4AAAH+OB//w//+AAAB/wAf/8P//4AAAf+AP//D///AAAP/wD//w///4AAH/+B//8P////////w///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "25": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w///+AP4AAB//8P//+AA8AAAP//D///B8HH//j//w///B/4z//8f/8P//h//E///D//D//w//4H//gf/w//8f7+B//gH/8P//PwPweAAB//D//x4B8HgAAf/w//8IAfB4cAP/8P//gAPg//4H//D//8AD4P//H//w///gB+D//4//8P//8A/A///H//D///g/wP4Hw//w///wfwD8A8P/8P//4f4A+APh//D//8P8AHAD4f/w///H8AAAA+D/8P//j8AGADPg//D//5+ADwBz4P/w//8fAD4A4+D/8P//HwA8AcfA//D//z4ACPAHwP/w//8+f4D4H8D/8P//P//g/n+B//D//z//8P//Af/w//8f//B//gH/8P//D//gP/wD//D//4AAAAfgB//w///AAAAAAAf/8P//8AAAwAAP//D///AAAOAAP//w///8AAP4AH//8P///////gP///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "26": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////P///w///+AP//A///8P//+AA//gH///D///B8H/xx///w///B/4/4+H//8P//h//H8fh///D//w//4+PwP//w//8f7+HH4D//8P//PwPwj8A///D//x4B8B+AP//w//8IAfAfAH//8P//gAPgPgD///D//8AD4HwAf//w///gB+B/+D//8P//8A/Af/4f//D///g/wP//H//w///wfwD//4f/8P//4f4A/z/H//D//8P8APgHw//w///H8ADwB8H/8P//j8AA8APB//D//5+ACPADwf/w//8fADjwI8H/8P//HwA4+GPB//D//z4ABPgHwf/w//8+f4D8B8H/8P//P//gfh+B//D//z//8H//gf/w//8f//A//wH/8P//D//gH/4D//D//4AAAAf4A//w///AAABAAAf/8P//8AAA4AAP//D///AAAPAAH//w///8AAP4AD//8P///////wD///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "27": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////H///////w///+AH4AAA//8P//+AA4AAAH//D//+D+CP+AA//w///D/4H///P/8P//h//B///w//D//x//4f//8P/w//8fx+D//+B/8P//PwHwAA/Af/D//x4B8AAfgH/w//8AAfAAPwD/8P//gAPgAD8A//D//+AD4EB+Af/w///gB+B8fAP/8P//8B/A+PwH//D///g/gPj4D//w///w/wD5+A//8P//4f4B8fAf//D//8f4AfPwP//w//+P8APj4D//8P//j8AH5+B///D//5+AD8fAf//w//8fAD/HwP//8P//PgAfz4D///D//z4AB4+B///w//8//8Ofgf//8P//P//jHwP///D//z//8R8D///w//8f//A+A///8P//hwDAPgf///D//4AAABwH///w///gAAAAB///8P//8AAAwA////D///AAAOAP///w///8AAPwH///8P//////+D////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "28": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w///+AP/4B///8P//+AA/4AH///D///B8H8Hgf//w///B/4+P/H//8P//h//HH/4///D//w//4j//H//w//8f7+B/Pw//8P//PwPwfA+H//D//x4B8HgPh//w//8IAfD4D4P/8P//gAPg+A+D//D//8AD4HwPg//w///gB+B+PwP/8P//8A/Af/8D//D///g/wD/+A//w///wfwAf/gP/8P//4f4AP/8H//D//8P8AH8/h//w///H8AD8D8f/8P//j8AA+AfD//D//5+ACPAHwf/w//8fADjwA8H/8P//HwA48AfB//D//z4AAPAHwf/w//8+f4D4B8H/8P//P//g/h/B//D//z//8H//gf/w//8f//A//wH/8P//D//gH/4B//D//4AAAAfwA//w///AAAAAAAP/8P//8AAAwAAH//D///AAAPAAD//w///8AAP4AD//8P///////wH///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "29": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D///+D//wP///w///8AH/gAf//8P//8AAfgAD///D//+H/Dw/4f//w///D/4Yf/j//8P//j//Ef/8f//D//x//4H//j//w//8/g/D8H4f/8P//PwHw+A/H//D//xwB8fAHw//w//+AAfHwA8H/8P//gAPh8APh//D//+AH4fBj4f/w///wD+HwQ+H/8P//+B/B8AfA//D///h/gPwPwP/w///w/wD//8H/8P//4/wAf//B//D//8f4AD//wf/w//+P4AIf/4H/8P//j8AHAc+B//D//x+AD8Afgf/w//8fAD/APwP/8P//PgAP8H4D//D//z4AB8D+A//w//8//8MD/Af/8P//P//yH/gH//D//z//8H/wD//w//8f//B/wB//8P//gAAAfwAf//D//4AAAHwAP//w///gAAAAAH//8P//8AAAAAH///D///gAAYAD///w////P+fAD///8P//////4H////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}, "30": {"w": 76, "h": 74, "b64": "////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////A//4A///8P//+AD/4AD///D//+AAP4Pwf//w///B/h8P/D//8P//h/+PH/8f//D//5//xj//j//w//8f/8B/P4f/8P//nwfg/A/H//D//4wD4PgHw//w//+AAeD4A+H/8P//4APh8APh//D///AD4fAT4f/w///4H8HgM+D/8P//8P/B4HHg//D///H/geBx4P/w///z/4Pg8eD/8P//8f/B4PHg//D///gf4eDx4P/w///8B+Hg8+D/8P///gPh4PPg//D//8EB8fDz4P/w//+AgfHw4+D/8P//HHHx8MfA//D//zwB4PgHwP/w//8+A+D8D8D/8P//P4/gfz+B//D//x//wH//Af/w//+P/4A//gH/8P//h/8AD/wD//D//8D4AYPwA//w///wAAPAAAf/8P//+AAD4AAP//D///wAD/AAH//w///+AB/8AH//8P///8D//wH///D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////D////////////w////////////8P////////////A="}}, "apple_big_dim": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z//8f8//+7/P/+efz//rv8//6P/P+qr/z/f/v8/vr//Pz8/Pz///78/f/+/P///vz9//78///+/P3//vz+//78/v/9/P//+/z/gwP8/+///P////z////8/////P////z////8"}, "apple_big_idle": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z//8f8//+T/P/+efz//jP8//6P/P+AB/z/MzP8/nh5/Py8/Pz8P/z8/X/+/P1//vz9P/78/f/+/Pz//Pz8//z8/v/9/P8/8/z/gwf8/8eP/P////z////8/////P////z////8"}, "apple_big_act": {"w": 30, "h": 30, "b64": "/////P/4f/z/wA/8/w/D/P5/+Pz8/8R8+f+DPPP+ATzn/AOc7/yPzM+AB8zPAwPs3nh55Jw8+OScP/zknH/85Jx//OTdP/jkzP/w7Mz/4Mzs/+DM5n/hnPMf45zzgwM8+O/efPx/+Pz/H+H8/4AH/P/wP/z////8"}, "apple_sm_dim": {"w": 22, "h": 22, "b64": "///8///8///8///8//r8/+Z8/+r8/kn8/r78+4d8+//88/+8//+89/+8+/+8+/98//78/jH8///8///8///8///8"}, "apple_sm_idle": {"w": 22, "h": 22, "b64": "///8///8///8//38//j8/+Z8/8D8/kH8/AD8+YZ88f888f888f888/888/88+/98+Px8/jH8///8///8///8///8"}, "apple_sm_act": {"w": 22, "h": 22, "b64": "///8/wP8/AD88fw84/Ac58Acz8DM3gHsnADkmYZkkf8kkf8kkf4kk/wk0/wsyfxM5Hic4jEc8f48/AD8/wP8///8"}, "flower_big_dim": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z/55/8/6qv/P888/z///v8/nn5/P76+/z8czj8+6/6/PuPx3z7/+/8+9/vfPvv7/z579J8/qu6/P44efz+/vv8/377/P+++/z/gAf8/++//P////z////8/////P////z////8"}, "flower_big_idle": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z/55/8/4AH/P888/z/ffv8/nn5/P54efz8cDj8+SeSfPuPx3z7y098+8/PfPvIR3z55JJ8/AA4/P44efz+fnn8/377/P888/z/gAf8/+ef/P////z////8/////P////z////8"}, "flower_big_act": {"w": 30, "h": 30, "b64": "/////P/gH/z/gAf8/j/x/Pz//Pz5555884AHPOcYY5zvPPPcznn5zN54eeycMDDkmAOAZJmHhmSZy05kmc/OZJngBmSYwABknAAw5N44eezOfnnM7zzz3OcYY5zzgAc8+eeefPz//Pz+P/H8/4AH/P/gH/z////8"}, "flower_sm_dim": {"w": 22, "h": 22, "b64": "///8///8///8///8/qv8/Mz8//78+c58+6789Hi87vu85nmc//q8+AJ8++78+e78/u78/gH8///8///8///8///8"}, "flower_sm_idle": {"w": 22, "h": 22, "b64": "///8///8///8///8/gH8/IT8+d58+c58+YZ88DA85jGc5gmc8wA8+AZ8+c58+e58/IT8/gH8///8///8///8///8"}, "flower_sm_act": {"w": 22, "h": 22, "b64": "///8/gH8+Hh88f485gGczADMyMxMmc5kmABksDA0pjGUpgGUsAA0mABkmc5kyMxMzADM5gGc8f48+Hh8/gH8///8"}, "star_big_dim": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z//P/8//7//P/7f/z/+7/8//e//P/vv/z+D8H8+//+/P3//vz+///8/z/7/P+///z/n+f8/7///P+/9/z/vv/8/7M3/P+v6/z/H+P8/////P////z////8/////P////z////8"}, "star_big_idle": {"w": 30, "h": 30, "b64": "/////P////z////8/////P////z//P/8//h//P/5f/z/8z/8//O//P/nn/z4D8B8+f/+fP3//vz+czn8/ztz/P+f5/z/mGf8/5/n/P+/9/z/vPf8/7A3/P8Hg/z/H+P8/////P////z////8/////P////z////8"}, "star_big_act": {"w": 30, "h": 30, "b64": "/////P/gH/z/gAf8/j/x/Pz//Pz5/P588/h/POf4f5zv8z/cz/M/zN/Hj+yYB4BkkP/8JJj//GScczjknztz5J+f5+SfmGfkn5/n5N+f5+zPOHPM7zAT3OcHg5zzD+M8+b/2fPz//Pz+P/H8/4AH/P/gH/z////8"}, "star_sm_dim": {"w": 22, "h": 22, "b64": "///8///8///8///8/+/8/5f8/7/8/zv8+vq85/+8+//8/f78/v/8/Pz8//78/Yb8/vr8/f78///8///8///8///8"}, "star_sm_idle": {"w": 22, "h": 22, "b64": "///8///8///8/8/8/8/8/4f8/7f8/zP84Hgc5/+c84c8/bb8/s38/Pz8/Pz8/IT8/DD8/Pz8///8///8///8///8"}, "star_sm_act": {"w": 22, "h": 22, "b64": "///8/gH8+Hh88c4858ecz4fMzxPMnjHkgHgEo/8UsYY0uLR0vMz0nPzknMzkzADMzDDM4Pwc8f48+Hh8/gH8///8"}};
+const cache = {};
+function decodeBitmap(obj) {
+  if (!obj) return null;
+  if (obj._bytes) return obj;
+  const bin = atob(obj.b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  obj._bytes = arr;
+  return obj;
+}
+
+const NUM_WORDS = [
+  "", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE", "DIEZ",
+  "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISEIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE", "VEINTE",
+  "VEINTIUNO", "VEINTIDOS", "VEINTITRES", "VEINTICUATRO", "VEINTICINCO", "VEINTISEIS", "VEINTISIETE", "VEINTIOCHO", "VEINTINUEVE", "TREINTA"
+];
+const NUM_SPOKEN = [
+  "", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
+  "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+  "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve", "treinta"
+];
+
+let maxNum = 20;
+let curNum = 14;
+let countMode = true;
+let shape = "apple";
+let muted = false;
+
+let highlightTens = 0;
+let highlightUnits = 0;
+let isCounting = false;
+let countingSeqId = 0;
+
+const canvas = document.getElementById("epd");
+const ctx = canvas.getContext("2d", { alpha: false });
+const PAPER = [243, 242, 234];
+const INK   = [20, 20, 20];
+const fb = new Uint8Array(200 * 200);
+
+function fbClear() { fb.fill(0); }
+function fbSet(x, y, v = 1) {
+  x |= 0; y |= 0;
+  if (x >= 0 && x < 200 && y >= 0 && y < 200) fb[y * 200 + x] = v ? 1 : 0;
+}
+function fbRect(x, y, w, h, v = 1) {
+  for (let yy = y; yy < y + h; yy++)
+    for (let xx = x; xx < x + w; xx++) fbSet(xx, yy, v);
+}
+function fbStrokeRect(x, y, w, h, v = 1) {
+  fbRect(x, y, w, 1, v); fbRect(x, y + h - 1, w, 1, v);
+  fbRect(x, y, 1, h, v); fbRect(x + w - 1, y, 1, h, v);
+}
+
+// Dibuja bitmap 1-bit transparente (pinta pixeles negros del sprite)
+function blitSprite(obj, dx, dy) {
+  const sp = decodeBitmap(obj);
+  if (!sp) return;
+  const rowBytes = (sp.w + 7) >> 3;
+  for (let y = 0; y < sp.h; y++) {
+    const rowStart = y * rowBytes;
+    for (let x = 0; x < sp.w; x++) {
+      const byte = sp._bytes[rowStart + (x >> 3)];
+      if ((byte & (0x80 >> (x & 7))) === 0) fbSet(dx + x, dy + y, 1);
+    }
+  }
+}
+
+const FONT = {
+  'A':["01110","10001","10001","11111","10001","10001","10001"],
+  'C':["01111","10000","10000","10000","10000","10000","01111"],
+  'D':["11110","10001","10001","10001","10001","10001","11110"],
+  'E':["11111","10000","10000","11110","10000","10000","11111"],
+  'H':["10001","10001","10001","11111","10001","10001","10001"],
+  'I':["01110","00100","00100","00100","00100","00100","01110"],
+  'N':["10001","11001","10101","10011","10001","10001","10001"],
+  'O':["01110","10001","10001","10001","10001","10001","01110"],
+  'Q':["01110","10001","10001","10001","10101","10010","01101"],
+  'R':["11110","10001","10001","11110","10100","10010","10001"],
+  'S':["01111","10000","10000","01110","00001","00001","11110"],
+  'T':["11111","00100","00100","00100","00100","00100","00100"],
+  'U':["10001","10001","10001","10001","10001","10001","01110"],
+  'V':["10001","10001","10001","10001","10001","01010","00100"],
+  'Z':["11111","00001","00010","00100","01000","10000","11111"],
+  '0':["01110","10011","10101","10101","11001","10001","01110"],
+  '1':["00100","01100","00100","00100","00100","00100","01110"],
+  '2':["01110","10001","00001","00110","01000","10000","11111"],
+  '3':["11110","00001","00001","01110","00001","00001","11110"],
+  '4':["00010","00110","01010","10010","11111","00010","00010"],
+  '5':["11111","10000","11110","00001","00001","10001","01110"],
+  '6':["01110","10000","11110","10001","10001","10001","01110"],
+  '7':["11111","00001","00010","00100","01000","01000","01000"],
+  '8':["01110","10001","10001","01110","10001","10001","01110"],
+  '9':["01110","10001","10001","01111","00001","00001","01110"],
+  '+':["00000","00100","00100","11111","00100","00100","00000"],
+  '/':["00001","00010","00010","00100","01000","01000","10000"],
+  ' ':["00000","00000","00000","00000","00000","00000","00000"]
+};
+function drawText(str, x, y, scale = 1, v = 1, centerW = 0) {
+  const s = str.toUpperCase();
+  const cw = 6 * scale;
+  const tw = s.length * cw - scale;
+  let ox = centerW ? Math.floor(x + (centerW - tw) / 2) : x;
+  for (let i = 0; i < s.length; i++) {
+    const g = FONT[s[i]] || FONT[' '];
+    for (let r = 0; r < 7; r++)
+      for (let c = 0; c < 5; c++)
+        if (g[r][c] === '1') fbRect(ox + c * scale, y + r * scale, scale, scale, v);
+    ox += cw;
+  }
+}
+
+function renderEpd(flash = false) {
+  fbClear();
+
+  // ZONA 1: Barra superior limpia
+  drawText(countMode ? "123" : "1", 5, 5, 1, 1);
+  drawText(`${curNum}/${maxNum}`, 144, 5, 1, 1);
+  fbStrokeRect(182, 5, 13, 7, 1);
+  fbRect(195, 7, 2, 3, 1);
+  fbRect(184, 7, 8, 3, 1);
+  fbRect(0, 17, 200, 1, 1);
+
+  // ZONA 2: Numero ilustrado (blanco con contorno y sombra) + Manzanas/Canastas ilustradas
+  const tens = Math.floor(curNum / 10);
+  const units = curNum % 10;
+
+  // Numero grande a la izquierda (76x74)
+  const numSprite = ART.nums[String(curNum)];
+  blitSprite(numSprite, 2, curNum <= 10 ? 50 : 34);
+  if (curNum > 10 && units > 0) {
+    drawText(`${tens * 10}+${units}`, 4, 114, 1, 1, 72);
+  }
+  // Separador punteado delicado
+  for (let y = 26; y < 148; y += 4) fbSet(79, y, 1);
+
+  if (curNum <= 10) {
+    // 1..10: objetos grandes ilustrados 30x30 en grilla 2x5 limpia
+    const cols = 2;
+    const rows = Math.ceil(curNum / cols);
+    const totalH = rows * 27;
+    const y0 = 23 + Math.max(0, Math.floor((128 - totalH) / 2));
+    for (let i = 0; i < curNum; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const st = !isCounting ? "idle" : (i < highlightUnits ? "act" : "dim");
+      const sp = ART[`${shape}_big_${st}`];
+      blitSprite(sp, 95 + col * 45, y0 + row * 27);
+    }
+  } else if (curNum === 20 || curNum === 30) {
+    // 20 o 30: 2 o 3 canastas ilustradas de 10 manzanas
+    const useSm = tens === 3;
+    const bw = useSm ? 36 : 42;
+    const gap = useSm ? 2 : 8;
+    const totalW = tens * bw + (tens - 1) * gap;
+    const x0 = 84 + Math.floor((112 - totalW) / 2);
+    for (let t = 0; t < tens; t++) {
+      const act = isCounting && t < highlightTens;
+      const key = useSm ? (act ? "basket_sm_act" : "basket_sm_idle") : (act ? "basket_act" : "basket_idle");
+      blitSprite(ART[key], x0 + t * (bw + gap), 42);
+    }
+  } else if (tens === 1) {
+    // 11..19: 1 canasta de 10 ilustrada + 1..9 manzanas medianas (22x22) al lado
+    blitSprite(ART[(isCounting && highlightTens >= 1) ? "basket_act" : "basket_idle"], 85, 42);
+    const rows = Math.ceil(units / 2);
+    const totalH = rows * 25;
+    const y0 = 24 + Math.max(0, Math.floor((126 - totalH) / 2));
+    for (let i = 0; i < units; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const st = !isCounting ? "idle" : (i < highlightUnits ? "act" : "dim");
+      const sp = ART[`${shape}_sm_${st}`];
+      blitSprite(sp, 138 + col * 28, y0 + row * 25);
+    }
+  } else {
+    // 21..29: 2 canastas compactas de 10 + 1..9 manzanas medianas (22x22)
+    blitSprite(ART[(isCounting && highlightTens >= 1) ? "basket_sm_act" : "basket_sm_idle"], 82, 42);
+    blitSprite(ART[(isCounting && highlightTens >= 2) ? "basket_sm_act" : "basket_sm_idle"], 119, 42);
+    const rows = Math.ceil(units / 2);
+    const totalH = rows * 24;
+    const y0 = 24 + Math.max(0, Math.floor((126 - totalH) / 2));
+    for (let i = 0; i < units; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const st = !isCounting ? "idle" : (i < highlightUnits ? "act" : "dim");
+      const sp = ART[`${shape}_sm_${st}`];
+      blitSprite(sp, 156 + col * 21, y0 + row * 24);
+    }
+  }
+
+  // ZONA 3: Nombre del numero limpio
+  fbRect(0, 156, 200, 1, 1);
+  const w = NUM_WORDS[curNum];
+  const sc = w.length <= 9 ? 2 : 1;
+  drawText(w, 0, sc === 2 ? 170 : 174, sc, 1, 200);
+
+  const img = ctx.createImageData(200, 200);
+  const d = img.data;
+  for (let i = 0; i < 40000; i++) {
+    const c = fb[i] ? INK : PAPER;
+    const p = i * 4;
+    d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (flash) {
+    canvas.classList.add("epd-flash");
+    setTimeout(() => canvas.classList.remove("epd-flash"), 90);
+  }
+}
+
+// Voz Web Speech API + pop suave
+const voiceSelect = document.getElementById("voiceSelect");
+let voices = [];
+function loadVoices() {
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const es = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+  const list = es.length ? es : voices;
+  voiceSelect.innerHTML = "";
+  list.sort((a, b) => {
+    const sc = v => {
+      const n = v.name.toLowerCase();
+      const l = v.lang.toLowerCase();
+      // Prioridad #1: Google español de Estados Unidos (es-US)
+      if (n.includes("google") && (l === "es-us" || n.includes("estados unidos"))) return -100;
+      if (l === "es-us" && n.includes("google")) return -95;
+      if (l === "es-us") return -60;
+      if (n.includes("google")) return -50;
+      if (l.includes("419") || l.includes("mx") || l.includes("ar")) return -30;
+      return 0;
+    };
+    return sc(a) - sc(b);
+  });
+  list.forEach((v, i) => {
+    const o = document.createElement("option");
+    o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
+    if (i === 0) o.selected = true;
+    voiceSelect.appendChild(o);
+  });
+}
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+let ac = null;
+function popTone(step) {
+  if (muted) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ac) ac = new AC();
+  if (ac.state === "suspended") ac.resume();
+  const now = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(380 + step * 32, now);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  o.connect(g).connect(ac.destination);
+  o.start(now); o.stop(now + 0.13);
+}
+
+function speakWord(txt) {
+  return new Promise(resolve => {
+    if (muted || !window.speechSynthesis) return setTimeout(resolve, 420);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = "es-AR";
+    u.rate = 0.98;
+    const chosen = voices.find(v => v.name === voiceSelect.value);
+    if (chosen) u.voice = chosen;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function playCurrentNumber() {
+  countingSeqId++;
+  const myId = countingSeqId;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+  const status = document.getElementById("statusBox");
+  const tens = Math.floor(curNum / 10);
+  const units = curNum % 10;
+  isCounting = true;
+
+  if (!countMode || curNum === 1) {
+    highlightTens = tens;
+    highlightUnits = curNum <= 10 ? curNum : units;
+    popTone(5);
+    renderEpd(false);
+    status.textContent = `🔊 "¡${NUM_WORDS[curNum]}!"`;
+    await speakWord(NUM_SPOKEN[curNum]);
+    if (myId !== countingSeqId) return;
+    isCounting = false; highlightTens = 0; highlightUnits = 0;
+    renderEpd(false);
+    return;
+  }
+
+  if (curNum <= 10) {
+    highlightTens = 0;
+    for (let i = 1; i <= curNum; i++) {
+      if (myId !== countingSeqId) return;
+      highlightUnits = i;
+      popTone(i);
+      renderEpd(false);
+      status.textContent = `🍎 Contando: ${i} (${NUM_SPOKEN[i]})...`;
+      await speakWord(NUM_SPOKEN[i]);
+    }
+  } else {
+    highlightUnits = 0;
+    for (let t = 1; t <= tens; t++) {
+      if (myId !== countingSeqId) return;
+      highlightTens = t;
+      popTone(t * 2);
+      renderEpd(false);
+      const tenWord = NUM_SPOKEN[t * 10];
+      status.textContent = `🧺 Canasta de 10: "${tenWord}"...`;
+      await speakWord(tenWord);
+    }
+    for (let u = 1; u <= units; u++) {
+      if (myId !== countingSeqId) return;
+      highlightUnits = u;
+      popTone(u + 3);
+      renderEpd(false);
+      const n = tens * 10 + u;
+      status.textContent = `🍎 Contando desde ${tens * 10}: "${NUM_SPOKEN[n]}"`;
+      await speakWord(NUM_SPOKEN[n]);
+    }
+  }
+  if (myId !== countingSeqId) return;
+  status.textContent = `⭐ ¡${curNum} (${NUM_WORDS[curNum]})! Tocá PWR para el siguiente.`;
+  setTimeout(() => {
+    if (myId !== countingSeqId) return;
+    isCounting = false; highlightTens = 0; highlightUnits = 0;
+    renderEpd(false);
+  }, 1100);
+}
+
+function selectNum(n, autoPlay = false) {
+  countingSeqId++;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  isCounting = false; highlightTens = 0; highlightUnits = 0;
+  curNum = n;
+  if (curNum > maxNum) curNum = 1;
+  updateGrid();
+  renderEpd(true);
+  if (autoPlay) playCurrentNumber();
+}
+
+function buildGrid() {
+  const g = document.getElementById("numGrid");
+  g.innerHTML = "";
+  for (let i = 1; i <= maxNum; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num-btn";
+    b.textContent = i;
+    b.dataset.n = i;
+    b.onclick = () => selectNum(i, true);
+    g.appendChild(b);
+  }
+  updateGrid();
+  document.getElementById("estVoice").textContent = maxNum === 20 ? "~58 KB" : "~84 KB";
+  document.getElementById("estLeft").textContent = maxNum === 20 ? "~151 KB" : "~125 KB";
+}
+function updateGrid() {
+  document.querySelectorAll(".num-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.n, 10) === curNum));
+}
+
+let holdTimer = null, longFired = false;
+const btnBoot = document.getElementById("btnBoot");
+btnBoot.onmousedown = btnBoot.ontouchstart = () => {
+  longFired = false;
+  btnBoot.classList.add("pressed");
+  holdTimer = setTimeout(() => { longFired = true; toggleCountMode(); }, 1100);
+};
+const relBoot = () => {
+  btnBoot.classList.remove("pressed");
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  if (!longFired) playCurrentNumber();
+};
+btnBoot.onmouseup = btnBoot.ontouchend = relBoot;
+btnBoot.onmouseleave = () => {
+  btnBoot.classList.remove("pressed");
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+};
+
+document.getElementById("btnPwr").onclick = () => {
+  const b = document.getElementById("btnPwr");
+  b.classList.add("pressed");
+  setTimeout(() => b.classList.remove("pressed"), 110);
+  selectNum(curNum >= maxNum ? 1 : curNum + 1, false);
+};
+
+function toggleCountMode() {
+  countMode = !countMode;
+  const b = document.getElementById("btnCountMode");
+  b.classList.toggle("active", countMode);
+  b.textContent = countMode ? "🔢 Conteo desde la decena" : "⚡ Solo decir el número";
+  renderEpd(false);
+}
+document.getElementById("btnCountMode").onclick = toggleCountMode;
+
+document.querySelectorAll("[data-max]").forEach(b => {
+  b.onclick = () => {
+    maxNum = parseInt(b.dataset.max, 10);
+    document.querySelectorAll("[data-max]").forEach(x => x.classList.toggle("active", x === b));
+    if (curNum > maxNum) curNum = maxNum;
+    buildGrid();
+    renderEpd(false);
+  };
+});
+
+document.querySelectorAll("[data-shape]").forEach(b => {
+  b.onclick = () => {
+    shape = b.dataset.shape;
+    document.querySelectorAll("[data-shape]").forEach(x => x.classList.toggle("active", x === b));
+    renderEpd(false);
+  };
+});
+
+document.getElementById("btnMute").onclick = (e) => {
+  muted = !muted;
+  if (muted && window.speechSynthesis) window.speechSynthesis.cancel();
+  e.target.classList.toggle("active", !muted);
+  e.target.textContent = muted ? "🔇 Audio: OFF" : "🔊 Audio: ON";
+};
+
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const k = e.key.toLowerCase();
+  if (k === " " || k === "a") { e.preventDefault(); playCurrentNumber(); }
+  else if (k === "b" || k === "arrowright") { e.preventDefault(); selectNum(curNum >= maxNum ? 1 : curNum + 1, false); }
+});
+
+buildGrid();
+renderEpd(false);
+</script>
+</body>
+</html>

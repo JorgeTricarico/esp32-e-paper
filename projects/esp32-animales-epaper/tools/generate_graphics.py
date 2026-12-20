@@ -47,14 +47,23 @@ OUT_PREVIEW = ROOT_DIR / "tools" / "preview_sheet.png"
 
 ANIMALS: List[Tuple[str, str, str]] = [
     ("perro", "PERRO", "¡GUAU!"),
+    ("gorrion", "GORRIÓN", "¡PÍO PÍO!"),
     ("gato", "GATO", "¡MIAU!"),
+    ("benteveo", "BENTEVEO", "¡BICHO FEO!"),
     ("vaca", "VACA", "¡MUU!"),
+    ("hornero", "HORNERO", "¡KI-KI-KI!"),
     ("pato", "PATO", "¡CUAC!"),
+    ("tero", "TERO", "¡TERO!"),
     ("leon", "LEÓN", "¡GRRR!"),
+    ("colibri", "COLIBRÍ", "¡ZUM!"),
     ("oveja", "OVEJA", "¡BEEE!"),
+    ("lechuza", "LECHUZA", "¡UH-UH!"),
     ("sapo", "SAPO", "¡CROAC!"),
+    ("jirafa", "JIRAFA", "¡ÑAM ÑAM!"),
     ("elefante", "ELEFANTE", "¡PRUU!"),
+    ("tortuga", "TORTUGA", "¡ÑAM!"),
     ("mono", "MONO", "¡UH AH!"),
+    ("zorro", "ZORRO", "¡YIP!"),
     ("caballo", "CABALLO", "¡HIII!"),
     ("tigre", "TIGRE", "¡ROAR!"),
     ("grillo", "GRILLO", "¡CRI-CRI!"),
@@ -474,7 +483,7 @@ def render_name_bitmap(name_upper: str) -> Tuple[Image.Image, List[Tuple[int, in
     img, d = new_canvas(ZONE3_W, ZONE3_H)
     tracking = 4 if len(name_upper) <= 6 else 2
 
-    for size in (30, 26, 22, 18):
+    for size in (30, 26, 24, 22, 18):
         font = find_bold_font(size)
         widths = [d.textbbox((0, 0), ch, font=font)[2] - d.textbbox((0, 0), ch, font=font)[0] for ch in name_upper]
         total_w = sum(widths) + tracking * max(0, len(name_upper) - 1)

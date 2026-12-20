@@ -1,4 +1,4 @@
-#include "audio_es8311.h"
+﻿#include "audio_es8311.h"
 #include <Wire.h>
 #include <LittleFS.h>
 #ifdef ENABLE_SD_FALLBACK
@@ -21,7 +21,7 @@ static uint8_t calcVolumeReg(uint8_t volume) {
 
 AudioEs8311::AudioEs8311()
     : initialized(false), currentVolume(85), lastSampleRate(AUDIO_DEFAULT_SAMPLE_RATE),
-      sessionActive(false), ampActive(false), abortRequested(false) {}
+      sessionActive(false), ampActive(false), dmaHasAudio(false), abortRequested(false) {}
 
 AudioEs8311::~AudioEs8311() {
     powerOff();
@@ -58,13 +58,28 @@ void AudioEs8311::beginSession() {
 }
 
 void AudioEs8311::drainDma() {
+    if (abortRequested) {
+        i2s_zero_dma_buffer(I2S_NUM_0);
+        dmaHasAudio = false;
+        return;
+    }
+    if (!dmaHasAudio) {
+        return;
+    }
     int16_t zeros[512];
     memset(zeros, 0, sizeof(zeros));
     size_t bytesWritten = 0;
-    for (int f = 0; f < 18; f++) {
-        i2s_write(I2S_NUM_0, zeros, sizeof(zeros), &bytesWritten, portMAX_DELAY);
+    for (int f = 0; f < 17 && !abortRequested; f++) {
+        i2s_write(I2S_NUM_0, zeros, sizeof(zeros), &bytesWritten, pdMS_TO_TICKS(150));
     }
     i2s_zero_dma_buffer(I2S_NUM_0);
+    dmaHasAudio = false;
+}
+
+void AudioEs8311::flushDma() {
+    if (ampActive && dmaHasAudio && !abortRequested) {
+        drainDma();
+    }
 }
 
 void AudioEs8311::endSession() {
@@ -188,6 +203,117 @@ void AudioEs8311::mute(bool enable) {
     writeReg(0x31, enable ? 0x60 : 0x00);
 }
 
+static const int8_t kImaIndexTable[16] = {
+    -1, -1, -1, -1, 2, 4, 6, 8,
+    -1, -1, -1, -1, 2, 4, 6, 8
+};
+
+static const int16_t kImaStepTable[89] = {
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17,
+    19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
+    50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
+    130, 143, 157, 173, 190, 209, 230, 253, 279, 307,
+    337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
+    876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
+    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358,
+    5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
+    15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767
+};
+
+static inline int16_t decodeImaNibble(uint8_t nibble, int32_t &predictor, int32_t &stepIndex) {
+    int32_t step = kImaStepTable[stepIndex];
+    int32_t delta = step >> 3;
+    if (nibble & 4) delta += step;
+    if (nibble & 2) delta += step >> 1;
+    if (nibble & 1) delta += step >> 2;
+    if (nibble & 8) predictor -= delta;
+    else predictor += delta;
+
+    if (predictor > 32767) predictor = 32767;
+    else if (predictor < -32768) predictor = -32768;
+
+    stepIndex += kImaIndexTable[nibble & 0x0F];
+    if (stepIndex < 0) stepIndex = 0;
+    else if (stepIndex > 88) stepIndex = 88;
+
+    return (int16_t)predictor;
+}
+
+static void buildAdpSiblingPath(const char *path, char *out, size_t outLen) {
+    out[0] = '\0';
+    if (!path) return;
+    size_t n = strlen(path);
+    if (n >= 4 && strcmp(path + n - 4, ".wav") == 0 && n + 1 <= outLen) {
+        memcpy(out, path, n - 4);
+        memcpy(out + n - 4, ".adp", 5);
+    }
+}
+
+static bool openAudioFileFromStorage(const char *path, File &outFile) {
+    outFile = LittleFS.open(path, "r");
+#ifdef ENABLE_SD_FALLBACK
+    if (!outFile) outFile = SD.open(path, FILE_READ);
+#endif
+    if (outFile) return true;
+
+    char adpPath[96];
+    buildAdpSiblingPath(path, adpPath, sizeof(adpPath));
+    if (adpPath[0] != '\0') {
+        outFile = LittleFS.open(adpPath, "r");
+#ifdef ENABLE_SD_FALLBACK
+        if (!outFile) outFile = SD.open(adpPath, FILE_READ);
+#endif
+        if (outFile) return true;
+    }
+    return false;
+}
+
+bool AudioEs8311::fileExists(const char *path) {
+    if (!path) return false;
+    if (LittleFS.exists(path)) return true;
+#ifdef ENABLE_SD_FALLBACK
+    if (SD.exists(path)) return true;
+#endif
+    char adpPath[96];
+    buildAdpSiblingPath(path, adpPath, sizeof(adpPath));
+    if (adpPath[0] != '\0') {
+        if (LittleFS.exists(adpPath)) return true;
+#ifdef ENABLE_SD_FALLBACK
+        if (SD.exists(adpPath)) return true;
+#endif
+    }
+    return false;
+}
+
+void AudioEs8311::prepareOutputForRate(uint32_t sampleRate) {
+    if (sampleRate != lastSampleRate) {
+        if (ampActive && dmaHasAudio && !abortRequested) {
+            drainDma();
+        }
+        i2s_set_clk(I2S_NUM_0, sampleRate, I2S_BITS_PER_SAMPLE_16BIT, I2S_CHANNEL_STEREO);
+        lastSampleRate = sampleRate;
+    }
+    if (!ampActive) {
+        int16_t silence[512];
+        memset(silence, 0, sizeof(silence));
+        size_t bytesWritten = 0;
+        mute(false);
+        enableSpeakerAmp(true);
+        vTaskDelay(pdMS_TO_TICKS(45)); // Soft-start completo del NS4150B
+        for (int w = 0; w < 4; w++) {
+            i2s_write(I2S_NUM_0, silence, sizeof(silence), &bytesWritten, portMAX_DELAY);
+        }
+    }
+}
+
+void AudioEs8311::finishPlayback() {
+    if (!sessionActive || abortRequested) {
+        drainDma();
+        enableSpeakerAmp(false);
+        mute(true);
+    }
+}
+
 static bool parseWavHeader(File &f, uint32_t &sampleRate, uint16_t &channels, uint32_t &dataBytes) {
     uint8_t hdr[44];
     if (f.read(hdr, sizeof(hdr)) != sizeof(hdr)) return false;
@@ -214,19 +340,160 @@ static bool parseWavHeader(File &f, uint32_t &sampleRate, uint16_t &channels, ui
     return false;
 }
 
+static bool parseAdpHeader(File &f, uint32_t &sampleRate, uint32_t &sampleCount) {
+    uint8_t hdr[12];
+    if (f.read(hdr, sizeof(hdr)) != sizeof(hdr)) return false;
+    if (memcmp(hdr, "ADP1", 4) != 0) return false;
+    sampleRate = (uint32_t)(hdr[4] | (hdr[5] << 8) | (hdr[6] << 16) | (hdr[7] << 24));
+    sampleCount = (uint32_t)(hdr[8] | (hdr[9] << 8) | (hdr[10] << 16) | (hdr[11] << 24));
+    if (sampleRate < 8000 || sampleRate > 48000) return false;
+    return (sampleCount > 0);
+}
+
+uint32_t AudioEs8311::playAdpcmStream(File &f, AudioProgressCallback onProgress, void *ctx) {
+    uint32_t sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
+    uint32_t sampleCount = 0;
+    if (!parseAdpHeader(f, sampleRate, sampleCount)) {
+        log_e("Cabecera ADP1 invalida");
+        return 0;
+    }
+
+    prepareOutputForRate(sampleRate);
+
+    const size_t ADPCM_BUF_BYTES = 128; // 256 muestras por bloque
+    uint8_t adpcmBuf[ADPCM_BUF_BYTES];
+    int16_t stereoBuf[ADPCM_BUF_BYTES * 4];
+    size_t bytesWritten = 0;
+
+    int32_t predictor = 0;
+    int32_t stepIndex = 0;
+    uint32_t totalSamplesPlayed = 0;
+    int16_t lastPct = -1;
+
+    while (totalSamplesPlayed < sampleCount && !abortRequested) {
+        uint32_t remainingSamples = sampleCount - totalSamplesPlayed;
+        size_t maxBytes = (size_t)min((uint32_t)ADPCM_BUF_BYTES, (remainingSamples + 1) / 2);
+        int nRead = f.read(adpcmBuf, maxBytes);
+        if (nRead <= 0) break;
+
+        size_t chunkSamples = 0;
+        for (int bIdx = 0; bIdx < nRead && totalSamplesPlayed < sampleCount; bIdx++) {
+            uint8_t b = adpcmBuf[bIdx];
+            int16_t s0 = decodeImaNibble(b & 0x0F, predictor, stepIndex);
+            stereoBuf[chunkSamples * 2] = s0;
+            stereoBuf[chunkSamples * 2 + 1] = s0;
+            chunkSamples++;
+            totalSamplesPlayed++;
+
+            if (totalSamplesPlayed < sampleCount) {
+                int16_t s1 = decodeImaNibble((b >> 4) & 0x0F, predictor, stepIndex);
+                stereoBuf[chunkSamples * 2] = s1;
+                stereoBuf[chunkSamples * 2 + 1] = s1;
+                chunkSamples++;
+                totalSamplesPlayed++;
+            }
+        }
+
+        if (chunkSamples == 0) break;
+        i2s_write(I2S_NUM_0, stereoBuf, chunkSamples * 4, &bytesWritten, portMAX_DELAY);
+        dmaHasAudio = true;
+
+        if (onProgress != nullptr && !abortRequested) {
+            uint8_t pct = (uint8_t)min(100ULL, (totalSamplesPlayed * 100ULL) / sampleCount);
+            if ((int16_t)pct > lastPct) {
+                lastPct = (int16_t)pct;
+                onProgress(pct, ctx);
+            }
+        }
+    }
+
+    finishPlayback();
+    return (uint32_t)((totalSamplesPlayed * 1000ULL) / sampleRate);
+}
+
+uint32_t AudioEs8311::playAdpcmFileSlice(const char *path, uint32_t offset, uint32_t byteLen,
+                                         uint32_t sampleCount, uint32_t sampleRate) {
+    if (!initialized || !path || byteLen == 0 || sampleCount == 0 || abortRequested) return 0;
+    if (sampleRate < 8000 || sampleRate > 48000) sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
+
+    File f = LittleFS.open(path, "r");
+    if (!f) {
+        log_w("Audio slice no encontrado: %s", path);
+        return 0;
+    }
+    if (!f.seek(offset)) {
+        f.close();
+        return 0;
+    }
+
+    prepareOutputForRate(sampleRate);
+
+    uint8_t adpcmBuf[128];
+    int16_t stereoBuf[256 * 4];
+    size_t bytesWritten = 0;
+    int32_t predictor = 0;
+    int32_t stepIndex = 0;
+    uint32_t remainingBytes = byteLen;
+    uint32_t totalSamplesPlayed = 0;
+
+    while (remainingBytes > 0 && totalSamplesPlayed < sampleCount && !abortRequested) {
+        size_t toRead = min((size_t)remainingBytes, sizeof(adpcmBuf));
+        int nRead = f.read(adpcmBuf, toRead);
+        if (nRead <= 0) break;
+        remainingBytes -= (uint32_t)nRead;
+
+        size_t chunkSamples = 0;
+        for (int i = 0; i < nRead && totalSamplesPlayed < sampleCount; i++) {
+            for (int half = 0; half < 2 && totalSamplesPlayed < sampleCount; half++) {
+                uint8_t nibble = half ? ((adpcmBuf[i] >> 4) & 0x0F) : (adpcmBuf[i] & 0x0F);
+                int16_t s = decodeImaNibble(nibble, predictor, stepIndex);
+                stereoBuf[chunkSamples * 2] = s;
+                stereoBuf[chunkSamples * 2 + 1] = s;
+                chunkSamples++;
+                totalSamplesPlayed++;
+            }
+        }
+        if (chunkSamples == 0) break;
+        i2s_write(I2S_NUM_0, stereoBuf, chunkSamples * 4, &bytesWritten, portMAX_DELAY);
+        dmaHasAudio = true;
+    }
+
+    f.close();
+    finishPlayback();
+    return (uint32_t)((totalSamplesPlayed * 1000ULL) / sampleRate);
+}
+
+uint32_t AudioEs8311::playAdpcmFile(const char *path, AudioProgressCallback onProgress, void *ctx) {
+    if (!initialized || !path || abortRequested) return 0;
+
+    File f;
+    if (!openAudioFileFromStorage(path, f)) {
+        log_w("Audio ADP no encontrado: %s", path);
+        return 0;
+    }
+
+    uint32_t playedMs = playAdpcmStream(f, onProgress, ctx);
+    f.close();
+    return playedMs;
+}
+
 uint32_t AudioEs8311::playWavFile(const char *path) {
     if (!initialized || !path || abortRequested) return 0;
 
-    File f = LittleFS.open(path, "r");
-#ifdef ENABLE_SD_FALLBACK
-    if (!f) {
-        f = SD.open(path, FILE_READ);
-    }
-#endif
-    if (!f) {
+    File f;
+    if (!openAudioFileFromStorage(path, f)) {
         log_w("Audio no encontrado: %s", path);
         return 0;
     }
+
+    uint8_t magic[4] = {0};
+    if (f.read(magic, sizeof(magic)) == sizeof(magic) && memcmp(magic, "ADP1", 4) == 0) {
+        f.seek(0);
+        uint32_t playedMs = playAdpcmStream(f, nullptr, nullptr);
+        f.close();
+        return playedMs;
+    }
+    f.seek(0);
 
     uint32_t sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
     uint16_t channels = 1;
@@ -237,25 +504,12 @@ uint32_t AudioEs8311::playWavFile(const char *path) {
         return 0;
     }
 
-    if (sampleRate != lastSampleRate) {
-        i2s_set_clk(I2S_NUM_0, sampleRate, I2S_BITS_PER_SAMPLE_16BIT, I2S_CHANNEL_STEREO);
-        lastSampleRate = sampleRate;
-    }
+    prepareOutputForRate(sampleRate);
 
     const size_t CHUNK_SAMPLES = 256;
     int16_t monoBuf[CHUNK_SAMPLES];
     int16_t stereoBuf[CHUNK_SAMPLES * 2];
     size_t bytesWritten = 0;
-
-    if (!ampActive) {
-        mute(false);
-        enableSpeakerAmp(true);
-        vTaskDelay(pdMS_TO_TICKS(45)); // Soft-start completo del NS4150B
-        memset(stereoBuf, 0, sizeof(stereoBuf));
-        for (int w = 0; w < 4; w++) {
-            i2s_write(I2S_NUM_0, stereoBuf, sizeof(stereoBuf), &bytesWritten, portMAX_DELAY);
-        }
-    }
 
     uint32_t remaining = dataBytes;
     uint32_t totalSamplesPlayed = 0;
@@ -271,6 +525,7 @@ uint32_t AudioEs8311::playWavFile(const char *path) {
                 stereoBuf[i * 2 + 1] = monoBuf[i];
             }
             i2s_write(I2S_NUM_0, stereoBuf, samples * 4, &bytesWritten, portMAX_DELAY);
+            dmaHasAudio = true;
             totalSamplesPlayed += samples;
             remaining -= (uint32_t)nRead;
         } else {
@@ -278,17 +533,58 @@ uint32_t AudioEs8311::playWavFile(const char *path) {
             int nRead = f.read((uint8_t *)stereoBuf, toRead);
             if (nRead <= 0) break;
             i2s_write(I2S_NUM_0, stereoBuf, (size_t)nRead, &bytesWritten, portMAX_DELAY);
+            dmaHasAudio = true;
             totalSamplesPlayed += (uint32_t)nRead / 4;
             remaining -= (uint32_t)nRead;
         }
     }
 
-    if (!sessionActive || abortRequested) {
-        drainDma();
-        enableSpeakerAmp(false);
-        mute(true);
-    }
+    finishPlayback();
     f.close();
 
+    return (uint32_t)((totalSamplesPlayed * 1000ULL) / sampleRate);
+}
+
+uint32_t AudioEs8311::playAdpcmProgmem(const uint8_t *data, uint32_t byteLen, uint32_t sampleCount,
+                                       uint32_t sampleRate) {
+    if (!initialized || !data || byteLen == 0 || sampleCount == 0 || abortRequested) return 0;
+    if (sampleRate < 8000 || sampleRate > 48000) sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
+
+    prepareOutputForRate(sampleRate);
+
+    const size_t CHUNK_SAMPLES = 256;
+    int16_t stereoBuf[CHUNK_SAMPLES * 2];
+    size_t bytesWritten = 0;
+
+    int32_t predictor = 0;
+    int32_t stepIndex = 0;
+    uint32_t byteIdx = 0;
+    uint32_t totalSamplesPlayed = 0;
+    uint8_t curByte = 0;
+    bool highNibble = false;
+
+    while (totalSamplesPlayed < sampleCount && !abortRequested) {
+        size_t chunkSamples = 0;
+        while (chunkSamples < CHUNK_SAMPLES && totalSamplesPlayed < sampleCount && !abortRequested) {
+            if (!highNibble) {
+                if (byteIdx >= byteLen) break;
+                curByte = pgm_read_byte(data + byteIdx++);
+            }
+            uint8_t nibble = highNibble ? ((curByte >> 4) & 0x0F) : (curByte & 0x0F);
+            highNibble = !highNibble;
+
+            int16_t s = decodeImaNibble(nibble, predictor, stepIndex);
+            stereoBuf[chunkSamples * 2] = s;
+            stereoBuf[chunkSamples * 2 + 1] = s;
+            chunkSamples++;
+            totalSamplesPlayed++;
+        }
+
+        if (chunkSamples == 0) break;
+        i2s_write(I2S_NUM_0, stereoBuf, chunkSamples * 4, &bytesWritten, portMAX_DELAY);
+        dmaHasAudio = true;
+    }
+
+    finishPlayback();
     return (uint32_t)((totalSamplesPlayed * 1000ULL) / sampleRate);
 }
