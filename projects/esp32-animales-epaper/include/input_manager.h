@@ -42,6 +42,7 @@ public:
     DualButtonManager();
 
     AppEventType update(bool rawPwrPressed, bool rawBootPressed, uint32_t nowMs);
+    bool isHoldingGesture(uint32_t nowMs) const;
 
 private:
     bool pwrStable;

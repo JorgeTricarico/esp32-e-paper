@@ -22,10 +22,12 @@ from __future__ import annotations
 import json
 import math
 import sys
+import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+import numpy as np
 
 TOOLS_DIR = Path(__file__).resolve().parent
 ROOT_DIR = TOOLS_DIR.parent
@@ -50,6 +52,8 @@ SONG_LYRIC_W = 200
 SONG_LYRIC_H = 52
 SONG_LYRIC_Y = 148
 
+AI_DITHER_SONGS = {"boton", "cucu"}
+
 SONGS_CONFIG: List[Tuple[str, str]] = [
     ("lechuza", "LA LECHUZA"),
     ("golpeteo", "GOLPETEO"),
@@ -58,6 +62,11 @@ SONGS_CONFIG: List[Tuple[str, str]] = [
     ("barquito", "EL BARQUITO"),
     ("tapita", "BRUJITA TAPITA"),
     ("sol", "SOL SOLECITO"),
+    ("luna_cansada", "LUNA CANSADA"),
+]
+
+# Canciones archivadas (no se flashean ni se eliminan sus archivos fuente/preview)
+ARCHIVED_SONGS_CONFIG: List[Tuple[str, str]] = [
     ("quiero", "QUIERO PARA MÍ"),
 ]
 
@@ -144,6 +153,79 @@ def compute_shared_crop_box(song_id: str) -> Tuple[int, int, int, int]:
             y1 = min(h, y0 + want_h)
             y0 = max(0, y1 - want_h)
         return (x0, y0, x1, y1)
+
+
+def atkinson_dither(gray_img: Image.Image) -> Image.Image:
+    """Aplica tramado Atkinson clasico (error * 1/8 a 6 vecinos) sobre imagen L."""
+    arr = np.asarray(gray_img, dtype=np.float32).copy()
+    h, w = arr.shape
+    for y in range(h):
+        row = arr[y]
+        for x in range(w):
+            old = row[x]
+            new = 255.0 if old >= 128.0 else 0.0
+            row[x] = new
+            err = (old - new) * 0.125
+            if err == 0.0:
+                continue
+            if x + 1 < w:
+                row[x + 1] += err
+            if x + 2 < w:
+                row[x + 2] += err
+            if y + 1 < h:
+                nxt = arr[y + 1]
+                if x - 1 >= 0:
+                    nxt[x - 1] += err
+                nxt[x] += err
+                if x + 1 < w:
+                    nxt[x + 1] += err
+            if y + 2 < h:
+                arr[y + 2, x] += err
+    out = np.where(arr >= 128.0, 255, 0).astype(np.uint8)
+    return Image.fromarray(out, mode="L")
+
+
+def convert_ai_scene_to_1bit(
+    png_path: Path,
+    crop_box: Tuple[int, int, int, int] | None = None,
+    white_min: int = 240,
+    black_pt: int = 105,
+    gamma: float = 1.45,
+) -> Image.Image:
+    """Convierte ilustracion IA a 200x128 1-bit con fondo blanco puro y tramado Atkinson."""
+    with Image.open(png_path) as im:
+        if im.mode in ("RGBA", "LA") or ("transparency" in im.info):
+            rgba = im.convert("RGBA")
+            bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+            gray = Image.alpha_composite(bg, rgba).convert("L")
+        else:
+            gray = im.convert("L")
+
+    if crop_box is not None:
+        gray = gray.crop(crop_box)
+
+    fitted = ImageOps.contain(gray, (SONG_STAGE_W, SONG_STAGE_H), method=Image.Resampling.LANCZOS)
+    canvas = Image.new("L", (SONG_STAGE_W, SONG_STAGE_H), WHITE)
+    ox = (SONG_STAGE_W - fitted.width) // 2
+    oy = (SONG_STAGE_H - fitted.height) // 2
+    canvas.paste(fitted, (ox, oy))
+
+    # Realce de trazos finos antes de normalizar niveles para evitar lineas cortadas
+    canvas = canvas.filter(ImageFilter.UnsharpMask(radius=1.0, percent=140, threshold=3))
+
+    arr = np.asarray(canvas, dtype=np.float32)
+    # Usar umbral fijo limpio (>= white_min -> 255 puro) para evitar ruido en el fondo blanco
+    white_pt = float(white_min)
+    b_pt = float(black_pt)
+
+    norm = np.clip((arr - b_pt) / max(1.0, white_pt - b_pt), 0.0, 1.0)
+    # Gamma > 1 afirma contornos y da volumen legible en e-paper 1-bit sin ensuciar el cielo
+    norm = np.power(norm, gamma)
+    out_gray = np.clip(norm * 255.0, 0.0, 255.0)
+    out_gray = np.where(arr >= white_pt, 255.0, out_gray)
+    out_gray = np.where(arr <= b_pt, 0.0, out_gray).astype(np.uint8)
+
+    return atkinson_dither(Image.fromarray(out_gray, mode="L"))
 
 
 def convert_scene_to_1bit(png_path: Path, crop_box: Tuple[int, int, int, int], cutoff: int = 185) -> Image.Image:
@@ -262,22 +344,30 @@ def make_idle_title_panel(title: str) -> Image.Image:
     return downsample_1bit(img, cutoff=175)
 
 
-def make_lyric_panel(part_idx: int, lines: List[str]) -> Image.Image:
-    """Genera un panel 200x52 1-bit con barra de 4 tramos arriba + 2-3 lineas nitidas."""
+def make_lyric_panel(part_idx: int, total_parts: int, lines: List[str]) -> Image.Image:
+    """Genera un panel 200x52 1-bit con barra de progreso superior + 2-3 lineas nitidas."""
     img, d = new_hi(SONG_LYRIC_W, SONG_LYRIC_H)
 
-    # Barra de progreso 4 partes en y = 2..5 px (3 px de alto, nitida y con aire hacia texto)
-    seg_gap = 4 * S
+    # Barra de progreso superior en y = 2..5 px (3 px de alto, nitida y con aire hacia texto)
     margin_x = 12 * S
-    total_w = (SONG_LYRIC_W * S) - 2 * margin_x - 3 * seg_gap
-    seg_w = total_w / 4.0
-    for i in range(4):
-        x0 = margin_x + i * (seg_w + seg_gap)
-        x1 = x0 + seg_w
-        if i <= part_idx:
-            d.rounded_rectangle([x0, 2 * S, x1, 5 * S], radius=1.5 * S, fill=BLACK)
-        else:
-            d.rounded_rectangle([x0, 2 * S, x1, 5 * S], radius=1.5 * S, fill=WHITE, outline=BLACK, width=S)
+    bar_w = (SONG_LYRIC_W * S) - 2 * margin_x
+    if total_parts <= 8:
+        seg_gap = 4 * S
+        total_w = bar_w - max(0, total_parts - 1) * seg_gap
+        seg_w = total_w / float(max(1, total_parts))
+        for i in range(total_parts):
+            x0 = margin_x + i * (seg_w + seg_gap)
+            x1 = x0 + seg_w
+            if i <= part_idx:
+                d.rounded_rectangle([x0, 2 * S, x1, 5 * S], radius=1.5 * S, fill=BLACK)
+            else:
+                d.rounded_rectangle([x0, 2 * S, x1, 5 * S], radius=1.5 * S, fill=WHITE, outline=BLACK, width=S)
+    else:
+        # Barra continua proporcional para canciones largas (> 8 pasos)
+        d.rounded_rectangle([margin_x, 2 * S, margin_x + bar_w, 5 * S], radius=1.5 * S, fill=WHITE, outline=BLACK, width=S)
+        frac = min(1.0, max(0.0, float(part_idx + 1) / float(max(1, total_parts))))
+        fill_w = max(4 * S, bar_w * frac)
+        d.rounded_rectangle([margin_x, 2 * S, margin_x + fill_w, 5 * S], radius=1.5 * S, fill=BLACK)
 
     clean_lines = [ln.strip() for ln in lines if ln.strip()][:3]
     if not clean_lines:
@@ -325,10 +415,10 @@ def cleanup_obsolete_bins() -> None:
 
 
 def build_part_sheet(
-    items: List[Tuple[str, List[Image.Image], Image.Image, List[Image.Image]]],
+    items: List[Tuple[str, List[Image.Image], Image.Image, List[Tuple[int, int, Image.Image]]]],
     lbl_f,
 ) -> Image.Image:
-    # 5 columnas x N filas: [Idle (Stage0 + Title)] + [Part0..Part3 (Stage_k + Lyric_k)]
+    # 5 columnas x N filas: [Idle (Stage0 + Title)] + [4 pasos representativos]
     col_w = 204
     row_h = 192
     w = 5 * col_w + 16
@@ -336,13 +426,20 @@ def build_part_sheet(
     sheet = Image.new("L", (w, h), 235)
     sd = ImageDraw.Draw(sheet)
 
-    for r, (sid, stages, title_img, lyric_imgs) in enumerate(items):
+    for r, (sid, stages, title_img, step_samples) in enumerate(items):
         y_base = 8 + r * row_h
+        n_steps = len(step_samples)
+        if n_steps <= 4:
+            chosen = step_samples
+        else:
+            idxs = [0, n_steps // 3, (2 * n_steps) // 3, n_steps - 1]
+            chosen = [step_samples[i] for i in idxs]
+
         cols = [
             (f"{sid} IDLE", stages[0], title_img),
         ] + [
-            (f"{sid} P{st}", stages[st], lyric_imgs[st])
-            for st in range(4)
+            (f"{sid} P{p_idx}/S{st_idx}", stages[st_idx], lp_img)
+            for p_idx, st_idx, lp_img in chosen
         ]
         for c_idx, (tag, st_img, bot_img) in enumerate(cols):
             px = 8 + c_idx * col_w
@@ -356,6 +453,18 @@ def build_part_sheet(
     return sheet
 
 
+def unpack_1bit_to_image(raw: bytes, w: int = SONG_STAGE_W, h: int = SONG_STAGE_H) -> Image.Image:
+    row_bytes = w // 8
+    img = Image.new("L", (w, h), WHITE)
+    px = img.load()
+    for y in range(h):
+        base = y * row_bytes
+        for x in range(w):
+            if (raw[base + (x >> 3)] & (0x80 >> (x & 7))) == 0:
+                px[x, y] = BLACK
+    return img
+
+
 def main() -> int:
     OUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUT_HEADER.parent.mkdir(parents=True, exist_ok=True)
@@ -367,14 +476,37 @@ def main() -> int:
     manifest_list: List[Dict[str, Any]] = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     manifest_by_id: Dict[str, Dict[str, Any]] = {m["id"]: m for m in manifest_list}
 
-    arrays_c: List[str] = []
+    progmem_blob = bytearray()
+    progmem_raw = 0
+    zpk_blob = bytearray()
+    zpk_raw = 0
     entries_c: List[str] = []
+    frames_c: List[str] = []
+    steps_c: List[str] = []
+    acts_c: List[str] = []
+    act_frames_c: List[int] = []
+
+    def push_progmem(raw_bytes: bytes) -> Tuple[int, int]:
+        nonlocal progmem_raw
+        progmem_raw += len(raw_bytes)
+        comp = zlib.compress(raw_bytes, level=9)
+        off = len(progmem_blob)
+        progmem_blob.extend(comp)
+        return off, len(comp)
+
+    def push_zpk(raw_bytes: bytes) -> Tuple[int, int]:
+        nonlocal zpk_raw
+        zpk_raw += len(raw_bytes)
+        comp = zlib.compress(raw_bytes, level=9)
+        off = len(zpk_blob)
+        zpk_blob.extend(comp)
+        return off, len(comp)
 
     splash_img = make_splash_canciones()
-    arrays_c.append(format_c_array("gfx_splash_canciones", pack_1bit(splash_img)))
+    sp_off, sp_len = push_progmem(pack_1bit(splash_img))
 
     lbl_f = label_font(10)
-    rendered_rows: List[Tuple[str, List[Image.Image], Image.Image, List[Image.Image]]] = []
+    rendered_rows: List[Tuple[str, List[Image.Image], Image.Image, List[Tuple[int, int, Image.Image]]]] = []
 
     for sid, title in SONGS_CONFIG:
         if sid not in manifest_by_id:
@@ -382,48 +514,134 @@ def main() -> int:
             return 1
         meta = manifest_by_id[sid]
 
-        for st in range(4):
-            p = SRC_SCENES_DIR / f"{sid}_{st}.png"
-            if not p.exists():
-                print(f"[ERR] Falta ilustracion fuente: {p}")
-                return 1
+        prepacked_dir = SRC_SCENES_DIR / sid
+        prepacked_bins = sorted(prepacked_dir.glob(f"{sid}_*.bin")) if prepacked_dir.is_dir() else []
 
-        crop_box = compute_shared_crop_box(sid)
+        frame_start = len(frames_c)
         stages_imgs: List[Image.Image] = []
-        for st in range(4):
-            p = SRC_SCENES_DIR / f"{sid}_{st}.png"
-            bin_img = convert_scene_to_1bit(p, crop_box)
-            raw_bin = pack_1bit(bin_img)
-            assert len(raw_bin) == 3200
-            (OUT_DATA_DIR / f"{sid}_{st}.bin").write_bytes(raw_bin)
-            ink_pct = 100.0 * sum(1 for v in bin_img.getdata() if v == 0) / float(SONG_STAGE_W * SONG_STAGE_H)
-            print(f"  [GFX] {sid}_{st}.bin -> tinta negra={ink_pct:4.1f}%", flush=True)
-            stages_imgs.append(bin_img)
 
-        # Empaquetar 4 paneles de letra 200x52 (4 x 1300 B = 5200 B)
-        lyric_imgs: List[Image.Image] = []
-        lyric_blob = bytearray()
-        for part_idx in range(4):
-            part = meta["parts"][part_idx]
-            lp_img = make_lyric_panel(part_idx, part["lines"])
+        if prepacked_bins:
+            for idx, bin_path in enumerate(prepacked_bins):
+                raw_bin = bin_path.read_bytes()
+                assert len(raw_bin) == 3200, f"{bin_path} debe medir 3200 B (tiene {len(raw_bin)})"
+                so, sl = push_zpk(raw_bin)
+                assert sl <= 4096, f"Escena comprimida {bin_path.stem} ({sl} B) excede s_songZBuf[4096]"
+                frames_c.append(f"    {{ {so}U, {sl}U }}, // {sid} f{idx}")
+                prev_png = prepacked_dir / f"{sid}_{idx:02d}_1bit.png"
+                if prev_png.exists():
+                    with Image.open(prev_png) as pim:
+                        bin_img = pim.convert("L").point(lambda p: WHITE if p >= 128 else BLACK, mode="L")
+                else:
+                    bin_img = unpack_1bit_to_image(raw_bin)
+                ink_pct = 100.0 * sum(1 for v in bin_img.getdata() if v == 0) / float(SONG_STAGE_W * SONG_STAGE_H)
+                print(f"  [BIN] {bin_path.stem} -> tinta={ink_pct:4.1f}% z={sl} B", flush=True)
+                stages_imgs.append(bin_img)
+        else:
+            for st in range(4):
+                p = SRC_SCENES_DIR / f"{sid}_{st}.png"
+                if not p.exists():
+                    print(f"[ERR] Falta ilustracion fuente: {p}")
+                    return 1
+
+            is_ai = sid in AI_DITHER_SONGS
+            crop_box = None if is_ai else compute_shared_crop_box(sid)
+            for st in range(4):
+                p = SRC_SCENES_DIR / f"{sid}_{st}.png"
+                bin_img = convert_ai_scene_to_1bit(p) if is_ai else convert_scene_to_1bit(p, crop_box)
+                raw_bin = pack_1bit(bin_img)
+                assert len(raw_bin) == 3200
+                so, sl = push_zpk(raw_bin)
+                assert sl <= 4096, f"Escena comprimida {sid}_{st} ({sl} B) excede s_songZBuf[4096]"
+                frames_c.append(f"    {{ {so}U, {sl}U }}, // {sid} f{st}")
+                ink_pct = 100.0 * sum(1 for v in bin_img.getdata() if v == 0) / float(SONG_STAGE_W * SONG_STAGE_H)
+                mode_tag = "AI-ATK" if is_ai else "GFX"
+                print(f"  [{mode_tag}] {sid}_{st} -> tinta={ink_pct:4.1f}% z={sl} B", flush=True)
+                stages_imgs.append(bin_img)
+
+        frame_count = len(stages_imgs)
+
+        # Empaquetar todos los paneles de letra 200x52 comprimidos individualmente dentro de songs_gfx.zpk
+        duration_sec = float(meta.get("duration_sec", 100.0))
+        parts = meta["parts"]
+        n_parts = len(parts)
+        assert n_parts >= 4, f"{sid} debe tener al menos 4 pasos"
+        step_start = len(steps_c)
+        step_samples: List[Tuple[int, int, Image.Image]] = []
+        prev_cue = -1
+        prev_step_ds = -1
+        for part_idx, part in enumerate(parts):
+            cue = int(part["cue_pct"])
+            stage_idx = int(part.get("stage", min(frame_count - 1, part_idx)))
+            assert 0 <= stage_idx < frame_count, f"stage invalido en {sid} p{part_idx}: {stage_idx} (frame_count={frame_count})"
+            assert cue > prev_cue and cue <= 99, f"cue invalido en {sid} p{part_idx}: {cue} (prev={prev_cue})"
+            prev_cue = cue
+
+            if "cue_sec" in part:
+                step_ds = max(0, int(round(float(part["cue_sec"]) * 10.0)))
+            else:
+                step_ds = 0 if part_idx == 0 else max(1, int(round((cue / 100.0) * duration_sec * 10.0)))
+            if part_idx > 0 and step_ds <= prev_step_ds:
+                step_ds = prev_step_ds + 1
+            prev_step_ds = step_ds
+
+            lp_img = make_lyric_panel(part_idx, n_parts, part["lines"])
             lp_bin = pack_1bit(lp_img)
             assert len(lp_bin) == 1300
-            lyric_blob.extend(lp_bin)
-            lyric_imgs.append(lp_img)
-        (OUT_DATA_DIR / f"{sid}_l.bin").write_bytes(bytes(lyric_blob))
+            lo, ll = push_zpk(lp_bin)
+            assert ll <= 4096, f"Letra comprimida {sid}_p{part_idx} ({ll} B) excede s_songZBuf[4096]"
+            steps_c.append(f"    {{ {lo}U, {ll}U, {stage_idx}U, {cue}U, {step_ds}U }}, // {sid} p{part_idx}")
+            step_samples.append((part_idx, stage_idx, lp_img))
+
+        raw_acts = meta.get("acts", [])
+        act_start = len(acts_c)
+        prev_act_cue = -1
+        prev_act_ds = -1
+        for act_idx, act in enumerate(raw_acts):
+            a_cue = int(act["cue_pct"])
+            assert a_cue > prev_act_cue and a_cue <= 99, f"act cue invalido en {sid} a{act_idx}: {a_cue}"
+            prev_act_cue = a_cue
+
+            if "cue_sec" in act:
+                a_ds = max(0, int(round(float(act["cue_sec"]) * 10.0)))
+            else:
+                a_ds = 0 if act_idx == 0 else max(1, int(round((a_cue / 100.0) * duration_sec * 10.0)))
+            if act_idx > 0 and a_ds <= prev_act_ds:
+                a_ds = prev_act_ds + 1
+            prev_act_ds = a_ds
+
+            a_flags = (
+                (1 if act.get("full_refresh", False) else 0)
+                | (2 if act.get("fast_ghost", False) else 0)
+                | (4 if act.get("oneshot", False) else 0)
+            )
+            a_ms = int(act.get("frame_interval_ms", 1500))
+            a_frames = [int(f) for f in act["frames"]]
+            assert 1 <= len(a_frames) <= 32, f"act {sid} a{act_idx} frame_count invalido: {len(a_frames)}"
+            for fv in a_frames:
+                assert 0 <= fv < frame_count, f"act {sid} a{act_idx} frame invalido: {fv}"
+            seq_start = len(act_frames_c)
+            act_frames_c.extend(a_frames)
+            acts_c.append(
+                f"    {{ {a_ds}U, {a_cue}U, {a_flags}U, {a_ms}U, {seq_start}U, {len(a_frames)}U }}, // {sid} a{act_idx}"
+            )
+        act_count = len(raw_acts)
 
         title_img = make_idle_title_panel(title)
         title_bin = pack_1bit(title_img)
         assert len(title_bin) == 1300
-        arrays_c.append(format_c_array(f"gfx_song_{sid}_title", title_bin))
+        ti_off, ti_len = push_progmem(title_bin)
 
-        cues = [int(x) for x in meta["cue_pct"]]
-        assert len(cues) == 4
-        cue_str = ", ".join(str(c) for c in cues)
         entries_c.append(
-            f'    {{ "{sid}", gfx_song_{sid}_title, "/songs/{sid}_v.adp", "/songs/{sid}_l.bin", {{ {cue_str} }} }},'
+            f'    {{ "{sid}", {ti_off}, {ti_len}, "/songs/{sid}_v.mp3", '
+            f'{frame_start}U, {frame_count}U, {step_start}U, {n_parts}U, {act_start}U, {act_count}U }},'
         )
-        rendered_rows.append((sid, stages_imgs, title_img, lyric_imgs))
+        rendered_rows.append((sid, stages_imgs, title_img, step_samples))
+
+    # Escribir pack unico data/songs/songs_gfx.zpk y eliminar los .bin sueltos
+    zpk_path = OUT_DATA_DIR / "songs_gfx.zpk"
+    zpk_path.write_bytes(bytes(zpk_blob))
+    for old_bin in OUT_DATA_DIR.glob("*.bin"):
+        old_bin.unlink()
 
     p1 = build_part_sheet(rendered_rows[:4], lbl_f)
     p2 = build_part_sheet(rendered_rows[4:], lbl_f)
@@ -436,12 +654,25 @@ def main() -> int:
     full.paste(splash_img, (8, p1.height + p2.height + 8))
     full.save(OUT_PREVIEW)
 
+    acts_block = "\n".join(acts_c) if acts_c else "    { 0U, 0U, 0U, 0U, 0U, 0U },"
+    acts_define = len(acts_c) if acts_c else 1
+    if not act_frames_c:
+        act_frames_c = [0]
+    act_frames_define = len(act_frames_c)
+    act_frames_lines = []
+    for i in range(0, len(act_frames_c), 16):
+        chunk = ", ".join(f"{fv}U" for fv in act_frames_c[i:i + 16])
+        act_frames_lines.append(f"    {chunk},")
+    act_frames_block = "\n".join(act_frames_lines)
+
+    z_array = format_c_array("gfx_songs_z", bytes(progmem_blob))
     header = f"""#ifndef SONGS_GFX_H
 #define SONGS_GFX_H
 
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_song_graphics.py
-// Modo 4: Canciones infantiles (8 canciones x 4 etapas + letras sincronizadas)
+// Modo 4: Canciones infantiles ({len(SONGS_CONFIG)} canciones, {len(frames_c)} frames, {len(steps_c)} pasos, {len(acts_c)} actos)
+// Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // ==============================================================================
 
 #include <stdint.h>
@@ -453,25 +684,80 @@ def main() -> int:
 #endif
 #endif
 
-#define SONG_COUNT       {len(SONGS_CONFIG)}
-#define SONG_STAGE_W     {SONG_STAGE_W}
-#define SONG_STAGE_H     {SONG_STAGE_H}
-#define SONG_STAGE_Y     {SONG_STAGE_Y}
-#define SONG_STAGE_BYTES {(SONG_STAGE_W // 8) * SONG_STAGE_H}
-#define SONG_LYRIC_W     {SONG_LYRIC_W}
-#define SONG_LYRIC_H     {SONG_LYRIC_H}
-#define SONG_LYRIC_Y     {SONG_LYRIC_Y}
-#define SONG_LYRIC_BYTES {(SONG_LYRIC_W // 8) * SONG_LYRIC_H}
+#define SONG_COUNT             {len(SONGS_CONFIG)}
+#define SONG_TOTAL_FRAMES      {len(frames_c)}
+#define SONG_TOTAL_STEPS       {len(steps_c)}
+#define SONG_TOTAL_ACTS        {acts_define}
+#define SONG_TOTAL_ACT_FRAMES  {act_frames_define}
+#define SONG_STAGE_W           {SONG_STAGE_W}
+#define SONG_STAGE_H           {SONG_STAGE_H}
+#define SONG_STAGE_Y           {SONG_STAGE_Y}
+#define SONG_STAGE_BYTES       {(SONG_STAGE_W // 8) * SONG_STAGE_H}
+#define SONG_LYRIC_W           {SONG_LYRIC_W}
+#define SONG_LYRIC_H           {SONG_LYRIC_H}
+#define SONG_LYRIC_Y           {SONG_LYRIC_Y}
+#define SONG_LYRIC_BYTES       {(SONG_LYRIC_W // 8) * SONG_LYRIC_H}
+#define SONG_GFX_ZPK_PATH      "/songs/songs_gfx.zpk"
+
+#define GFX_SPLASH_CANCIONES_Z_OFF {sp_off}U
+#define GFX_SPLASH_CANCIONES_Z_LEN {sp_len}U
+
+typedef struct {{
+    uint32_t off;
+    uint16_t len;
+}} SongFrame;
+
+typedef struct {{
+    uint32_t lyric_off;
+    uint16_t lyric_len;
+    uint8_t stage_idx;
+    uint8_t cue_pct;
+    uint16_t cue_ds;
+}} SongStep;
+
+#define SONG_ACT_FLAG_FULL_REFRESH 0x01U
+#define SONG_ACT_FLAG_FAST_GHOST   0x02U
+#define SONG_ACT_FLAG_ONESHOT      0x04U
+
+typedef struct {{
+    uint16_t cue_ds;
+    uint8_t cue_pct;
+    uint8_t flags;
+    uint16_t frame_interval_ms;
+    uint16_t frame_seq_start;
+    uint8_t frame_seq_len;
+}} SongAct;
 
 typedef struct {{
     const char *id;
-    const uint8_t *title_bitmap; // {SONG_LYRIC_W}x{SONG_LYRIC_H} ({(SONG_LYRIC_W // 8) * SONG_LYRIC_H} B)
-    const char *vocal_path;      // "/songs/<id>_v.adp"
-    const char *lyrics_path;     // "/songs/<id>_l.bin" (4 x {(SONG_LYRIC_W // 8) * SONG_LYRIC_H} B = 5200 B)
-    uint8_t cue_pct[4];
+    uint32_t title_off;
+    uint32_t title_len;
+    const char *vocal_path;      // "/songs/<id>_v.mp3"
+    uint16_t frame_start;
+    uint8_t frame_count;
+    uint16_t step_start;
+    uint8_t step_count;
+    uint16_t act_start;
+    uint8_t act_count;
 }} SongAsset;
 
-{chr(10).join(arrays_c)}
+{z_array}
+
+static const SongFrame SONG_FRAMES[SONG_TOTAL_FRAMES] = {{
+{chr(10).join(frames_c)}
+}};
+
+static const SongStep SONG_STEPS[SONG_TOTAL_STEPS] = {{
+{chr(10).join(steps_c)}
+}};
+
+static const uint8_t SONG_ACT_FRAMES[SONG_TOTAL_ACT_FRAMES] = {{
+{act_frames_block}
+}};
+
+static const SongAct SONG_ACTS[SONG_TOTAL_ACTS] = {{
+{acts_block}
+}};
 
 static const SongAsset SONGS[SONG_COUNT] = {{
 {chr(10).join(entries_c)}
@@ -480,7 +766,8 @@ static const SongAsset SONGS[SONG_COUNT] = {{
 #endif // SONGS_GFX_H
 """
     OUT_HEADER.write_text(header, encoding="utf-8")
-    print(f"\n[OK] Header generado en {OUT_HEADER}")
+    print(f"\n[OK] Header generado en {OUT_HEADER} ({len(progmem_blob)/1024:.1f} KB zlib vs {progmem_raw/1024:.1f} KB raw, {len(frames_c)} frames, {len(steps_c)} pasos, {len(acts_c)} actos)")
+    print(f"[OK] Pack LittleFS: {zpk_path} ({len(zpk_blob)/1024:.1f} KB zlib vs {zpk_raw/1024:.1f} KB raw)")
     print(f"[OK] Hojas visuales: {OUT_PREVIEW_1}, {OUT_PREVIEW_2}, {OUT_PREVIEW}")
     return 0
 

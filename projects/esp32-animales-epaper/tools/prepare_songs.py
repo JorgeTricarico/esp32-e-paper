@@ -55,7 +55,12 @@ SAMPLE_RATE = 16000
 TARGET_RMS = 3800.0
 MAX_PEAK = 23170  # -3 dBFS estricto para cero saturacion en NS4150B
 PROBE_WINDOW_SEC = 48.0
-MAX_CLIP_SEC = 34.0
+MAX_CLIP_SEC = 280.0
+FADE_IN_SEC = 0.25
+TAIL_SILENCE_SEC = 0.25
+DEFAULT_CROSSFADE_SEC = 1.5
+DEFAULT_FADE_OUT_SEC = 1.5
+DEMUCS_OTHER_GAIN = 0.32
 
 ROOT_DIR = TOOLS_DIR.parent
 CACHE_DIR = TOOLS_DIR / ".song_cache"
@@ -63,144 +68,273 @@ STEM_CACHE_DIR = CACHE_DIR / "demucs_stems"
 OUT_DATA_DIR = ROOT_DIR / "data" / "songs"
 OUT_PREVIEW_DIR = TOOLS_DIR / "songs_preview"
 OUT_MANIFEST = TOOLS_DIR / "song_lyrics_manifest.json"
+AUDIO_PACK_PATH = ROOT_DIR / "data" / "audio_pack.bin"
 
 
-# Especificacion por cancion validada con Whisper word_timestamps
+# Especificacion por cancion validada con Whisper word_timestamps + envolventes RMS
 SONG_SPECS: List[Dict[str, Any]] = [
     {
         "id": "lechuza",
+        "enabled": True,
         "probe_from": 14.0,
         "vocal_demucs": False,  # Ya es voz dulce cuna sin bateria
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=CoqTMFENkbo"),
             ("yt", "https://www.youtube.com/watch?v=FNUiHrFNZIM"),
         ],
-        "vocal_start": 15.6,
-        "vocal_dur": 32.8,
+        "segments": [(15.2, 103.5)],
+        "fade_out_sec": 2.8,
         "parts": [
-            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 15.6},
-            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "QUE HACE SHHH"], "cue_sec": 24.5},
-            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 32.5},
-            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "¡SHHH, SHHH!"], "cue_sec": 40.5},
+            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 15.2, "stage": 0},
+            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "QUE HACE SHHH"], "cue_sec": 24.5, "stage": 1},
+            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 32.5, "stage": 2},
+            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "QUE HACE SHHH"], "cue_sec": 40.5, "stage": 3},
+            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 49.0, "stage": 0},
+            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "QUE HACE SHHH"], "cue_sec": 57.0, "stage": 1},
+            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 65.0, "stage": 2},
+            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "QUE HACE SHHH"], "cue_sec": 73.0, "stage": 3},
+            {"lines": ["LA LECHUZA, LA LECHUZA,", "HACE SHHH, HACE SHHH"], "cue_sec": 80.9, "stage": 2},
+            {"lines": ["TODOS CALLADITOS", "COMO LA LECHUZA,", "¡SHHH, SHHH!"], "cue_sec": 89.0, "stage": 3},
         ],
     },
     {
         "id": "golpeteo",
+        "enabled": True,
         "probe_from": 14.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=9BhCwRR9ixU"),
             ("yt", "https://www.youtube.com/watch?v=rd6Yly1ad-A"),
         ],
-        "vocal_start": 14.4,
-        "vocal_dur": 25.4,
+        "segments": [(14.0, 135.2)],
+        "fade_out_sec": 1.5,
         "parts": [
-            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 14.4},
-            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 21.1},
-            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 27.1},
-            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 33.1},
+            # R1
+            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 14.4, "stage": 0},
+            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 21.1, "stage": 1},
+            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 27.1, "stage": 2},
+            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 33.1, "stage": 3},
+            # R2
+            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 39.9, "stage": 0},
+            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 45.9, "stage": 1},
+            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 51.9, "stage": 2},
+            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 56.9, "stage": 3},
+            # R3
+            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 62.9, "stage": 0},
+            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 68.9, "stage": 1},
+            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 74.9, "stage": 2},
+            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 79.9, "stage": 3},
+            # R4
+            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 85.9, "stage": 0},
+            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 91.9, "stage": 1},
+            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 97.9, "stage": 2},
+            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 102.9, "stage": 3},
+            # R5
+            {"lines": ["SI GOLPEO Y GOLPETEO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 108.9, "stage": 0},
+            {"lines": ["SI APLAUDO Y APLAUDO,", "LAS DOS MANOS", "SUENAN ASÍ"], "cue_sec": 114.8, "stage": 1},
+            {"lines": ["SI ENLAZO LOS DEDOS,", "SE PARECE A UN", "PUERCOESPÍN"], "cue_sec": 120.5, "stage": 2},
+            {"lines": ["PARA AFUERA Y ADENTRO,", "CON LAS MANOS", "JUEGO ASÍ"], "cue_sec": 126.2, "stage": 3},
         ],
     },
     {
         "id": "boton",
+        "enabled": True,
         "probe_from": 46.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=0CaPFVSCb_Q"),
             ("yt", "https://www.youtube.com/watch?v=tNWPf8Bh2P4"),
         ],
-        "vocal_start": 48.8,
-        "vocal_dur": 26.2,
+        "segments": [(20.3, 97.2)],
+        "fade_out_sec": 1.2,
         "parts": [
-            {"lines": ["DEBAJO DE UN BOTÓN,", "TON, TON,", "QUE ENCONTRÓ MARTÍN"], "cue_sec": 48.8},
-            {"lines": ["HABÍA UN RATÓN,", "¡AY QUÉ CHIQUITÍN,", "TIN, TIN!"], "cue_sec": 54.0},
-            {"lines": ["ERA EL RATÓN, TON, TON,", "QUE ENCONTRÓ MARTÍN", "DEBAJO DE UN BOTÓN"], "cue_sec": 62.9},
-            {"lines": ["¿DÓNDE ESTABA EL RATÓN?", "¡DEBAJO DE UN BOTÓN!"], "cue_sec": 68.7},
+            {"lines": ["DEBAJO DE UN BOTÓN,", "TON, TON,", "QUE ENCONTRÓ MARTÍN"], "cue_sec": 20.3, "stage": 0},
+            {"lines": ["HABÍA UN RATÓN,", "¡AY QUÉ CHIQUITÍN,", "TIN, TIN!"], "cue_sec": 25.0, "stage": 1},
+            {"lines": ["ERA EL RATÓN, TON, TON,", "QUE ENCONTRÓ MARTÍN", "DEBAJO DE UN BOTÓN"], "cue_sec": 32.0, "stage": 2},
+            {"lines": ["¿DÓNDE ENCONTRÓ", "EL RATÓN MARTÍN?", "¿EN SU CASA? ¡NO!"], "cue_sec": 40.0, "stage": 3},
+            {"lines": ["DEBAJO DE UN BOTÓN,", "TON, TON,", "QUE ENCONTRÓ MARTÍN"], "cue_sec": 48.0, "stage": 0},
+            {"lines": ["HABÍA UN RATÓN,", "¡AY QUÉ CHIQUITÍN,", "TIN, TIN!"], "cue_sec": 53.5, "stage": 1},
+            {"lines": ["ERA EL RATÓN, TON, TON,", "QUE ENCONTRÓ MARTÍN", "DEBAJO DE UN BOTÓN"], "cue_sec": 61.5, "stage": 2},
+            {"lines": ["¿DÓNDE ESTABA EL RATÓN?", "¡DEBAJO DE UN BOTÓN!"], "cue_sec": 68.0, "stage": 3},
+            {"lines": ["DEBAJO DE UN BOTÓN,", "TON, TON,", "QUE ENCONTRÓ MARTÍN"], "cue_sec": 76.5, "stage": 0},
+            {"lines": ["HABÍA UN RATÓN,", "¡AY QUÉ CHIQUITÍN,", "TIN, TIN!"], "cue_sec": 82.5, "stage": 1},
+            {"lines": ["ERA EL RATÓN, TON, TON,", "QUE ENCONTRÓ MARTÍN", "¡DEBAJO DE UN BOTÓN!"], "cue_sec": 89.0, "stage": 3},
         ],
     },
     {
         "id": "cucu",
+        "enabled": True,
         "probe_from": 8.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=pdSGbZPq1Gg"),
             ("yt", "https://www.youtube.com/watch?v=aZ8jEz00qGc"),
         ],
-        "vocal_start": 9.7,
-        "vocal_dur": 33.4,
+        "segments": [(9.5, 44.2), (53.5, 96.8)],
+        "crossfade_sec": 1.5,
+        "fade_out_sec": 2.5,
         "parts": [
-            {"lines": ["CUCÚ, CANTABA LA RANA,", "CUCÚ, DEBAJO DEL AGUA"], "cue_sec": 9.7},
-            {"lines": ["CUCÚ, PASÓ UN CABALLERO", "DE CAPA Y SOMBRERO"], "cue_sec": 16.06},
-            {"lines": ["PASÓ UNA SEÑORA,", "PASÓ UN MARINERO", "VENDIENDO FLOREROS"], "cue_sec": 21.98},
-            {"lines": ["CUCÚ, PIDIÓLE UN RAMITO", "Y NO SE LO DIERON,", "SE PUSO A LLORAR"], "cue_sec": 33.96},
+            # R1
+            {"lines": ["CUCÚ, CANTABA LA RANA,", "CUCÚ, DEBAJO DEL AGUA"], "cue_sec": 9.5, "stage": 0},
+            {"lines": ["CUCÚ, PASÓ UN CABALLERO", "DE CAPA Y SOMBRERO"], "cue_sec": 16.0, "stage": 1},
+            {"lines": ["PASÓ UNA SEÑORA,", "PASÓ UN MARINERO", "VENDIENDO FLOREROS"], "cue_sec": 22.0, "stage": 2},
+            {"lines": ["CUCÚ, PIDIÓLE UN RAMITO", "Y NO SE LO DIERON,", "SE PUSO A LLORAR"], "cue_sec": 34.0, "stage": 3},
+            # R2
+            {"lines": ["CUCÚ, CANTABA LA RANA,", "CUCÚ, DEBAJO DEL AGUA"], "cue_sec": 58.0, "stage": 0},
+            {"lines": ["CUCÚ, PASÓ UN CABALLERO", "DE CAPA Y SOMBRERO"], "cue_sec": 67.0, "stage": 1},
+            {"lines": ["PASÓ UNA SEÑORA,", "PASÓ UN MARINERO", "VENDIENDO FLOREROS"], "cue_sec": 73.0, "stage": 2},
+            {"lines": ["CUCÚ, PIDIÓLE UN RAMITO", "Y NO SE LO DIERON,", "SE PUSO A LLORAR"], "cue_sec": 85.0, "stage": 3},
         ],
     },
     {
         "id": "barquito",
+        "enabled": True,
         "probe_from": 12.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=cpefXJXrH3s"),
             ("yt", "https://www.youtube.com/watch?v=bfQT4uYHMBE"),
         ],
-        "vocal_start": 13.7,
-        "vocal_dur": 29.5,
+        "segments": [(13.5, 120.5)],
+        "fade_out_sec": 1.0,
         "parts": [
-            {"lines": ["HABÍA UNA VEZ", "UN BARCO CHIQUITO"], "cue_sec": 13.7},
-            {"lines": ["QUE NO PODÍA,", "NO PODÍA NAVEGAR"], "cue_sec": 21.48},
-            {"lines": ["PASARON UNA, DOS, TRES,", "CUATRO, CINCO, SEIS,", "SIETE SEMANAS"], "cue_sec": 25.20},
-            {"lines": ["Y EL BARQUITO", "QUE NO PODÍA NAVEGAR"], "cue_sec": 38.74},
+            # R1
+            {"lines": ["HABÍA UNA VEZ", "UN BARCO CHIQUITO"], "cue_sec": 13.5, "stage": 0},
+            {"lines": ["QUE NO PODÍA,", "NO PODÍA NAVEGAR"], "cue_sec": 21.5, "stage": 1},
+            {"lines": ["PASARON UNA, DOS, TRES,", "CUATRO, CINCO, SEIS,", "SIETE SEMANAS"], "cue_sec": 25.2, "stage": 2},
+            {"lines": ["Y EL BARQUITO", "QUE NO PODÍA NAVEGAR"], "cue_sec": 38.7, "stage": 1},
+            {"lines": ["Y SI ESTA HISTORIA", "NO LES PARECE LARGA,", "LA VOLVEREMOS A EMPEZAR"], "cue_sec": 43.0, "stage": 3},
+            # R2
+            {"lines": ["HABÍA UNA VEZ", "UN BARCO CHIQUITO"], "cue_sec": 66.0, "stage": 0},
+            {"lines": ["QUE NO PODÍA,", "NO PODÍA NAVEGAR"], "cue_sec": 77.0, "stage": 1},
+            {"lines": ["PASARON UNA, DOS, TRES,", "CUATRO, CINCO, SEIS,", "SIETE SEMANAS"], "cue_sec": 81.0, "stage": 2},
+            {"lines": ["Y EL BARQUITO", "QUE NO PODÍA NAVEGAR"], "cue_sec": 95.0, "stage": 1},
+            {"lines": ["Y SI ESTA HISTORIA", "NO LES PARECE LARGA,", "¡LA VOLVEREMOS A EMPEZAR!"], "cue_sec": 99.0, "stage": 3},
         ],
     },
     {
         "id": "tapita",
+        "enabled": True,
         "probe_from": 4.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=Ic_MbWSYh54"),
             ("yt", "https://www.youtube.com/watch?v=XTpWPVXIRFE"),
         ],
-        "vocal_start": 4.8,
-        "vocal_dur": 33.1,
+        "segments": [(4.5, 132.5)],
+        "fade_out_sec": 1.2,
         "parts": [
-            {"lines": ["LA BRUJITA TAPITA", "VIVÍA EN UN TAPÓN", "SIN PUERTA NI BALCÓN"], "cue_sec": 4.8},
-            {"lines": ["VIVÍA EN UN TAPÓN", "CON UNA ESCOBITA", "Y UN ESCOBILLÓN"], "cue_sec": 13.56},
-            {"lines": ["LA BRUJITA HACÍA", "MUCHAS BRUJERÍAS"], "cue_sec": 21.54},
-            {"lines": ["EN UN CORCHO REDONDO", "SE LANZÓ AL MAR"], "cue_sec": 28.70},
+            {"lines": ["LA BRUJITA TAPITA", "VIVÍA EN UN TAPÓN", "SIN PUERTA NI BALCÓN"], "cue_sec": 4.5, "stage": 0},
+            {"lines": ["VIVÍA EN UN TAPÓN", "CON UNA ESCOBITA", "Y UN ESCOBILLÓN"], "cue_sec": 13.6, "stage": 1},
+            {"lines": ["LA BRUJITA HACÍA", "MUCHAS BRUJERÍAS,", "¡ABRACADABRA, PUF!"], "cue_sec": 21.5, "stage": 2},
+            {"lines": ["LA BRUJITA TAPITA", "QUERÍA NAVEGAR,", "EN UN CORCHO AL MAR"], "cue_sec": 29.8, "stage": 3},
+            {"lines": ["TAMBIÉN QUISO VOLAR", "Y SUBIÓ A UNA FLECHA", "JUSTO A LA MITAD"], "cue_sec": 38.0, "stage": 1},
+            {"lines": ["EL CORCHO SE HUNDIÓ,", "LA FLECHA SE ROMPIÓ,", "¡ABRACADABRA, PUF!"], "cue_sec": 46.0, "stage": 2},
+            {"lines": ["QUISO DESAPARECER", "MIRÁNDOSE AL ESPEJO:", "UNO, DOS Y TRES"], "cue_sec": 54.5, "stage": 0},
+            {"lines": ["NO SE VIO, ¿POR QUÉ?", "¡PORQUE LA DESPISTADA", "MIRABA LA PARED!"], "cue_sec": 62.5, "stage": 2},
+            {"lines": ["¡ABRACADABRA,", "PATA DE CABRA,", "¡PUF, PUF, PUF!"], "cue_sec": 78.0, "stage": 2},
+            {"lines": ["TAPITA SE COMPRÓ", "ESCOBA SUPER SPORT,", "¡SE OLVIDÓ EL MOTOR!"], "cue_sec": 102.0, "stage": 1},
+            {"lines": ["LA BRUJITA HACÍA", "MUCHAS BRUJERÍAS,", "¡ABRACADABRA, PUF!"], "cue_sec": 118.0, "stage": 3},
         ],
     },
     {
         "id": "sol",
+        "enabled": True,
         "probe_from": 78.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=Cb6Y4N8cCtw"),
             ("yt", "https://www.youtube.com/watch?v=CuHXVYsY5Vo"),
         ],
-        "vocal_start": 79.4,
-        "vocal_dur": 34.0,
+        "segments": [(23.0, 58.2), (75.0, 132.6)],
+        "crossfade_sec": 1.5,
+        "fade_out_sec": 1.0,
         "parts": [
-            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 79.4},
-            {"lines": ["LUNA LUNERA,", "CASCABELERA,", "CINCO POLLITOS"], "cue_sec": 87.94},
-            {"lines": ["CARACOL, CARACOL,", "A LA UNA SALE EL SOL,", "PINOCHO TOCA TAMBOR"], "cue_sec": 96.92},
-            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 105.78},
+            # R1
+            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 23.0, "stage": 0},
+            {"lines": ["LUNA LUNERA,", "CASCABELERA,", "CINCO POLLITOS"], "cue_sec": 31.2, "stage": 1},
+            {"lines": ["CARACOL, CARACOL,", "A LA UNA SALE EL SOL,", "PINOCHO TOCA TAMBOR"], "cue_sec": 40.0, "stage": 2},
+            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 49.0, "stage": 3},
+            # R2
+            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 79.4, "stage": 0},
+            {"lines": ["LUNA LUNERA,", "CASCABELERA,", "CINCO POLLITOS"], "cue_sec": 88.2, "stage": 1},
+            {"lines": ["CARACOL, CARACOL,", "A LA UNA SALE EL SOL,", "PINOCHO TOCA TAMBOR"], "cue_sec": 97.0, "stage": 2},
+            # R3
+            {"lines": ["SOL, SOLECITO,", "CALIÉNTAME UN POQUITO", "POR TODA LA SEMANA"], "cue_sec": 105.8, "stage": 0},
+            {"lines": ["LUNA LUNERA,", "CASCABELERA,", "CINCO POLLITOS"], "cue_sec": 114.4, "stage": 1},
+            {"lines": ["CARACOL, CARACOL,", "PINOCHO TOCA TAMBOR,", "¡CUCHARA Y TENEDOR!"], "cue_sec": 123.2, "stage": 3},
+        ],
+    },
+    {
+        "id": "luna_cansada",
+        "enabled": True,
+        "probe_from": 19.0,
+        "vocal_demucs": False,  # Conservar arreglo acustico completo (guitarra, quenas, violin, clarinete)
+        "vocal_sources": [
+            ("yt", "https://www.youtube.com/watch?v=tudwNZGbWXY"),
+        ],
+        "segments": [(4.2, 253.5)],
+        "fade_out_sec": 2.2,
+        "acts": [
+            {"cue_sec": 4.2,   "full_refresh": False, "frame_interval_ms": 2000, "frames": [0, 1, 0, 2]},
+            {"cue_sec": 48.5,  "full_refresh": False, "frame_interval_ms": 1100, "frames": [3, 4]},
+            {"cue_sec": 62.3,  "full_refresh": False, "frame_interval_ms": 680,  "frames": [5, 6, 7, 8]},
+            {"cue_sec": 76.0,  "full_refresh": True,  "frame_interval_ms": 2100, "frames": [2, 1, 0, 2]},
+            {"cue_sec": 103.5, "full_refresh": False, "frame_interval_ms": 1050, "frames": [3, 4]},
+            {"cue_sec": 116.8, "full_refresh": False, "frame_interval_ms": 650,  "frames": [5, 6, 7, 8]},
+            {"cue_sec": 131.5, "full_refresh": True,  "frame_interval_ms": 1800, "frames": [9, 10, 11, 10]},
+            {"cue_sec": 163.5, "full_refresh": False, "frame_interval_ms": 1900, "frames": [9, 10, 9, 11]},
+            {"cue_sec": 190.8, "full_refresh": False, "frame_interval_ms": 1000, "frames": [3, 4]},
+            {"cue_sec": 204.6, "full_refresh": False, "frame_interval_ms": 650,  "frames": [5, 6, 7, 8]},
+            {"cue_sec": 218.2, "full_refresh": True,  "frame_interval_ms": 1500, "frames": [9, 10, 11, 9]},
+        ],
+        "parts": [
+            {"lines": ["LUNA CANSADA", "CANTICUÉNTICOS"], "cue_sec": 4.2, "stage": 0},
+            {"lines": ["LUNA ESTÁ CANSADA,", "NO LA NOMBREN MÁS"], "cue_sec": 19.6, "stage": 0},
+            {"lines": ["QUE DE TANTA POESÍA", "SE ESTÁ QUERIENDO", "ESCAPAR"], "cue_sec": 26.8, "stage": 1},
+            {"lines": ["POR LAS NOCHES TENGO", "MUCHA SOLEDAD"], "cue_sec": 34.4, "stage": 2},
+            {"lines": ["QUIERO OÍR OTRA HISTORIA,", "QUIERO CAMBIARME", "EL DISFRAZ"], "cue_sec": 41.7, "stage": 0},
+            {"lines": ["LUNA, LUNA, LUNA,", "TE QUEREMOS PINTAR"], "cue_sec": 48.7, "stage": 3},
+            {"lines": ["LA CARITA REDONDA", "DEL COLOR DEL CARNAVAL"], "cue_sec": 55.5, "stage": 4},
+            {"lines": ["LUNA, LUNA, LUNA,", "LA TRISTEZA SE IRÁ"], "cue_sec": 62.4, "stage": 5},
+            {"lines": ["Y HAREMOS UNA RONDA", "PARA INVITARTE A BAILAR"], "cue_sec": 69.2, "stage": 7},
+            {"lines": ["VIEJA ESTÁ LA LUNA,", "VIEJA DE ESPERAR"], "cue_sec": 76.2, "stage": 2},
+            {"lines": ["QUE POR FIN LOS POETAS", "DEJEN DE HACERLA LLORAR"], "cue_sec": 83.1, "stage": 1},
+            {"lines": ["TENGO EL PELO BLANCO,", "SUEÑO OTRO COLOR"], "cue_sec": 90.0, "stage": 0},
+            {"lines": ["TANTA MELANCOLÍA", "YA ME ABURRIÓ", "EL CORAZÓN"], "cue_sec": 96.9, "stage": 2},
+            {"lines": ["LUNA, LUNA, LUNA,", "TE QUEREMOS PINTAR"], "cue_sec": 103.7, "stage": 3},
+            {"lines": ["LA CARITA REDONDA", "DEL COLOR DEL CARNAVAL"], "cue_sec": 110.5, "stage": 4},
+            {"lines": ["LUNA, LUNA, LUNA,", "LA TRISTEZA SE IRÁ"], "cue_sec": 117.0, "stage": 5},
+            {"lines": ["Y HAREMOS UNA RONDA", "PARA INVITARTE A BAILAR"], "cue_sec": 124.0, "stage": 7},
+            {"lines": ["SUENA LA QUENA", "Y EL CHARANGO..."], "cue_sec": 131.5, "stage": 11},
+            {"lines": ["PAISAJES DORADOS,", "RÁFAGAS DE MAR"], "cue_sec": 163.6, "stage": 9},
+            {"lines": ["DE SU ENORME MOCHILA", "VAN EMPEZANDO A ASOMAR"], "cue_sec": 170.3, "stage": 10},
+            {"lines": ["BASTA DE TRISTEZAS", "Y PENAS DE AMOR"], "cue_sec": 177.4, "stage": 9},
+            {"lines": ["DE NOSTALGIAS AJENAS", "YA TENGO LA COLECCIÓN"], "cue_sec": 184.2, "stage": 11},
+            {"lines": ["LUNA, LUNA, LUNA,", "TE QUEREMOS PINTAR"], "cue_sec": 191.0, "stage": 3},
+            {"lines": ["LA CARITA REDONDA", "DEL COLOR DEL CARNAVAL"], "cue_sec": 197.9, "stage": 4},
+            {"lines": ["LUNA, LUNA, LUNA,", "LA TRISTEZA SE IRÁ"], "cue_sec": 204.8, "stage": 5},
+            {"lines": ["Y HAREMOS UNA RONDA", "PARA INVITARTE A BAILAR"], "cue_sec": 211.8, "stage": 7},
+            {"lines": ["LUNA, LUNA, LUNA,", "LA TRISTEZA SE IRÁ"], "cue_sec": 218.4, "stage": 9},
+            {"lines": ["Y HAREMOS UNA RONDA", "¡PARA INVITARTE A BAILAR!"], "cue_sec": 225.4, "stage": 11},
         ],
     },
     {
         "id": "quiero",
+        "enabled": False,  # Archivada (no se flashea ni se elimina de disco)
         "probe_from": 24.0,
         "vocal_demucs": True,
         "vocal_sources": [
             ("yt", "https://www.youtube.com/watch?v=5bWM2gGB-Fs"),
             ("yt", "https://www.youtube.com/watch?v=voQBoXWTRWY"),
         ],
-        "vocal_start": 25.0,
-        "vocal_dur": 33.4,
+        "segments": [(25.0, 58.4)],
+        "fade_out_sec": 1.2,
         "parts": [
-            {"lines": ["QUIERO PARA MÍ,", "PARA JUGAR EN LA ARENA,", "CLARO QUE SÍ"], "cue_sec": 25.0},
-            {"lines": ["UNA VELOZ BICICLETA", "PARA GANAR LA CARRERA"], "cue_sec": 34.16},
-            {"lines": ["MÁS QUE ESO QUIERO PEDIR:", "NO SEA TODO PARA MÍ"], "cue_sec": 46.00},
-            {"lines": ["SOLO LO DISFRUTARÉ", "SI LO PUEDO COMPARTIR"], "cue_sec": 52.42},
+            {"lines": ["QUIERO PARA MÍ,", "PARA JUGAR EN LA ARENA,", "CLARO QUE SÍ"], "cue_sec": 25.0, "stage": 0},
+            {"lines": ["UNA VELOZ BICICLETA", "PARA GANAR LA CARRERA"], "cue_sec": 34.16, "stage": 1},
+            {"lines": ["MÁS QUE ESO QUIERO PEDIR:", "NO SEA TODO PARA MÍ"], "cue_sec": 46.00, "stage": 2},
+            {"lines": ["SOLO LO DISFRUTARÉ", "SI LO PUEDO COMPARTIR"], "cue_sec": 52.42, "stage": 3},
         ],
     },
 ]
@@ -399,42 +533,166 @@ def fetch_source(song_id: str, kind: str, sources: List[Tuple[str, str]]) -> Opt
     return None
 
 
+def extract_full_stems(ffmpeg: str, song_id: str, src_path: Path, max_end_sec: float) -> Tuple[Path, Path]:
+    """Separa desde 0.0 hasta max_end_sec+2.0 con Demucs y cachea stems *_full_*.wav."""
+    STEM_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    vocals_wav = STEM_CACHE_DIR / f"{song_id}_full_vocals.wav"
+    mix_wav = STEM_CACHE_DIR / f"{song_id}_full_mix.wav"
+    if vocals_wav.exists() and vocals_wav.stat().st_size > 32768 and mix_wav.exists() and mix_wav.stat().st_size > 32768:
+        return vocals_wav, mix_wav
+
+    torch, model = get_demucs_model()
+    from demucs.apply import apply_model
+
+    sr_model = model.samplerate  # 44100 Hz
+    win_dur = max(10.0, max_end_sec + 2.0)
+
+    tmp_in = STEM_CACHE_DIR / f"_{song_id}_full_in.wav"
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-ss", "0.00", "-t", f"{win_dur:.2f}",
+            "-i", str(src_path), "-ar", str(sr_model), "-ac", "2", "-sample_fmt", "s16",
+            str(tmp_in),
+        ],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+    )
+
+    audio_np, _ = sf.read(str(tmp_in), dtype="float32", always_2d=True)
+    tmp_in.unlink(missing_ok=True)
+    wav_t = torch.from_numpy(audio_np.T).unsqueeze(0)
+
+    ref = wav_t.mean(1, keepdim=True)
+    wav_norm = (wav_t - ref.mean()) / (ref.std() + 1e-8)
+
+    with torch.no_grad():
+        sources = apply_model(model, wav_norm, device="cpu", shifts=0, split=True, overlap=0.25, progress=False)
+    sources = sources * (ref.std() + 1e-8) + ref.mean()
+
+    idx_other = model.sources.index("other")
+    idx_vocals = model.sources.index("vocals")
+    other = sources[0, idx_other].mean(dim=0).cpu().numpy()
+    vocals = sources[0, idx_vocals].mean(dim=0).cpu().numpy()
+
+    mix = vocals + DEMUCS_OTHER_GAIN * other
+
+    for arr, out_p in ((vocals, vocals_wav), (mix, mix_wav)):
+        pk = float(np.max(np.abs(arr))) if len(arr) else 1.0
+        if pk > 0.95:
+            arr = arr * (0.95 / pk)
+        sf.write(str(out_p), arr, sr_model, subtype="PCM_16")
+
+    return vocals_wav, mix_wav
+
+
+def _load_mono_44k(ffmpeg: str, input_path: Path, t0: float, t1: float) -> Tuple[np.ndarray, int]:
+    """Extrae [t0, t1] en mono float64 a 44100 Hz desde cualquier archivo multimedia."""
+    sr = 44100
+    dur = max(0.1, t1 - t0)
+    tmp = CACHE_DIR / f"_seg_{input_path.stem}_{int(t0*100)}_{int(t1*100)}.wav"
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-ss", f"{max(0.0, t0):.3f}", "-t", f"{dur:.3f}",
+            "-i", str(input_path), "-ar", str(sr), "-ac", "1", "-sample_fmt", "s16",
+            str(tmp),
+        ],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+    )
+    arr, got_sr = sf.read(str(tmp), dtype="float64", always_2d=False)
+    tmp.unlink(missing_ok=True)
+    return arr, int(got_sr)
+
+
+def assemble_segments_wav(
+    ffmpeg: str,
+    input_path: Path,
+    segments: List[Tuple[float, float]],
+    crossfade_sec: float,
+    out_wav: Path,
+) -> float:
+    """Ensambla 1 o mas segmentos con equal-power cosine crossfade y devuelve duracion en seg."""
+    assert len(segments) >= 1
+    out_arr, sr = _load_mono_44k(ffmpeg, input_path, segments[0][0], segments[0][1])
+
+    for s0, s1 in segments[1:]:
+        cur_arr, _ = _load_mono_44k(ffmpeg, input_path, s0, s1)
+        n_fade = int(round(max(0.05, crossfade_sec) * sr))
+        n_fade = min(n_fade, len(out_arr) // 2, len(cur_arr) // 2)
+        if n_fade > 0:
+            theta = np.linspace(0.0, np.pi * 0.5, n_fade, endpoint=False)
+            w_out = np.cos(theta)
+            w_in = np.sin(theta)
+            overlap = out_arr[-n_fade:] * w_out + cur_arr[:n_fade] * w_in
+            out_arr = np.concatenate([out_arr[:-n_fade], overlap, cur_arr[n_fade:]])
+        else:
+            out_arr = np.concatenate([out_arr, cur_arr])
+
+    pk = float(np.max(np.abs(out_arr))) if len(out_arr) else 1.0
+    if pk > 0.98:
+        out_arr = out_arr * (0.98 / pk)
+    sf.write(str(out_wav), out_arr, sr, subtype="PCM_16")
+    return len(out_arr) / float(sr)
+
+
+def map_source_time_to_clip(
+    t_src: float,
+    segments: List[Tuple[float, float]],
+    crossfade_sec: float,
+) -> float:
+    """Mapea un timestamp absoluto de la fuente original al tiempo dentro del clip ensamblado."""
+    acc = 0.0
+    for idx, (s0, s1) in enumerate(segments):
+        if idx > 0:
+            acc = max(0.0, acc - crossfade_sec)
+        if t_src < s0:
+            return acc
+        if s0 <= t_src <= s1:
+            return acc + (t_src - s0)
+        acc += (s1 - s0)
+    return acc
+
+
 def render_clean_clip(
     ffmpeg: str,
     input_path: Path,
-    clip_ss: float,
-    dur_sec: float,
+    segments: List[Tuple[float, float]],
+    crossfade_sec: float,
+    fade_out_sec: float,
+    song_id: str,
     adp_out: Path,
     preview_wav: Path,
 ) -> Tuple[int, float, int, int, float]:
-    """Aplica EQ anti-saturacion micro-parlante 1W y codifica .adp + preview .wav."""
-    dur_sec = min(dur_sec, MAX_CLIP_SEC)
-    tmp_wav = CACHE_DIR / f"_tmp_{adp_out.stem}.wav"
-    fade_out_st = max(0.5, dur_sec - 0.50)
+    """Ensambla segmentos, aplica EQ anti-saturacion, normaliza RMS+tanh y luego aplica fades + silencio final."""
+    tmp_assembled = CACHE_DIR / f"_assembled_{song_id}.wav"
+    tmp_eq = CACHE_DIR / f"_tmp_{song_id}_eq.wav"
 
-    hp_freq = 420 if adp_out.stem.startswith("golpeteo") else 360
+    assembled_dur = assemble_segments_wav(ffmpeg, input_path, segments, crossfade_sec, tmp_assembled)
+    if assembled_dur > MAX_CLIP_SEC:
+        raise RuntimeError(f"{song_id}: duracion ensamblada ({assembled_dur:.1f}s) excede MAX_CLIP_SEC ({MAX_CLIP_SEC:.1f}s)")
+
+    hp_freq = 420 if song_id.startswith("golpeteo") else 360
+    # SIN afade aqui: el fade-in y fade-out van DESPUES de la normalizacion RMS + tanh
     filters = [
         f"highpass=f={hp_freq}:p=2",
         f"highpass=f={hp_freq}:p=2",
         "lowpass=f=4800:p=2",
         "equalizer=f=1400:t=q:w=1.2:g=1.5",
         "alimiter=limit=0.80:attack=7:release=80:level=disabled",
-        "afade=t=in:st=0:d=0.30",
-        f"afade=t=out:st={fade_out_st:.2f}:d=0.50",
     ]
 
     cmd = [
-        ffmpeg, "-y", "-ss", f"{max(0.0, clip_ss):.2f}", "-t", f"{dur_sec:.2f}",
-        "-i", str(input_path),
+        ffmpeg, "-y",
+        "-i", str(tmp_assembled),
         "-af", ",".join(filters),
         "-ar", str(SAMPLE_RATE), "-ac", "1", "-sample_fmt", "s16",
-        str(tmp_wav),
+        str(tmp_eq),
     ]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-
-    with wave.open(str(tmp_wav), "rb") as wf:
-        raw = wf.readframes(wf.getnframes())
-    tmp_wav.unlink(missing_ok=True)
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        with wave.open(str(tmp_eq), "rb") as wf:
+            raw = wf.readframes(wf.getnframes())
+    finally:
+        tmp_assembled.unlink(missing_ok=True)
+        tmp_eq.unlink(missing_ok=True)
 
     arr = np.frombuffer(raw, dtype=np.int16).astype(np.float64)
     rms_init = float(np.sqrt(np.mean(arr * arr))) if len(arr) else 1.0
@@ -447,20 +705,35 @@ def render_clean_clip(
             break
         gain = min(12.0, TARGET_RMS / max(rms_cur, 1.0))
         arr = MAX_PEAK * np.tanh((arr * gain) / MAX_PEAK)
+
+    # Aplicar fades DESPUES de RMS + tanh para que la ganancia nunca levante la cola del fade-out
+    n_fi = min(int(round(FADE_IN_SEC * SAMPLE_RATE)), len(arr) // 4)
+    if n_fi > 0:
+        t_fi = np.linspace(0.0, 1.0, n_fi, endpoint=False)
+        arr[:n_fi] *= 0.5 * (1.0 - np.cos(np.pi * t_fi))
+
+    n_fo = min(int(round(max(0.2, fade_out_sec) * SAMPLE_RATE)), len(arr) // 3)
+    if n_fo > 0:
+        t_fo = np.linspace(0.0, 1.0, n_fo, endpoint=True)
+        arr[-n_fo:] *= 0.5 * (1.0 + np.cos(np.pi * t_fo))
+
+    # Agregar 0.25 s de silencio limpio al final para que drainDma()/NS4150B no recorte el acorde final
+    tail_zeros = np.zeros(int(round(TAIL_SILENCE_SEC * SAMPLE_RATE)), dtype=np.float64)
+    arr = np.concatenate([arr, tail_zeros])
+
     arr_scaled = np.clip(np.round(arr), -32768, 32767).astype(np.int16)
     samples = arr_scaled.tolist()
-
-    adp_size, sample_count = cla.write_adp_file(adp_out, samples, SAMPLE_RATE)
-    _, _, decoded = cla.read_adp_file(adp_out)
 
     preview_wav.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(preview_wav), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(SAMPLE_RATE)
-        wf.writeframes(struct.pack(f"<{len(decoded)}h", *decoded))
+        wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
 
-    dec_np = np.array(decoded, dtype=np.float64)
+    adp_out.unlink(missing_ok=True)
+
+    dec_np = arr_scaled.astype(np.float64)
     dec_peak = int(np.max(np.abs(dec_np)))
     dec_rms = int(np.sqrt(np.mean(dec_np * dec_np)))
     spec = np.abs(np.fft.rfft(dec_np[:min(len(dec_np), SAMPLE_RATE * 10)])) ** 2
@@ -468,59 +741,91 @@ def render_clean_clip(
     low_pct = 100.0 * float(np.sum(spec[freqs < 300])) / max(float(np.sum(spec)), 1e-9)
 
     if dec_peak <= 10000 or dec_rms < 2200:
-        raise RuntimeError(f"{adp_out.name}: energia baja tras codificar (peak={dec_peak}, rms={dec_rms})")
-    return adp_size, sample_count / float(SAMPLE_RATE), dec_rms, dec_peak, low_pct
+        raise RuntimeError(f"{song_id}: energia baja tras procesar (peak={dec_peak}, rms={dec_rms})")
+    return 0, len(samples) / float(SAMPLE_RATE), dec_rms, dec_peak, low_pct
+
+
+def audio_pack_has_key(key: str) -> bool:
+    if not AUDIO_PACK_PATH.exists():
+        return False
+    raw = AUDIO_PACK_PATH.read_bytes()
+    if raw[:4] != b"APK1" or len(raw) < 8:
+        return False
+    count, _ = struct.unpack_from("<HH", raw, 4)
+    pos = 8
+    for _ in range(count):
+        if pos + 36 > len(raw):
+            break
+        k = raw[pos:pos + 28].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
+        if k == key:
+            return True
+        pos += 36
+    return False
 
 
 def cleanup_obsolete_songs() -> None:
-    valid_keep = {f"{s['id']}_v" for s in SONG_SPECS}
-    for folder in (OUT_DATA_DIR, OUT_PREVIEW_DIR):
-        if not folder.exists():
-            continue
-        for f in folder.iterdir():
+    active_keep = {f"{s['id']}_v" for s in SONG_SPECS if s.get("enabled", True)}
+    all_known_keep = {f"{s['id']}_v" for s in SONG_SPECS}
+
+    if OUT_DATA_DIR.exists():
+        for f in OUT_DATA_DIR.iterdir():
             if not f.is_file():
                 continue
             if f.name in ("modo_canciones.adp", "modo_canciones.wav"):
                 continue
-            # Elimina viejos *_i.adp / *_i.wav y canciones viejas, preservando .bin de escenas/letras
-            if f.suffix in (".adp", ".wav") and f.stem not in valid_keep:
+            if f.suffix in (".adp", ".wav") and f.stem not in active_keep:
+                f.unlink()
+
+    if OUT_PREVIEW_DIR.exists():
+        for f in OUT_PREVIEW_DIR.iterdir():
+            if not f.is_file():
+                continue
+            if f.name in ("modo_canciones.adp", "modo_canciones.wav"):
+                continue
+            # Preservar previews de canciones archivadas (ej. quiero_v.wav)
+            if f.suffix in (".adp", ".wav") and f.stem not in all_known_keep:
                 f.unlink()
 
 
-def compute_cue_pcts(spec: Dict[str, Any], segs: List[Dict[str, Any]]) -> List[int]:
-    """Calcula cue_pct[4] buscando las palabras ancla de cada parte dentro [vocal_start .. vocal_start+vocal_dur]."""
-    v_start = float(spec["vocal_start"])
-    v_dur = float(spec["vocal_dur"])
-    words = [w for seg in segs for w in seg.get("words", [])]
+def compute_cue_pcts(
+    spec: Dict[str, Any],
+    segments: List[Tuple[float, float]],
+    crossfade_sec: float,
+    total_dur: float,
+) -> List[int]:
+    """Calcula cue_pct[N] mapeando cue_sec desde tiempo fuente al clip ensamblado (estrictamente creciente)."""
+    parts = spec["parts"]
+    n_parts = len(parts)
+    if n_parts == 0:
+        return []
+    raw_cues: List[int] = [0]
+    for idx in range(1, n_parts):
+        t_src = float(parts[idx]["cue_sec"])
+        t_clip = map_source_time_to_clip(t_src, segments, crossfade_sec)
+        pct = int(round(100.0 * t_clip / max(total_dur, 1.0)))
+        pct = max(0, min(97, pct))
+        raw_cues.append(pct)
+
+    min_step = 1 if n_parts > 22 else (2 if n_parts > 16 else 3)
     cues = [0]
-    min_search_t = v_start + 1.0
-    for idx in range(1, 4):
-        part = spec["parts"][idx]
-        if "cue_sec" in part:
-            rel_t = max(0.0, float(part["cue_sec"]) - v_start)
-            pct = int(round(100.0 * rel_t / max(v_dur, 1.0)))
-        else:
-            anchor = norm_text(part.get("anchor", ""))
-            found_t = None
-            for w in words:
-                wt = float(w["start_abs"])
-                if wt >= min_search_t and wt <= v_start + v_dur - 1.5:
-                    if anchor and anchor in norm_text(w["word"]):
-                        found_t = wt
-                        break
-            if found_t is not None:
-                min_search_t = found_t + 1.5
-                pct = int(round(100.0 * (found_t - v_start) / max(v_dur, 1.0)))
-            else:
-                pct = idx * 25
-        pct = max(cues[-1] + 5, min(92, pct))
+    for idx in range(1, n_parts):
+        pct = max(cues[-1] + min_step, raw_cues[idx])
         cues.append(pct)
+
+    # Si el ultimo cue supero 97%, compactar suavemente hacia atras manteniendo orden estricto
+    max_cue = 97
+    if cues[-1] > max_cue:
+        cues[-1] = max_cue
+        for idx in range(n_parts - 2, 0, -1):
+            if cues[idx] >= cues[idx + 1] - 1:
+                cues[idx] = max(1, cues[idx + 1] - 1)
+    assert cues[0] == 0 and all(cues[i] < cues[i + 1] for i in range(n_parts - 1)), f"Cues invalidos en {spec['id']}: {cues}"
     return cues
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--probe", action="store_true", help="Transcribe las 8 ventanas con Whisper y muestra timestamps")
+    parser.add_argument("--probe", action="store_true", help="Transcribe ventanas con Whisper y muestra timestamps")
     args = parser.parse_args()
 
     ffmpeg = pl.find_real_ffmpeg()
@@ -534,10 +839,12 @@ def main() -> int:
     OUT_PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     cleanup_obsolete_songs()
 
+    active_specs = [s for s in SONG_SPECS if s.get("enabled", True)]
+
     global _DEMUCS_MODEL
     if args.probe:
         stems_by_id: Dict[str, Tuple[Path, Path]] = {}
-        for spec in SONG_SPECS:
+        for spec in active_specs:
             sid = spec["id"]
             src = fetch_source(sid, "v", spec["vocal_sources"])
             if src is None:
@@ -549,7 +856,7 @@ def main() -> int:
         _DEMUCS_MODEL = None
         gc.collect()
 
-        for spec in SONG_SPECS:
+        for spec in active_specs:
             sid = spec["id"]
             voc_wav, mix_wav = stems_by_id[sid]
             segs = transcribe_probe(ffmpeg, sid, voc_wav, float(spec["probe_from"]))
@@ -568,15 +875,17 @@ def main() -> int:
     total_bytes = 0
     manifest: List[Dict[str, Any]] = []
     sources_by_id: Dict[str, Tuple[Path, Path, Path]] = {}
-    for spec in SONG_SPECS:
+    for spec in active_specs:
         sid = spec["id"]
         src = fetch_source(sid, "v", spec["vocal_sources"])
         if src is None:
             print(f"[ERR] No se pudo descargar fuente vocal para {sid}", flush=True)
             return 1
+        segments: List[Tuple[float, float]] = [(float(a), float(b)) for a, b in spec["segments"]]
+        max_end = max(b for _, b in segments)
         if spec["vocal_demucs"]:
-            print(f"[DEMUCS] Separando {sid} (48s)...", flush=True)
-            voc_wav, mix_wav = extract_probe_stems(ffmpeg, sid, src, float(spec["probe_from"]))
+            print(f"[DEMUCS] Separando {sid} completo (0..{max_end:.1f}s)...", flush=True)
+            voc_wav, mix_wav = extract_full_stems(ffmpeg, sid, src, max_end)
         else:
             voc_wav, mix_wav = src, src
         sources_by_id[sid] = (src, voc_wav, mix_wav)
@@ -584,64 +893,100 @@ def main() -> int:
     _DEMUCS_MODEL = None
     gc.collect()
 
-    for spec in SONG_SPECS:
+    for spec in active_specs:
         sid = spec["id"]
-        src, voc_wav, mix_wav = sources_by_id[sid]
-        has_all_cues = all("cue_sec" in p for p in spec["parts"])
-        segs = [] if has_all_cues else transcribe_probe(ffmpeg, sid, voc_wav, float(spec["probe_from"]))
-
-        v_start = float(spec["vocal_start"])
-        v_dur = min(MAX_CLIP_SEC, float(spec["vocal_dur"]))
-        if spec["vocal_demucs"]:
-            input_path = mix_wav
-            clip_ss = max(0.0, v_start - float(spec["probe_from"]))
-        else:
-            input_path = src
-            clip_ss = v_start
+        src, _voc_wav, mix_wav = sources_by_id[sid]
+        segments = [(float(a), float(b)) for a, b in spec["segments"]]
+        crossfade_sec = float(spec.get("crossfade_sec", DEFAULT_CROSSFADE_SEC))
+        fade_out_sec = float(spec.get("fade_out_sec", DEFAULT_FADE_OUT_SEC))
+        input_path = mix_wav if spec["vocal_demucs"] else src
 
         v_adp = OUT_DATA_DIR / f"{sid}_v.adp"
+        v_mp3 = OUT_DATA_DIR / f"{sid}_v.mp3"
         v_prev = OUT_PREVIEW_DIR / f"{sid}_v.wav"
-        v_sz, actual_dur, v_rms, v_pk, v_low = render_clean_clip(
-            ffmpeg, input_path, clip_ss, v_dur, v_adp, v_prev,
+        _, actual_dur, v_rms, v_pk, v_low = render_clean_clip(
+            ffmpeg, input_path, segments, crossfade_sec, fade_out_sec, sid, v_adp, v_prev,
         )
+        subprocess.run([
+            ffmpeg, "-y", "-loglevel", "error",
+            "-i", str(v_prev),
+            "-ac", "1", "-ar", str(SAMPLE_RATE),
+            "-c:a", "libmp3lame", "-b:a", "40k",
+            "-compression_level", "0",
+            "-write_xing", "0", "-id3v2_version", "0",
+            str(v_mp3),
+        ], check=True)
+        v_adp.unlink(missing_ok=True)
+        v_sz = v_mp3.stat().st_size
         total_bytes += v_sz
 
-        cues = compute_cue_pcts(spec, segs)
+        cues = compute_cue_pcts(spec, segments, crossfade_sec, actual_dur)
+        acts_out: List[Dict[str, Any]] = []
+        raw_acts = spec.get("acts", [])
+        if raw_acts:
+            prev_act_cue = -1
+            for act_idx, act in enumerate(raw_acts):
+                if act_idx == 0:
+                    a_cue = 0
+                else:
+                    t_clip = map_source_time_to_clip(float(act["cue_sec"]), segments, crossfade_sec)
+                    a_cue = int(round(100.0 * t_clip / max(actual_dur, 1.0)))
+                    a_cue = max(prev_act_cue + 1, min(98, a_cue))
+                prev_act_cue = a_cue
+                acts_out.append({
+                    "cue_pct": a_cue,
+                    "full_refresh": bool(act.get("full_refresh", False)),
+                    "frame_interval_ms": int(act.get("frame_interval_ms", 1500)),
+                    "frames": [int(f) for f in act["frames"]],
+                })
         parts_out = [
-            {"lines": p["lines"], "cue_pct": cues[i]}
+            {
+                "lines": p["lines"],
+                "stage": int(p["stage"]),
+                "cue_pct": cues[i],
+            }
             for i, p in enumerate(spec["parts"])
         ]
         manifest.append({
             "id": sid,
-            "vocal_start_abs": v_start,
+            "segments": [[round(a, 2), round(b, 2)] for a, b in segments],
+            "crossfade_sec": round(crossfade_sec, 2) if len(segments) > 1 else 0.0,
+            "fade_out_sec": round(fade_out_sec, 2),
             "duration_sec": round(actual_dur, 2),
-            "adp_bytes": v_sz,
+            "mp3_bytes": v_sz,
             "rms": v_rms,
             "peak": v_pk,
             "low_pct": round(v_low, 2),
             "cue_pct": cues,
+            "acts": acts_out,
             "parts": parts_out,
         })
         print(
-            f"  [OK] {v_adp.name:16s} ({actual_dur:.1f}s, {v_sz/1024:5.1f} KB, "
-            f"RMS={v_rms:4d}, peak={v_pk:5d}, <300Hz={v_low:4.1f}%, cues={cues})",
+            f"  [OK] {v_mp3.name:16s} ({actual_dur:5.1f}s, {v_sz/1024:5.1f} KB, "
+            f"pasos={len(parts_out):2d}, RMS={v_rms:4d}, peak={v_pk:5d}, <300Hz={v_low:4.1f}%, cues={cues})",
             flush=True,
         )
 
     OUT_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Splash "Modo canciones."
-    splash_wav = OUT_PREVIEW_DIR / "modo_canciones.wav"
-    splash_adp = OUT_DATA_DIR / "modo_canciones.adp"
-    splash_samples = pna.synthesize_12k(ffmpeg, "Modo canciones.", splash_wav)
-    sp_sz, sp_sc = cla.write_adp_file(splash_adp, splash_samples, SAMPLE_RATE)
-    _, _, sp_dec = cla.read_adp_file(splash_adp)
-    pna.save_wav_12k(splash_wav, sp_dec)
-    total_bytes += sp_sz
+    # Solo regenerar modo_canciones.adp suelto si no existe en data/audio_pack.bin
+    if audio_pack_has_key("/songs/modo_canciones"):
+        obsolete_splash = OUT_DATA_DIR / "modo_canciones.adp"
+        if obsolete_splash.exists():
+            obsolete_splash.unlink()
+        print("\n[OK] /songs/modo_canciones ya vive en data/audio_pack.bin (sin .adp suelto)")
+    else:
+        splash_wav = OUT_PREVIEW_DIR / "modo_canciones.wav"
+        splash_adp = OUT_DATA_DIR / "modo_canciones.adp"
+        splash_samples = pna.synthesize_12k(ffmpeg, "Modo canciones.", splash_wav)
+        sp_sz, sp_sc = cla.write_adp_file(splash_adp, splash_samples, SAMPLE_RATE)
+        _, _, sp_dec = cla.read_adp_file(splash_adp)
+        pna.save_wav_12k(splash_wav, sp_dec)
+        total_bytes += sp_sz
+        print(f"\n[OK] modo_canciones.adp ({sp_sz} B ADP1, {sp_sc / SAMPLE_RATE:.2f}s)")
 
-    print(f"\n[OK] modo_canciones.adp ({sp_sz} B ADP1, {sp_sc / SAMPLE_RATE:.2f}s)")
     print(f"[OK] Manifest de letras guardado en {OUT_MANIFEST}")
-    print(f"[OK] Total audios canciones (8 canciones vocales): {total_bytes / 1024:.1f} KB en {OUT_DATA_DIR}")
+    print(f"[OK] Total audios canciones ({len(active_specs)} canciones activas): {total_bytes / 1024:.1f} KB en {OUT_DATA_DIR}")
     return 0
 
 

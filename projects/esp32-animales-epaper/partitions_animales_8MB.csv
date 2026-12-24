@@ -1,10 +1,7 @@
-# Espressif ESP32 Partition Table (8 MB Flash)
-# Nombre unico para evitar colision con default_8MB.csv del framework Arduino
-# LittleFS = 0x3e0000 (~3.875 MB) para sounds + letters + names
+# Espressif ESP32 Partition Table (8 MB Flash, USB-only sin OTA)
+# app0 = 1.5 MB factory, LittleFS = 0x660000 (6,528 KB)
 # Name,   Type, SubType, Offset,   Size,     Flags
-nvs,      data, nvs,     0x9000,   0x5000,
-otadata,  data, ota,     0xe000,   0x2000,
-app0,     app,  ota_0,   0x10000,  0x200000,
-app1,     app,  ota_1,   0x210000, 0x200000,
-spiffs,   data, spiffs,  0x410000, 0x3e0000,
+nvs,      data, nvs,     0x9000,   0x7000,
+app0,     app,  factory, 0x10000,  0x180000,
+spiffs,   data, spiffs,  0x190000, 0x660000,
 coredump, data, coredump,0x7f0000, 0x10000,

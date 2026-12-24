@@ -1,8 +1,10 @@
-# 🐾 Mi Libro de Animales — ESP32-S3 e-Paper Interactivo
+# 🐾 Mi Libro Interactivo — ESP32-S3 e-Paper (4 Modos Educativos)
 
-Libro infantil interactivo autónomo para la placa **Waveshare ESP32-S3-ePaper-1.54** (`ESP32-S3`, pantalla e-Paper 200×200 1-bit `SSD1681`, códec de audio `ES8311` + amplificador `NS4150B`, 4 MB LittleFS).
+Libro infantil interactivo autónomo para la placa **Waveshare ESP32-S3-ePaper-1.54** (`ESP32-S3`, pantalla e-Paper 200×200 1-bit `SSD1681`, códec de audio `ES8311` + amplificador `NS4150B`, 8 MB Flash USB-only con **6.5 MB LittleFS**).
 
-Diseñado para aprender los **24 personajes**, sus **sonidos reales** y el **deletreo letra por letra** en español latinoamericano con sincronización visual en pantalla sin luz azul y consumo mínimo en Deep Sleep.
+Diseñado para acompañar la primera infancia (**2 a 6 años**) sin luz azul ni pantallas sobreestimulantes: combina **animales con sonidos reales**, **abecedario ilustrado (81 ítems)**, **números del 1 al 30 con valor posicional concreto** y **canciones infantiles ilustradas con animación sincronizada y efecto fantasma e-Ink**.
+
+> **Harness de UX Infantil, Pedagogía y Arte e-Paper:** ver [`docs/HARNESS_UX_PEDAGOGIA.md`](docs/HARNESS_UX_PEDAGOGIA.md) y el [`AGENTS.md`](../../AGENTS.md) raíz del repositorio.
 
 <p align="center">
   <img src="tools/cover_preview.png" alt="Portada e-Paper 200x200" width="240" />
@@ -10,41 +12,33 @@ Diseñado para aprender los **24 personajes**, sus **sonidos reales** y el **del
 
 ---
 
-## ✨ Características Principales
+## ✨ Los 4 Modos Educativos
 
-- **24 Personajes Ilustrados (2 frames cada uno: Reposo + Acción):**
-  `Perro`, `Gorrión`, `Gato`, `Benteveo`, `Vaca`, `Hornero`, `Pato`, `Tero`, `León`, `Colibrí`, `Oveja`, `Lechuza`, `Sapo`, `Jirafa`, `Elefante`, `Tortuga`, `Mono`, `Zorro`, `Caballo`, `Tigre`, `Grillo`, `Cerdo`, `Esqueleto` y `Monstruo`.
-- **Modo Deletreo Interactivo (activado por defecto):**
-  1. Reproduce el **sonido del animal** y anima el sprite a Frame B.
-  2. Subraya **letra por letra** en la pantalla e-Paper mientras pronuncia cada letra (`B` = *"be larga"*, `V` = *"ve corta"*, `W` = *"doble ve"*, `Y` = *"i griega"*).
-  3. Marca **toda la palabra** con subrayado continuo y flechas laterales `► PALABRA ◄` mientras dice el nombre completo.
-  4. Repite el **sonido del animal** al cierre y vuelve a Frame A.
-- **Audio Limpio sin Cortes ni Chasquidos:**
-  - Sesión continua de amplificador (`NS4150B`) con *soft-start* y pre-roll I2S para que la primera letra suene nítida desde el primer milisegundo.
-  - WAVs `16 kHz, 16-bit, Mono` normalizados para parlante 1W/8Ω.
-- **Portada Ilustrada en Reposo:**
-  - Al apagar con `PWR`, muestra *"¡HASTA PRONTO!"* durante 1.8 s y deja fija la portada ilustrada en la e-Paper sin consumo de batería.
-- **Actualización Inteligente (USB + OTA Exponencial):**
-  - Check-ins WiFi breves en Deep Sleep (`10 min` la primera hora → backoff exponencial `20..720 min` → apagado automático tras 14 ciclos sin updates).
-- **Studio Web Interactivo (`tools/studio_server.py`):**
-  - Simulador e-Paper en el navegador (`http://127.0.0.1:8765`) para comparar 8 fuentes de voz, velocidades independientes y estilos de pronunciación.
-
-<p align="center">
-  <img src="tools/preview_sheet.png" alt="Grilla de los 24 personajes" width="720" />
-</p>
+1. **🐾 Modo Animales (24 personajes):**
+   - `Perro`, `Gorrión`, `Gato`, `Benteveo`, `Vaca`, `Hornero`, `Pato`, `Tero`, `León`, `Colibrí`, `Oveja`, `Lechuza`, `Sapo`, `Jirafa`, `Elefante`, `Tortuga`, `Mono`, `Zorro`, `Caballo`, `Tigre`, `Grillo`, `Cerdo`, `Esqueleto` y `Monstruo`.
+   - Frame A/B + sonido real + deletreo letra por letra sincronizado en pantalla (`B` = *"be larga"*, `V` = *"ve corta"*, `W` = *"doble ve"*, `Y` = *"i griega"*) + palabra completa (`► PALABRA ◄`) + sonido de cierre.
+2. **🔤 Modo Abecedario (27 letras × 3 dibujos = 81 ítems):**
+   - Cada letra rota entre 3 palabras ilustradas distintas con animación A/B, voz natural pausada (`<Letra> de <Palabra>`), 100% de cobertura SFX y deletreo interactivo.
+3. **🔢 Modo Números (1 al 30):**
+   - `1..10`: conteo uno-a-uno encendiendo cada manzana sincronizada con la voz.
+   - `11..30`: descomposición concreta en cajones de 10 (`10 + U`, `20 + U`, `10+10+10`) + manzanas sueltas.
+4. **🎵 Modo Canciones (8 canciones de jardín):**
+   - *La Lechuza*, *Golpeteo*, *Debajo de un Botón*, *Cucú la Rana*, *El Barquito*, *La Brujita Tapita* (12 frames ilustrados + 11 actos con ráfagas `GHOST_FAST` y efecto fantasma real al desaparecer), *Sol Solecito* y *Luna Cansada* (12 frames + 11 actos).
+   - Audio MP3 40 kbps CBR mono @ 16 kHz (`minimp3.h`), gráficos 1-bit comprimidos en `data/songs/songs_gfx.zpk` (descompresión ROM `miniz`) y letra sincronizada en el footer.
 
 ---
 
-## 🎮 Controles (2 Botones)
+## 🎮 Controles (2 Botones Físicos)
 
-| Botón | Acción | Comportamiento |
+| Botón | Gesto | Acción |
 | :--- | :--- | :--- |
-| **`BOOT`** (`GPIO 0`) | **Clic corto** | Reproduce el animal actual (Sonido + Deletreo + Palabra + Sonido). |
-| **`BOOT`** (`GPIO 0`) | **Mantener 3 s** | Activa / desactiva el modo deletreo (ícono `A` / `A̶` arriba a la izquierda). |
-| **`PWR`** (`GPIO 18`) | **Clic corto** | Pasa al siguiente animal (si está sonando/deletreando, **cancela al instante** y salta). |
-| **`PWR`** (`GPIO 18`) | **Mantener ~2 s** | Muestra *"¡HASTA PRONTO!"*, fija la portada en e-Paper y entra en **Deep Sleep**. |
+| **`BOOT`** (`GPIO 0`) | **Clic corto** | Activa la magia: reproduce sonido/deletreo, cuenta el número o inicia/detiene la canción. |
+| **`BOOT`** (`GPIO 0`) | **Mantener 3 s** | Activa / desactiva el modo deletreo / conteo paso a paso (ícono `[A]` / `[A̶]`). |
+| **`PWR`** (`GPIO 18`) | **Clic corto** | Pasa al siguiente ítem (cancela al instante cualquier audio/animación en curso). |
+| **`PWR`** (`GPIO 18`) | **Mantener 3 s** | Muestra *"¡HASTA PRONTO!"*, fija la portada ilustrada (`0 µA`) y entra en **Deep Sleep**. |
+| **`PWR + BOOT`** | **Acorde ~0.9 s** | Cambia entre los 4 modos (`Animales → Abecedario → Números → Canciones`). |
 
-> Luego de **3 minutos** de inactividad entra automáticamente en Deep Sleep conservando la pantalla actual. Pulsa `BOOT` o `PWR` para despertar.
+> Tras **3 minutos** de inactividad (cuando no hay host USB conectado), fija la portada ilustrada y entra automáticamente en Deep Sleep (`0 µA`).
 
 ---
 
@@ -52,31 +46,33 @@ Diseñado para aprender los **24 personajes**, sus **sonidos reales** y el **del
 
 ```text
 projects/esp32-animales-epaper/
+├── docs/
+│   ├── HARNESS_UX_PEDAGOGIA.md     # Contrato e-Paper, pedagogía infantil y roadmap priorizado
+│   └── ROADMAP_ABECEDARIO.md       # Mejoras futuras específicas del Modo Abecedario
 ├── include/
-│   ├── app_state.h          # Máquina de estados pura (testeable en host)
-│   ├── audio_es8311.h       # Driver I2C/I2S ES8311 + sesión continua NS4150B
-│   ├── board_pins.h         # Pinout Waveshare ESP32-S3-ePaper-1.54
-│   ├── epd_driver.h         # Driver SPI SSD1681 16 MHz (Full + Partial)
-│   └── ota_manager.h        # Check-in OTA UDP:32320 con backoff exponencial
+│   ├── app_state.h                 # Máquina de estados pura (4 modos, testeable en host)
+│   ├── audio_es8311.h              # Driver I2C/I2S ES8311 + ADPCM APK1 + streaming MP3
+│   ├── board_pins.h                # Pinout Waveshare ESP32-S3-ePaper-1.54
+│   ├── epd_driver.h                # Driver SPI SSD1681 (Full + Partial + PartialFast)
+│   ├── input_manager.h             # Debouncer dual + acorde PWR+BOOT
+│   └── minimp3.h                   # Decodificador MP3 liviano
 ├── src/
-│   ├── main.cpp             # Dual-Core FreeRTOS (Core 0: Audio | Core 1: Input/EPD)
-│   └── assets/
-│       ├── animals_gfx.h    # Bitmaps PROGMEM 1-bit + tabla ANIMALS[15]
-│       └── cover_gfx.h      # Portada 200x200 para Deep Sleep
-├── data/                    # Partición LittleFS (~3.875 MB)
-│   ├── sounds/*.wav         # 15 sonidos de animales/personajes
-│   ├── letters/*.wav        # 26 letras en voz única (gtts es-419)
-│   └── names/*.wav          # 15 nombres pausados (gtts es-419)
+│   ├── main.cpp                    # Dual-Core FreeRTOS (Core 0: Audio | Core 1: Input/EPD)
+│   ├── epd_driver.cpp              # LUTs Full / Partial / PartialFast + descompresión ROM miniz
+│   └── assets/                     # Headers PROGMEM comprimidos (animals, abc, abc_extra, num, songs, cover)
+├── data/                           # Partición LittleFS (6.5 MB)
+│   ├── audio_pack.bin              # Pack APK1 con 127+ clips cortos IMA-ADPCM
+│   ├── abc/extra_phrases.bin       # Frases slots 2 y 3 del Abecedario
+│   └── songs/                      # 8 MP3 40k + songs_gfx.zpk (escenas y letras zlib)
 ├── tools/
-│   ├── flash.py             # Auto-flasheo USB (COM) o espera OTA UDP:32320
-│   ├── studio_server.py     # Servidor multi-hilo del Studio web
-│   ├── studio.html          # Interfaz web simulador e-Paper + selector de voces
-│   ├── generate_graphics.py # Generador de bitmaps 1-bit y preview_sheet.png
-│   ├── generate_cover.py    # Generador de portada 200x200 (cover_gfx.h)
-│   ├── prepare_letters.py   # Generador de letras y nombres WAV 16 kHz mono
-│   └── sprites/*.py         # Ilustraciones vectoriales 4x supersampled
+│   ├── flash.py                    # Auto-flasheo USB en espera (--both para Firmware + LittleFS)
+│   ├── build_tapita_frames.py      # Pipeline de 12 frames 1-bit + ghosting para La Brujita Tapita
+│   ├── generate_*_graphics.py      # Generadores de assets 1-bit + hojas preview_*.png
+│   ├── prepare_*.py                # Generadores de audio y manifiestos
+│   ├── pack_littlefs_audio.py      # Empaquetador APK1 para LittleFS
+│   └── studio_server.py / studio.html
 └── tests/
-    └── test_assets_and_firmware.py
+    └── test_assets_and_firmware.py # Suite automatizada de integridad (17 tests)
 ```
 
 ---
@@ -86,23 +82,18 @@ projects/esp32-animales-epaper/
 ```powershell
 cd projects\esp32-animales-epaper
 
-# 1. Ejecutar suite de verificación de assets, particiones y headers
+# 1. Regenerar gráficos de canciones (si se editaron escenas o song_lyrics_manifest.json)
+python tools/generate_song_graphics.py
+
+# 2. Ejecutar suite de verificación de assets, particiones y firmware
 pytest tests/test_assets_and_firmware.py -v
 
-# 2. Compilar firmware
+# 3. Compilar firmware
 pio run -e esp32-s3-paper
 
-# 3. Flashear solo firmware (detecta USB o espera check-in OTA)
+# 4. Flashear solo firmware (espera conexión USB automáticamente)
 python tools/flash.py
 
-# 4. Flashear firmware + LittleFS completo (data/)
+# 5. Flashear firmware + LittleFS completo (si cambió data/)
 python tools/flash.py --both
-```
-
-### Abrir el Studio Web Interactivo
-
-```powershell
-cd projects\esp32-animales-epaper
-python tools/studio_server.py
-# Abre http://127.0.0.1:8765 en tu navegador
 ```

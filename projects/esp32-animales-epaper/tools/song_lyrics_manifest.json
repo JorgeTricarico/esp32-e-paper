@@ -1,24 +1,39 @@
 [
   {
     "id": "lechuza",
-    "vocal_start_abs": 15.6,
-    "duration_sec": 32.8,
-    "adp_bytes": 262412,
-    "rms": 3775,
-    "peak": 21266,
-    "low_pct": 0.42,
+    "segments": [
+      [
+        15.2,
+        103.5
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 2.8,
+    "duration_sec": 88.55,
+    "mp3_bytes": 443160,
+    "rms": 3787,
+    "peak": 22713,
+    "low_pct": 0.35,
     "cue_pct": [
       0,
-      27,
-      52,
-      76
+      11,
+      20,
+      29,
+      38,
+      47,
+      56,
+      65,
+      74,
+      83
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
           "LA LECHUZA, LA LECHUZA,",
           "HACE SHHH, HACE SHHH"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -27,14 +42,67 @@
           "COMO LA LECHUZA,",
           "QUE HACE SHHH"
         ],
-        "cue_pct": 27
+        "stage": 1,
+        "cue_pct": 11
       },
       {
         "lines": [
           "LA LECHUZA, LA LECHUZA,",
           "HACE SHHH, HACE SHHH"
         ],
-        "cue_pct": 52
+        "stage": 2,
+        "cue_pct": 20
+      },
+      {
+        "lines": [
+          "TODOS CALLADITOS",
+          "COMO LA LECHUZA,",
+          "QUE HACE SHHH"
+        ],
+        "stage": 3,
+        "cue_pct": 29
+      },
+      {
+        "lines": [
+          "LA LECHUZA, LA LECHUZA,",
+          "HACE SHHH, HACE SHHH"
+        ],
+        "stage": 0,
+        "cue_pct": 38
+      },
+      {
+        "lines": [
+          "TODOS CALLADITOS",
+          "COMO LA LECHUZA,",
+          "QUE HACE SHHH"
+        ],
+        "stage": 1,
+        "cue_pct": 47
+      },
+      {
+        "lines": [
+          "LA LECHUZA, LA LECHUZA,",
+          "HACE SHHH, HACE SHHH"
+        ],
+        "stage": 2,
+        "cue_pct": 56
+      },
+      {
+        "lines": [
+          "TODOS CALLADITOS",
+          "COMO LA LECHUZA,",
+          "QUE HACE SHHH"
+        ],
+        "stage": 3,
+        "cue_pct": 65
+      },
+      {
+        "lines": [
+          "LA LECHUZA, LA LECHUZA,",
+          "HACE SHHH, HACE SHHH"
+        ],
+        "stage": 2,
+        "cue_pct": 74
       },
       {
         "lines": [
@@ -42,24 +110,49 @@
           "COMO LA LECHUZA,",
           "¡SHHH, SHHH!"
         ],
-        "cue_pct": 76
+        "stage": 3,
+        "cue_pct": 83
       }
     ]
   },
   {
     "id": "golpeteo",
-    "vocal_start_abs": 14.4,
-    "duration_sec": 25.4,
-    "adp_bytes": 203212,
-    "rms": 3537,
-    "peak": 19396,
-    "low_pct": 0.32,
+    "segments": [
+      [
+        14.0,
+        135.2
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 1.5,
+    "duration_sec": 121.45,
+    "mp3_bytes": 607680,
+    "rms": 3541,
+    "peak": 21929,
+    "low_pct": 0.42,
     "cue_pct": [
       0,
+      6,
+      11,
+      16,
+      21,
       26,
+      31,
+      35,
+      40,
+      45,
       50,
-      74
+      54,
+      59,
+      64,
+      69,
+      73,
+      78,
+      83,
+      88,
+      92
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
@@ -67,6 +160,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -75,6 +169,43 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
+        "stage": 1,
+        "cue_pct": 6
+      },
+      {
+        "lines": [
+          "SI ENLAZO LOS DEDOS,",
+          "SE PARECE A UN",
+          "PUERCOESPÍN"
+        ],
+        "stage": 2,
+        "cue_pct": 11
+      },
+      {
+        "lines": [
+          "PARA AFUERA Y ADENTRO,",
+          "CON LAS MANOS",
+          "JUEGO ASÍ"
+        ],
+        "stage": 3,
+        "cue_pct": 16
+      },
+      {
+        "lines": [
+          "SI GOLPEO Y GOLPETEO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 0,
+        "cue_pct": 21
+      },
+      {
+        "lines": [
+          "SI APLAUDO Y APLAUDO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 1,
         "cue_pct": 26
       },
       {
@@ -83,6 +214,43 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
+        "stage": 2,
+        "cue_pct": 31
+      },
+      {
+        "lines": [
+          "PARA AFUERA Y ADENTRO,",
+          "CON LAS MANOS",
+          "JUEGO ASÍ"
+        ],
+        "stage": 3,
+        "cue_pct": 35
+      },
+      {
+        "lines": [
+          "SI GOLPEO Y GOLPETEO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 0,
+        "cue_pct": 40
+      },
+      {
+        "lines": [
+          "SI APLAUDO Y APLAUDO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 1,
+        "cue_pct": 45
+      },
+      {
+        "lines": [
+          "SI ENLAZO LOS DEDOS,",
+          "SE PARECE A UN",
+          "PUERCOESPÍN"
+        ],
+        "stage": 2,
         "cue_pct": 50
       },
       {
@@ -91,24 +259,112 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "cue_pct": 74
+        "stage": 3,
+        "cue_pct": 54
+      },
+      {
+        "lines": [
+          "SI GOLPEO Y GOLPETEO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 0,
+        "cue_pct": 59
+      },
+      {
+        "lines": [
+          "SI APLAUDO Y APLAUDO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 1,
+        "cue_pct": 64
+      },
+      {
+        "lines": [
+          "SI ENLAZO LOS DEDOS,",
+          "SE PARECE A UN",
+          "PUERCOESPÍN"
+        ],
+        "stage": 2,
+        "cue_pct": 69
+      },
+      {
+        "lines": [
+          "PARA AFUERA Y ADENTRO,",
+          "CON LAS MANOS",
+          "JUEGO ASÍ"
+        ],
+        "stage": 3,
+        "cue_pct": 73
+      },
+      {
+        "lines": [
+          "SI GOLPEO Y GOLPETEO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 0,
+        "cue_pct": 78
+      },
+      {
+        "lines": [
+          "SI APLAUDO Y APLAUDO,",
+          "LAS DOS MANOS",
+          "SUENAN ASÍ"
+        ],
+        "stage": 1,
+        "cue_pct": 83
+      },
+      {
+        "lines": [
+          "SI ENLAZO LOS DEDOS,",
+          "SE PARECE A UN",
+          "PUERCOESPÍN"
+        ],
+        "stage": 2,
+        "cue_pct": 88
+      },
+      {
+        "lines": [
+          "PARA AFUERA Y ADENTRO,",
+          "CON LAS MANOS",
+          "JUEGO ASÍ"
+        ],
+        "stage": 3,
+        "cue_pct": 92
       }
     ]
   },
   {
     "id": "boton",
-    "vocal_start_abs": 48.8,
-    "duration_sec": 26.2,
-    "adp_bytes": 209612,
-    "rms": 3626,
-    "peak": 24348,
-    "low_pct": 0.54,
+    "segments": [
+      [
+        20.3,
+        97.2
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 1.2,
+    "duration_sec": 77.15,
+    "mp3_bytes": 386280,
+    "rms": 3382,
+    "peak": 23170,
+    "low_pct": 0.41,
     "cue_pct": [
       0,
-      20,
-      54,
-      76
+      6,
+      15,
+      26,
+      36,
+      43,
+      53,
+      62,
+      73,
+      81,
+      89
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
@@ -116,6 +372,7 @@
           "TON, TON,",
           "QUE ENCONTRÓ MARTÍN"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -124,7 +381,8 @@
           "¡AY QUÉ CHIQUITÍN,",
           "TIN, TIN!"
         ],
-        "cue_pct": 20
+        "stage": 1,
+        "cue_pct": 6
       },
       {
         "lines": [
@@ -132,37 +390,119 @@
           "QUE ENCONTRÓ MARTÍN",
           "DEBAJO DE UN BOTÓN"
         ],
-        "cue_pct": 54
+        "stage": 2,
+        "cue_pct": 15
+      },
+      {
+        "lines": [
+          "¿DÓNDE ENCONTRÓ",
+          "EL RATÓN MARTÍN?",
+          "¿EN SU CASA? ¡NO!"
+        ],
+        "stage": 3,
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "DEBAJO DE UN BOTÓN,",
+          "TON, TON,",
+          "QUE ENCONTRÓ MARTÍN"
+        ],
+        "stage": 0,
+        "cue_pct": 36
+      },
+      {
+        "lines": [
+          "HABÍA UN RATÓN,",
+          "¡AY QUÉ CHIQUITÍN,",
+          "TIN, TIN!"
+        ],
+        "stage": 1,
+        "cue_pct": 43
+      },
+      {
+        "lines": [
+          "ERA EL RATÓN, TON, TON,",
+          "QUE ENCONTRÓ MARTÍN",
+          "DEBAJO DE UN BOTÓN"
+        ],
+        "stage": 2,
+        "cue_pct": 53
       },
       {
         "lines": [
           "¿DÓNDE ESTABA EL RATÓN?",
           "¡DEBAJO DE UN BOTÓN!"
         ],
-        "cue_pct": 76
+        "stage": 3,
+        "cue_pct": 62
+      },
+      {
+        "lines": [
+          "DEBAJO DE UN BOTÓN,",
+          "TON, TON,",
+          "QUE ENCONTRÓ MARTÍN"
+        ],
+        "stage": 0,
+        "cue_pct": 73
+      },
+      {
+        "lines": [
+          "HABÍA UN RATÓN,",
+          "¡AY QUÉ CHIQUITÍN,",
+          "TIN, TIN!"
+        ],
+        "stage": 1,
+        "cue_pct": 81
+      },
+      {
+        "lines": [
+          "ERA EL RATÓN, TON, TON,",
+          "QUE ENCONTRÓ MARTÍN",
+          "¡DEBAJO DE UN BOTÓN!"
+        ],
+        "stage": 3,
+        "cue_pct": 89
       }
     ]
   },
   {
     "id": "cucu",
-    "vocal_start_abs": 9.7,
-    "duration_sec": 33.4,
-    "adp_bytes": 267212,
-    "rms": 3279,
-    "peak": 23887,
-    "low_pct": 0.02,
+    "segments": [
+      [
+        9.5,
+        44.2
+      ],
+      [
+        53.5,
+        96.8
+      ]
+    ],
+    "crossfade_sec": 1.5,
+    "fade_out_sec": 2.5,
+    "duration_sec": 76.75,
+    "mp3_bytes": 384120,
+    "rms": 2994,
+    "peak": 23170,
+    "low_pct": 0.01,
     "cue_pct": [
       0,
-      19,
-      37,
-      73
+      8,
+      16,
+      32,
+      49,
+      61,
+      69,
+      84
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
           "CUCÚ, CANTABA LA RANA,",
           "CUCÚ, DEBAJO DEL AGUA"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -170,7 +510,8 @@
           "CUCÚ, PASÓ UN CABALLERO",
           "DE CAPA Y SOMBRERO"
         ],
-        "cue_pct": 19
+        "stage": 1,
+        "cue_pct": 8
       },
       {
         "lines": [
@@ -178,7 +519,8 @@
           "PASÓ UN MARINERO",
           "VENDIENDO FLOREROS"
         ],
-        "cue_pct": 37
+        "stage": 2,
+        "cue_pct": 16
       },
       {
         "lines": [
@@ -186,30 +528,80 @@
           "Y NO SE LO DIERON,",
           "SE PUSO A LLORAR"
         ],
-        "cue_pct": 73
+        "stage": 3,
+        "cue_pct": 32
+      },
+      {
+        "lines": [
+          "CUCÚ, CANTABA LA RANA,",
+          "CUCÚ, DEBAJO DEL AGUA"
+        ],
+        "stage": 0,
+        "cue_pct": 49
+      },
+      {
+        "lines": [
+          "CUCÚ, PASÓ UN CABALLERO",
+          "DE CAPA Y SOMBRERO"
+        ],
+        "stage": 1,
+        "cue_pct": 61
+      },
+      {
+        "lines": [
+          "PASÓ UNA SEÑORA,",
+          "PASÓ UN MARINERO",
+          "VENDIENDO FLOREROS"
+        ],
+        "stage": 2,
+        "cue_pct": 69
+      },
+      {
+        "lines": [
+          "CUCÚ, PIDIÓLE UN RAMITO",
+          "Y NO SE LO DIERON,",
+          "SE PUSO A LLORAR"
+        ],
+        "stage": 3,
+        "cue_pct": 84
       }
     ]
   },
   {
     "id": "barquito",
-    "vocal_start_abs": 13.7,
-    "duration_sec": 29.5,
-    "adp_bytes": 236012,
-    "rms": 3570,
-    "peak": 21275,
-    "low_pct": 0.32,
+    "segments": [
+      [
+        13.5,
+        120.5
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 1.0,
+    "duration_sec": 107.25,
+    "mp3_bytes": 536760,
+    "rms": 3584,
+    "peak": 20061,
+    "low_pct": 0.35,
     "cue_pct": [
       0,
-      26,
-      39,
-      85
+      7,
+      11,
+      23,
+      28,
+      49,
+      59,
+      63,
+      76,
+      80
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
           "HABÍA UNA VEZ",
           "UN BARCO CHIQUITO"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -217,7 +609,8 @@
           "QUE NO PODÍA,",
           "NO PODÍA NAVEGAR"
         ],
-        "cue_pct": 26
+        "stage": 1,
+        "cue_pct": 7
       },
       {
         "lines": [
@@ -225,30 +618,228 @@
           "CUATRO, CINCO, SEIS,",
           "SIETE SEMANAS"
         ],
-        "cue_pct": 39
+        "stage": 2,
+        "cue_pct": 11
       },
       {
         "lines": [
           "Y EL BARQUITO",
           "QUE NO PODÍA NAVEGAR"
         ],
-        "cue_pct": 85
+        "stage": 1,
+        "cue_pct": 23
+      },
+      {
+        "lines": [
+          "Y SI ESTA HISTORIA",
+          "NO LES PARECE LARGA,",
+          "LA VOLVEREMOS A EMPEZAR"
+        ],
+        "stage": 3,
+        "cue_pct": 28
+      },
+      {
+        "lines": [
+          "HABÍA UNA VEZ",
+          "UN BARCO CHIQUITO"
+        ],
+        "stage": 0,
+        "cue_pct": 49
+      },
+      {
+        "lines": [
+          "QUE NO PODÍA,",
+          "NO PODÍA NAVEGAR"
+        ],
+        "stage": 1,
+        "cue_pct": 59
+      },
+      {
+        "lines": [
+          "PASARON UNA, DOS, TRES,",
+          "CUATRO, CINCO, SEIS,",
+          "SIETE SEMANAS"
+        ],
+        "stage": 2,
+        "cue_pct": 63
+      },
+      {
+        "lines": [
+          "Y EL BARQUITO",
+          "QUE NO PODÍA NAVEGAR"
+        ],
+        "stage": 1,
+        "cue_pct": 76
+      },
+      {
+        "lines": [
+          "Y SI ESTA HISTORIA",
+          "NO LES PARECE LARGA,",
+          "¡LA VOLVEREMOS A EMPEZAR!"
+        ],
+        "stage": 3,
+        "cue_pct": 80
       }
     ]
   },
   {
     "id": "tapita",
-    "vocal_start_abs": 4.8,
-    "duration_sec": 33.1,
-    "adp_bytes": 264812,
-    "rms": 3450,
-    "peak": 25042,
-    "low_pct": 0.99,
+    "segments": [
+      [
+        4.5,
+        132.5
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 1.2,
+    "duration_sec": 128.25,
+    "mp3_bytes": 641700,
+    "rms": 3034,
+    "peak": 23170,
+    "low_pct": 0.94,
     "cue_pct": [
       0,
+      7,
+      13,
+      20,
       26,
-      51,
-      72
+      32,
+      39,
+      45,
+      57,
+      76,
+      88
+    ],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 1100,
+        "frames": [
+          0,
+          1
+        ]
+      },
+      {
+        "cue_pct": 7,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [
+          2,
+          3
+        ]
+      },
+      {
+        "cue_pct": 13,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "frame_interval_ms": 280,
+        "frames": [
+          4,
+          8,
+          5,
+          8
+        ]
+      },
+      {
+        "cue_pct": 20,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [
+          6,
+          7
+        ]
+      },
+      {
+        "cue_pct": 26,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "frame_interval_ms": 340,
+        "frames": [
+          3,
+          2,
+          3,
+          8
+        ]
+      },
+      {
+        "cue_pct": 32,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": true,
+        "frame_interval_ms": 340,
+        "frames": [
+          6,
+          9,
+          9,
+          4,
+          8,
+          5
+        ]
+      },
+      {
+        "cue_pct": 39,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": true,
+        "frame_interval_ms": 550,
+        "frames": [
+          0,
+          10,
+          11
+        ]
+      },
+      {
+        "cue_pct": 45,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 950,
+        "frames": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "cue_pct": 57,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "frame_interval_ms": 260,
+        "frames": [
+          4,
+          8,
+          5,
+          8
+        ]
+      },
+      {
+        "cue_pct": 76,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "frame_interval_ms": 300,
+        "frames": [
+          2,
+          3,
+          2,
+          3
+        ]
+      },
+      {
+        "cue_pct": 88,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 600,
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ]
+      }
     ],
     "parts": [
       {
@@ -257,6 +848,7 @@
           "VIVÍA EN UN TAPÓN",
           "SIN PUERTA NI BALCÓN"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -265,38 +857,124 @@
           "CON UNA ESCOBITA",
           "Y UN ESCOBILLÓN"
         ],
-        "cue_pct": 26
+        "stage": 2,
+        "cue_pct": 7
       },
       {
         "lines": [
           "LA BRUJITA HACÍA",
-          "MUCHAS BRUJERÍAS"
+          "MUCHAS BRUJERÍAS,",
+          "¡ABRACADABRA, PUF!"
         ],
-        "cue_pct": 51
+        "stage": 4,
+        "cue_pct": 13
       },
       {
         "lines": [
-          "EN UN CORCHO REDONDO",
-          "SE LANZÓ AL MAR"
+          "LA BRUJITA TAPITA",
+          "QUERÍA NAVEGAR,",
+          "EN UN CORCHO AL MAR"
         ],
-        "cue_pct": 72
+        "stage": 6,
+        "cue_pct": 20
+      },
+      {
+        "lines": [
+          "TAMBIÉN QUISO VOLAR",
+          "Y SUBIÓ A UNA FLECHA",
+          "JUSTO A LA MITAD"
+        ],
+        "stage": 3,
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "EL CORCHO SE HUNDIÓ,",
+          "LA FLECHA SE ROMPIÓ,",
+          "¡ABRACADABRA, PUF!"
+        ],
+        "stage": 9,
+        "cue_pct": 32
+      },
+      {
+        "lines": [
+          "QUISO DESAPARECER",
+          "MIRÁNDOSE AL ESPEJO:",
+          "UNO, DOS Y TRES"
+        ],
+        "stage": 10,
+        "cue_pct": 39
+      },
+      {
+        "lines": [
+          "NO SE VIO, ¿POR QUÉ?",
+          "¡PORQUE LA DESPISTADA",
+          "MIRABA LA PARED!"
+        ],
+        "stage": 1,
+        "cue_pct": 45
+      },
+      {
+        "lines": [
+          "¡ABRACADABRA,",
+          "PATA DE CABRA,",
+          "¡PUF, PUF, PUF!"
+        ],
+        "stage": 8,
+        "cue_pct": 57
+      },
+      {
+        "lines": [
+          "TAPITA SE COMPRÓ",
+          "ESCOBA SUPER SPORT,",
+          "¡SE OLVIDÓ EL MOTOR!"
+        ],
+        "stage": 2,
+        "cue_pct": 76
+      },
+      {
+        "lines": [
+          "LA BRUJITA HACÍA",
+          "MUCHAS BRUJERÍAS,",
+          "¡ABRACADABRA, PUF!"
+        ],
+        "stage": 7,
+        "cue_pct": 88
       }
     ]
   },
   {
     "id": "sol",
-    "vocal_start_abs": 79.4,
-    "duration_sec": 34.0,
-    "adp_bytes": 272012,
-    "rms": 3746,
-    "peak": 22371,
-    "low_pct": 0.05,
+    "segments": [
+      [
+        23.0,
+        58.2
+      ],
+      [
+        75.0,
+        132.6
+      ]
+    ],
+    "crossfade_sec": 1.5,
+    "fade_out_sec": 1.0,
+    "duration_sec": 91.55,
+    "mp3_bytes": 458280,
+    "rms": 3622,
+    "peak": 23170,
+    "low_pct": 0.06,
     "cue_pct": [
       0,
-      25,
-      52,
-      78
+      9,
+      19,
+      28,
+      42,
+      51,
+      61,
+      70,
+      80,
+      89
     ],
+    "acts": [],
     "parts": [
       {
         "lines": [
@@ -304,6 +982,7 @@
           "CALIÉNTAME UN POQUITO",
           "POR TODA LA SEMANA"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
@@ -312,7 +991,8 @@
           "CASCABELERA,",
           "CINCO POLLITOS"
         ],
-        "cue_pct": 25
+        "stage": 1,
+        "cue_pct": 9
       },
       {
         "lines": [
@@ -320,7 +1000,8 @@
           "A LA UNA SALE EL SOL,",
           "PINOCHO TOCA TAMBOR"
         ],
-        "cue_pct": 52
+        "stage": 2,
+        "cue_pct": 19
       },
       {
         "lines": [
@@ -328,53 +1009,454 @@
           "CALIÉNTAME UN POQUITO",
           "POR TODA LA SEMANA"
         ],
-        "cue_pct": 78
+        "stage": 3,
+        "cue_pct": 28
+      },
+      {
+        "lines": [
+          "SOL, SOLECITO,",
+          "CALIÉNTAME UN POQUITO",
+          "POR TODA LA SEMANA"
+        ],
+        "stage": 0,
+        "cue_pct": 42
+      },
+      {
+        "lines": [
+          "LUNA LUNERA,",
+          "CASCABELERA,",
+          "CINCO POLLITOS"
+        ],
+        "stage": 1,
+        "cue_pct": 51
+      },
+      {
+        "lines": [
+          "CARACOL, CARACOL,",
+          "A LA UNA SALE EL SOL,",
+          "PINOCHO TOCA TAMBOR"
+        ],
+        "stage": 2,
+        "cue_pct": 61
+      },
+      {
+        "lines": [
+          "SOL, SOLECITO,",
+          "CALIÉNTAME UN POQUITO",
+          "POR TODA LA SEMANA"
+        ],
+        "stage": 0,
+        "cue_pct": 70
+      },
+      {
+        "lines": [
+          "LUNA LUNERA,",
+          "CASCABELERA,",
+          "CINCO POLLITOS"
+        ],
+        "stage": 1,
+        "cue_pct": 80
+      },
+      {
+        "lines": [
+          "CARACOL, CARACOL,",
+          "PINOCHO TOCA TAMBOR,",
+          "¡CUCHARA Y TENEDOR!"
+        ],
+        "stage": 3,
+        "cue_pct": 89
       }
     ]
   },
   {
-    "id": "quiero",
-    "vocal_start_abs": 25.0,
-    "duration_sec": 33.4,
-    "adp_bytes": 267212,
-    "rms": 3592,
-    "peak": 24378,
-    "low_pct": 0.92,
+    "id": "luna_cansada",
+    "segments": [
+      [
+        4.2,
+        253.5
+      ]
+    ],
+    "crossfade_sec": 0.0,
+    "fade_out_sec": 2.2,
+    "duration_sec": 249.55,
+    "mp3_bytes": 1248120,
+    "rms": 3798,
+    "peak": 22408,
+    "low_pct": 2.73,
     "cue_pct": [
       0,
-      27,
-      63,
-      82
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      23,
+      26,
+      29,
+      32,
+      34,
+      37,
+      40,
+      43,
+      45,
+      48,
+      51,
+      64,
+      67,
+      69,
+      72,
+      75,
+      78,
+      80,
+      83,
+      86,
+      89
+    ],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "full_refresh": false,
+        "frame_interval_ms": 2000,
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "cue_pct": 18,
+        "full_refresh": false,
+        "frame_interval_ms": 1100,
+        "frames": [
+          3,
+          4
+        ]
+      },
+      {
+        "cue_pct": 23,
+        "full_refresh": false,
+        "frame_interval_ms": 680,
+        "frames": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "cue_pct": 29,
+        "full_refresh": true,
+        "frame_interval_ms": 2100,
+        "frames": [
+          2,
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "cue_pct": 40,
+        "full_refresh": false,
+        "frame_interval_ms": 1050,
+        "frames": [
+          3,
+          4
+        ]
+      },
+      {
+        "cue_pct": 45,
+        "full_refresh": false,
+        "frame_interval_ms": 650,
+        "frames": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "cue_pct": 51,
+        "full_refresh": true,
+        "frame_interval_ms": 1800,
+        "frames": [
+          9,
+          10,
+          11,
+          10
+        ]
+      },
+      {
+        "cue_pct": 64,
+        "full_refresh": false,
+        "frame_interval_ms": 1900,
+        "frames": [
+          9,
+          10,
+          9,
+          11
+        ]
+      },
+      {
+        "cue_pct": 75,
+        "full_refresh": false,
+        "frame_interval_ms": 1000,
+        "frames": [
+          3,
+          4
+        ]
+      },
+      {
+        "cue_pct": 80,
+        "full_refresh": false,
+        "frame_interval_ms": 650,
+        "frames": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "cue_pct": 86,
+        "full_refresh": true,
+        "frame_interval_ms": 1500,
+        "frames": [
+          9,
+          10,
+          11,
+          9
+        ]
+      }
     ],
     "parts": [
       {
         "lines": [
-          "QUIERO PARA MÍ,",
-          "PARA JUGAR EN LA ARENA,",
-          "CLARO QUE SÍ"
+          "LUNA CANSADA",
+          "CANTICUÉNTICOS"
         ],
+        "stage": 0,
         "cue_pct": 0
       },
       {
         "lines": [
-          "UNA VELOZ BICICLETA",
-          "PARA GANAR LA CARRERA"
+          "LUNA ESTÁ CANSADA,",
+          "NO LA NOMBREN MÁS"
         ],
-        "cue_pct": 27
+        "stage": 0,
+        "cue_pct": 6
       },
       {
         "lines": [
-          "MÁS QUE ESO QUIERO PEDIR:",
-          "NO SEA TODO PARA MÍ"
+          "QUE DE TANTA POESÍA",
+          "SE ESTÁ QUERIENDO",
+          "ESCAPAR"
         ],
-        "cue_pct": 63
+        "stage": 1,
+        "cue_pct": 9
       },
       {
         "lines": [
-          "SOLO LO DISFRUTARÉ",
-          "SI LO PUEDO COMPARTIR"
+          "POR LAS NOCHES TENGO",
+          "MUCHA SOLEDAD"
         ],
-        "cue_pct": 82
+        "stage": 2,
+        "cue_pct": 12
+      },
+      {
+        "lines": [
+          "QUIERO OÍR OTRA HISTORIA,",
+          "QUIERO CAMBIARME",
+          "EL DISFRAZ"
+        ],
+        "stage": 0,
+        "cue_pct": 15
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "TE QUEREMOS PINTAR"
+        ],
+        "stage": 3,
+        "cue_pct": 18
+      },
+      {
+        "lines": [
+          "LA CARITA REDONDA",
+          "DEL COLOR DEL CARNAVAL"
+        ],
+        "stage": 4,
+        "cue_pct": 21
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "LA TRISTEZA SE IRÁ"
+        ],
+        "stage": 5,
+        "cue_pct": 23
+      },
+      {
+        "lines": [
+          "Y HAREMOS UNA RONDA",
+          "PARA INVITARTE A BAILAR"
+        ],
+        "stage": 7,
+        "cue_pct": 26
+      },
+      {
+        "lines": [
+          "VIEJA ESTÁ LA LUNA,",
+          "VIEJA DE ESPERAR"
+        ],
+        "stage": 2,
+        "cue_pct": 29
+      },
+      {
+        "lines": [
+          "QUE POR FIN LOS POETAS",
+          "DEJEN DE HACERLA LLORAR"
+        ],
+        "stage": 1,
+        "cue_pct": 32
+      },
+      {
+        "lines": [
+          "TENGO EL PELO BLANCO,",
+          "SUEÑO OTRO COLOR"
+        ],
+        "stage": 0,
+        "cue_pct": 34
+      },
+      {
+        "lines": [
+          "TANTA MELANCOLÍA",
+          "YA ME ABURRIÓ",
+          "EL CORAZÓN"
+        ],
+        "stage": 2,
+        "cue_pct": 37
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "TE QUEREMOS PINTAR"
+        ],
+        "stage": 3,
+        "cue_pct": 40
+      },
+      {
+        "lines": [
+          "LA CARITA REDONDA",
+          "DEL COLOR DEL CARNAVAL"
+        ],
+        "stage": 4,
+        "cue_pct": 43
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "LA TRISTEZA SE IRÁ"
+        ],
+        "stage": 5,
+        "cue_pct": 45
+      },
+      {
+        "lines": [
+          "Y HAREMOS UNA RONDA",
+          "PARA INVITARTE A BAILAR"
+        ],
+        "stage": 7,
+        "cue_pct": 48
+      },
+      {
+        "lines": [
+          "SUENA LA QUENA",
+          "Y EL CHARANGO..."
+        ],
+        "stage": 11,
+        "cue_pct": 51
+      },
+      {
+        "lines": [
+          "PAISAJES DORADOS,",
+          "RÁFAGAS DE MAR"
+        ],
+        "stage": 9,
+        "cue_pct": 64
+      },
+      {
+        "lines": [
+          "DE SU ENORME MOCHILA",
+          "VAN EMPEZANDO A ASOMAR"
+        ],
+        "stage": 10,
+        "cue_pct": 67
+      },
+      {
+        "lines": [
+          "BASTA DE TRISTEZAS",
+          "Y PENAS DE AMOR"
+        ],
+        "stage": 9,
+        "cue_pct": 69
+      },
+      {
+        "lines": [
+          "DE NOSTALGIAS AJENAS",
+          "YA TENGO LA COLECCIÓN"
+        ],
+        "stage": 11,
+        "cue_pct": 72
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "TE QUEREMOS PINTAR"
+        ],
+        "stage": 3,
+        "cue_pct": 75
+      },
+      {
+        "lines": [
+          "LA CARITA REDONDA",
+          "DEL COLOR DEL CARNAVAL"
+        ],
+        "stage": 4,
+        "cue_pct": 78
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "LA TRISTEZA SE IRÁ"
+        ],
+        "stage": 5,
+        "cue_pct": 80
+      },
+      {
+        "lines": [
+          "Y HAREMOS UNA RONDA",
+          "PARA INVITARTE A BAILAR"
+        ],
+        "stage": 7,
+        "cue_pct": 83
+      },
+      {
+        "lines": [
+          "LUNA, LUNA, LUNA,",
+          "LA TRISTEZA SE IRÁ"
+        ],
+        "stage": 9,
+        "cue_pct": 86
+      },
+      {
+        "lines": [
+          "Y HAREMOS UNA RONDA",
+          "¡PARA INVITARTE A BAILAR!"
+        ],
+        "stage": 11,
+        "cue_pct": 89
       }
     ]
   }

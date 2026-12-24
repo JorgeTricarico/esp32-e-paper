@@ -1,0 +1,122 @@
+[
+  {
+    "idx": 0,
+    "id": "tapita_00",
+    "label": "Casa tapon · saluda",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1654,
+    "ink_pct": 16.36
+  },
+  {
+    "idx": 1,
+    "id": "tapita_01",
+    "label": "Casa tapon · senala + pajaro",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1663,
+    "ink_pct": 16.34
+  },
+  {
+    "idx": 2,
+    "id": "tapita_02",
+    "label": "Escobas · barriendo",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1750,
+    "ink_pct": 18.01
+  },
+  {
+    "idx": 3,
+    "id": "tapita_03",
+    "label": "Escobas · levitando",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1705,
+    "ink_pct": 17.53
+  },
+  {
+    "idx": 4,
+    "id": "tapita_04",
+    "label": "Brujerias · caldero + rana",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1886,
+    "ink_pct": 19.55
+  },
+  {
+    "idx": 5,
+    "id": "tapita_05",
+    "label": "Brujerias · humo + mariposas",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1874,
+    "ink_pct": 19.42
+  },
+  {
+    "idx": 6,
+    "id": "tapita_06",
+    "label": "Mar · corcho + pez",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1531,
+    "ink_pct": 16.1
+  },
+  {
+    "idx": 7,
+    "id": "tapita_07",
+    "label": "Mar · saluda + gatito canta",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1465,
+    "ink_pct": 15.66
+  },
+  {
+    "idx": 8,
+    "id": "tapita_08",
+    "label": "Brujerias · chispazo PUF!",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1928,
+    "ink_pct": 20.19
+  },
+  {
+    "idx": 9,
+    "id": "tapita_09",
+    "label": "Mar · corcho hundiendose",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1334,
+    "ink_pct": 14.51
+  },
+  {
+    "idx": 10,
+    "id": "tapita_10",
+    "label": "Espejo · medio fantasma",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1538,
+    "ink_pct": 11.88
+  },
+  {
+    "idx": 11,
+    "id": "tapita_11",
+    "label": "Espejo · desaparecida!",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1117,
+    "ink_pct": 9.14
+  }
+]

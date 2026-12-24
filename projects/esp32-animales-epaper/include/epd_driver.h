@@ -21,11 +21,13 @@ public:
 
     void initFull();
     void initPartial();
+    void initPartialFast();
     void sleep();
 
     void clear(uint8_t color = 0xFF);
     void displayFull();
     void displayPartial();
+    void displayPartialFast();
     void displayPartialWindow(int x, int y, int w, int h);
 
     // Primitivas de renderizado sobre el framebuffer de 5000 bytes (1=Blanco, 0=Negro)
@@ -42,6 +44,9 @@ public:
     void drawBitmap1Bit(int x, int y, int w, int h, const uint8_t *bitmap);
     void drawBitmap1BitTransparent(int x, int y, int w, int h, const uint8_t *bitmap);
     void drawBitmap1BitColor(int x, int y, int w, int h, const uint8_t *bitmap, bool blackInk);
+    void drawBitmap1BitZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen);
+    void drawBitmap1BitTransparentZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen);
+    void drawBitmap1BitColorZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen, bool blackInk);
     void drawRoundedRect(int x, int y, int w, int h, int radius, bool filled, bool black);
 
     // Composicion de pantallas del Libro de Animales
@@ -54,6 +59,7 @@ public:
     void drawAnimalSpriteOnly(uint8_t animalIndex, bool frameB);
     void drawLetterHighlight(uint8_t animalIndex, int8_t letterPos);
     void drawSleepScreen();
+    void drawLowBatteryScreen();
     void drawCoverScreen();
 
     // Composicion de pantallas del Modo Abecedario y cambio de modo
@@ -80,7 +86,7 @@ public:
 
 private:
     uint8_t *buffer;
-    bool isPartialReady;
+    uint8_t lutMode;  // 0 = FULL, 1 = PARTIAL, 2 = PARTIAL_FAST
     uint8_t batteryLevel;
     bool spellModeEnabled;
 

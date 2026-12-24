@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import sys
+import zlib
 from pathlib import Path
 from typing import List, Tuple
 
@@ -27,7 +28,7 @@ if str(TOOLS_DIR) not in sys.path:
 import generate_graphics as gg  # noqa: E402
 
 # Bandera configurable: False = mayuscula gigante centrada; True = mayuscula + minuscula escolar
-SHOW_LOWERCASE_BADGE = False
+SHOW_LOWERCASE_BADGE = True
 
 EPD_W = gg.EPD_W
 EPD_H = gg.EPD_H
@@ -46,9 +47,9 @@ ABC_ZONE2B_H = 128
 
 if SHOW_LOWERCASE_BADGE:
     ABC_BADGE_INV_X = 8
-    ABC_BADGE_INV_Y = 28
+    ABC_BADGE_INV_Y = 26
     ABC_BADGE_INV_W = 56
-    ABC_BADGE_INV_H = 72
+    ABC_BADGE_INV_H = 68
 else:
     ABC_BADGE_INV_X = 8
     ABC_BADGE_INV_Y = 38
@@ -162,12 +163,12 @@ def render_badge_bitmap(letter_glyph: str) -> Image.Image:
     if SHOW_LOWERCASE_BADGE:
         _fit_centered_text(
             d, display_upper, box_x0, box_y0 + (4 if is_vowel else 0), box_x1, box_y1,
-            max_size=46, min_size=24, pad_x=6, pad_y=6,
+            max_size=44, min_size=24, pad_x=6, pad_y=6,
         )
-        # Minuscula escolar abajo (y_pantalla = 106..143 -> local y = 82..119)
+        # Minuscula escolar abajo (y_pantalla = 98..130 -> local y = 74..106, libre de los puntos slot en y=144)
         _fit_centered_text(
-            d, display_lower, 0, 82, ABC_ZONE2A_W - 1, 119,
-            max_size=30, min_size=18, pad_x=6, pad_y=2,
+            d, display_lower, 0, 74, ABC_ZONE2A_W - 1, 106,
+            max_size=28, min_size=18, pad_x=6, pad_y=2,
         )
     else:
         _fit_centered_text(
@@ -419,9 +420,18 @@ def build_abc_preview_sheet(
 def main() -> int:
     OUT_HEADER.parent.mkdir(parents=True, exist_ok=True)
 
-    arrays_c: List[str] = []
+    blob = bytearray()
     entries_c: List[str] = []
     preview_screens: List[Tuple[str, Image.Image, Image.Image]] = []
+    raw_total = 0
+
+    def push_z(raw_bytes: bytes) -> Tuple[int, int]:
+        nonlocal raw_total
+        raw_total += len(raw_bytes)
+        comp = zlib.compress(raw_bytes, level=9)
+        off = len(blob)
+        blob.extend(comp)
+        return off, len(comp)
 
     for idx, (item_id, letter_glyph, word_upper, letter_keys, reused) in enumerate(ABC_ITEMS):
         badge = render_badge_bitmap(letter_glyph)
@@ -432,10 +442,10 @@ def main() -> int:
             f"Desajuste de letras para {item_id}: {len(letter_boxes)} boxes vs {len(letter_keys)} keys"
         )
 
-        arrays_c.append(gg.format_c_array(f"gfx_abc_{item_id}_badge", gg.pack_1bit(badge)))
-        arrays_c.append(gg.format_c_array(f"gfx_abc_{item_id}_a", gg.pack_1bit(spr_a)))
-        arrays_c.append(gg.format_c_array(f"gfx_abc_{item_id}_b", gg.pack_1bit(spr_b)))
-        arrays_c.append(gg.format_c_array(f"gfx_abc_{item_id}_name", gg.pack_1bit(name_bmp)))
+        bd_off, bd_len = push_z(gg.pack_1bit(badge))
+        fa_off, fa_len = push_z(gg.pack_1bit(spr_a))
+        fb_off, fb_len = push_z(gg.pack_1bit(spr_b))
+        nm_off, nm_len = push_z(gg.pack_1bit(name_bmp))
 
         lx_vals = [str(b[0]) for b in letter_boxes] + ["0"] * (12 - len(letter_boxes))
         lw_vals = [str(b[1]) for b in letter_boxes] + ["0"] * (12 - len(letter_boxes))
@@ -444,8 +454,8 @@ def main() -> int:
         name_audio = f"/names/{item_id}.wav"
 
         entries_c.append(
-            f'    {{ "{item_id}", gfx_abc_{item_id}_badge, gfx_abc_{item_id}_a, gfx_abc_{item_id}_b, '
-            f'gfx_abc_{item_id}_name, "{letter_audio}", "{name_audio}", '
+            f'    {{ "{item_id}", {bd_off}, {bd_len}, {fa_off}, {fa_len}, {fb_off}, {fb_len}, '
+            f'{nm_off}, {nm_len}, "{letter_audio}", "{name_audio}", '
             f'{len(letter_boxes)}, {{ {", ".join(lx_vals)} }}, {{ {", ".join(lw_vals)} }}, "{letter_keys}" }},'
         )
 
@@ -456,15 +466,16 @@ def main() -> int:
 
     splash_abc = render_splash_abc()
     splash_animales = render_splash_animales()
-    arrays_c.append(gg.format_c_array("gfx_splash_abc", gg.pack_1bit(splash_abc)))
-    arrays_c.append(gg.format_c_array("gfx_splash_animales", gg.pack_1bit(splash_animales)))
+    sp_abc_off, sp_abc_len = push_z(gg.pack_1bit(splash_abc))
+    sp_ani_off, sp_ani_len = push_z(gg.pack_1bit(splash_animales))
+    z_array = gg.format_c_array("gfx_abc_z", bytes(blob))
 
     header_content = f"""#ifndef ABC_GFX_H
 #define ABC_GFX_H
 
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_abc_graphics.py
-// NO EDITAR MANUALMENTE - Volver a ejecutar el script ante cambios de sprites.
+// Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // SHOW_LOWERCASE_BADGE = {"true" if SHOW_LOWERCASE_BADGE else "false"}
 // ==============================================================================
 
@@ -494,12 +505,21 @@ def main() -> int:
 #define ABC_BADGE_INV_W     {ABC_BADGE_INV_W}
 #define ABC_BADGE_INV_H     {ABC_BADGE_INV_H}
 
+#define GFX_SPLASH_ABC_Z_OFF      {sp_abc_off}U
+#define GFX_SPLASH_ABC_Z_LEN      {sp_abc_len}U
+#define GFX_SPLASH_ANIMALES_Z_OFF {sp_ani_off}U
+#define GFX_SPLASH_ANIMALES_Z_LEN {sp_ani_len}U
+
 typedef struct {{
     const char* id;
-    const uint8_t* badge_bitmap; // 56 x 128 px (1-bit, Zona 2A)
-    const uint8_t* frame_a;      // 128 x 128 px (1-bit, Zona 2B)
-    const uint8_t* frame_b;      // 128 x 128 px (1-bit, Zona 2B)
-    const uint8_t* name_bitmap;  // 200 x 44 px (1-bit, Zona 3, MAYUSCULAS)
+    uint32_t badge_off;
+    uint16_t badge_len;
+    uint32_t fa_off;
+    uint16_t fa_len;
+    uint32_t fb_off;
+    uint16_t fb_len;
+    uint32_t name_off;
+    uint16_t name_len;
     const char* letter_audio;    // ej. "/letters/a.wav" o "/letters/ny.wav"
     const char* name_audio;      // ej. "/names/avion.wav"
     uint8_t letter_count;        // Cantidad de letras en la palabra
@@ -508,7 +528,7 @@ typedef struct {{
     const char* letter_keys;     // Letras ASCII para /letters/<c>.wav ('~' -> ny.wav)
 }} AbcAsset;
 
-{chr(10).join(arrays_c)}
+{z_array}
 
 static const uint8_t ABC_COUNT = {len(ABC_ITEMS)};
 
@@ -521,7 +541,7 @@ static const AbcAsset ABC_ITEMS[ABC_COUNT] = {{
     OUT_HEADER.write_text(header_content, encoding="utf-8")
     build_abc_preview_sheet(preview_screens, splash_abc, splash_animales)
 
-    print(f"[OK] Generado: {OUT_HEADER} ({len(ABC_ITEMS)} items)")
+    print(f"[OK] Generado: {OUT_HEADER} ({len(blob)/1024:.1f} KB zlib vs {raw_total/1024:.1f} KB raw, {len(ABC_ITEMS)} items)")
     print(f"[OK] Preview:  {OUT_PREVIEW}")
     return 0
 

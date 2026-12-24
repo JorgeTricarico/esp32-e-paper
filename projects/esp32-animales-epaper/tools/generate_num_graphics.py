@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import sys
+import zlib
 from pathlib import Path
 from typing import List, Tuple
 
@@ -436,73 +437,77 @@ def _compose_preview_screen(num_val: int, active: bool,
 
 def main() -> int:
     OUT_HEADER.parent.mkdir(parents=True, exist_ok=True)
-    arrays: List[str] = []
-    total_bytes = 0
+    blob = bytearray()
+    raw_total = 0
+
+    def push_z(raw_bytes: bytes) -> Tuple[int, int]:
+        nonlocal raw_total
+        raw_total += len(raw_bytes)
+        comp = zlib.compress(raw_bytes, level=9)
+        off = len(blob)
+        blob.extend(comp)
+        return off, len(comp)
+
+    def ref_str(off_len: Tuple[int, int]) -> str:
+        return f"{{ {off_len[0]}U, {off_len[1]}U }}"
 
     digits_big = []
     digits_sm = []
+    digit_refs = []
+    digit_sm_refs = []
     for dig in range(10):
         im_b = render_digit_outlined(dig, NUM_DIGIT_W, NUM_DIGIT_H, 44)
         digits_big.append(im_b)
-        b_b = pack_1bit(im_b)
-        total_bytes += len(b_b)
-        arrays.append(format_c_array(f"gfx_num_digit_{dig}", b_b))
+        digit_refs.append(ref_str(push_z(pack_1bit(im_b))))
 
         im_s = render_digit_outlined(dig, NUM_DIGIT_SM_W, NUM_DIGIT_SM_H, 34)
         digits_sm.append(im_s)
-        b_s = pack_1bit(im_s)
-        total_bytes += len(b_s)
-        arrays.append(format_c_array(f"gfx_num_digit_sm_{dig}", b_s))
+        digit_sm_refs.append(ref_str(push_z(pack_1bit(im_s))))
 
     apple_imgs = {}
+    apple_defs = []
     for sz_tag, w, h in [("big", NUM_APPLE_BIG_W, NUM_APPLE_BIG_H), ("sm", NUM_APPLE_SM_W, NUM_APPLE_SM_H)]:
         apple_imgs[sz_tag] = {}
         for st in ["dim", "idle", "act"]:
             im = render_apple(w, h, st)
             apple_imgs[sz_tag][st] = im
-            b = pack_1bit(im)
-            total_bytes += len(b)
-            arrays.append(format_c_array(f"gfx_num_apple_{sz_tag}_{st}", b))
+            ao, al = push_z(pack_1bit(im))
+            macro_base = f"NUM_APPLE_{sz_tag.upper()}_{st.upper()}_Z"
+            apple_defs.append(f"#define {macro_base}_OFF {ao}U\n#define {macro_base}_LEN {al}U")
 
     crate_idle = render_crate_10(False)
     crate_act = render_crate_10(True)
+    crate_defs = []
     for tag, im in [("idle", crate_idle), ("act", crate_act)]:
-        b = pack_1bit(im)
-        total_bytes += len(b)
-        arrays.append(format_c_array(f"gfx_num_crate_{tag}", b))
+        co, cl = push_z(pack_1bit(im))
+        macro_base = f"NUM_CRATE_{tag.upper()}_Z"
+        crate_defs.append(f"#define {macro_base}_OFF {co}U\n#define {macro_base}_LEN {cl}U")
 
     pill_glyphs = []
     pill_widths = []
-    pill_entries = []
+    pill_refs = []
     for idx, ch in enumerate(PILL_CHARS):
         im, vw = render_pill_glyph(ch)
         pill_glyphs.append(im)
         pill_widths.append(vw)
-        b = pack_1bit(im)
-        total_bytes += len(b)
-        cname = f"gfx_num_pill_g_{idx}"
-        arrays.append(format_c_array(cname, b))
-        pill_entries.append(cname)
+        pill_refs.append(ref_str(push_z(pack_1bit(im))))
 
     name_imgs = []
     name_entries = []
     for idx, word in enumerate(NUM_WORDS_30, start=1):
         im = render_name_banner(word)
         name_imgs.append(im)
-        b = pack_1bit(im)
-        total_bytes += len(b)
-        arrays.append(format_c_array(f"gfx_num_name_{idx}", b))
-        name_entries.append(f"    gfx_num_name_{idx}, // {idx}: {word}")
+        no, nl = push_z(pack_1bit(im))
+        name_entries.append(f"    {{ {no}U, {nl}U }}, // {idx}: {word}")
 
     splash_im = render_splash_numeros()
-    splash_b = pack_1bit(splash_im)
-    total_bytes += len(splash_b)
-    arrays.append(format_c_array("gfx_splash_numeros", splash_b))
+    sp_off, sp_len = push_z(pack_1bit(splash_im))
 
-    digit_table = ", ".join(f"gfx_num_digit_{d}" for d in range(10))
-    digit_sm_table = ", ".join(f"gfx_num_digit_sm_{d}" for d in range(10))
-    pill_table = ", ".join(pill_entries)
+    digit_table = ", ".join(digit_refs)
+    digit_sm_table = ", ".join(digit_sm_refs)
+    pill_table = ", ".join(pill_refs)
     pill_w_table = ", ".join(str(w) for w in pill_widths)
+    z_array = format_c_array("gfx_num_z", bytes(blob))
 
     header = f"""#ifndef NUM_GFX_H
 #define NUM_GFX_H
@@ -510,6 +515,7 @@ def main() -> int:
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_num_graphics.py
 // Modo Numeros (1 al 30) - Propuesta C: Cajon Ten-Frame 2x5 + capsula 10+U/20+U
+// Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // ==============================================================================
 
 #include <stdint.h>
@@ -537,18 +543,29 @@ def main() -> int:
 #define NUM_NAME_W         {NUM_NAME_W}
 #define NUM_NAME_H         {NUM_NAME_H}
 
-{chr(10).join(arrays)}
+#define GFX_SPLASH_NUMEROS_Z_OFF {sp_off}U
+#define GFX_SPLASH_NUMEROS_Z_LEN {sp_len}U
 
-static const uint8_t* const NUM_DIGITS[10] = {{
+{chr(10).join(apple_defs)}
+{chr(10).join(crate_defs)}
+
+typedef struct {{
+    uint32_t off;
+    uint16_t len;
+}} NumGfxRef;
+
+{z_array}
+
+static const NumGfxRef NUM_DIGITS[10] = {{
     {digit_table}
 }};
 
-static const uint8_t* const NUM_DIGITS_SM[10] = {{
+static const NumGfxRef NUM_DIGITS_SM[10] = {{
     {digit_sm_table}
 }};
 
 // Indices 0..9 = '0'..'9', indice 10 = '+'
-static const uint8_t* const NUM_PILL_GLYPHS[11] = {{
+static const NumGfxRef NUM_PILL_GLYPHS[11] = {{
     {pill_table}
 }};
 
@@ -556,7 +573,7 @@ static const uint8_t NUM_PILL_CHAR_W[11] = {{
     {pill_w_table}
 }};
 
-static const uint8_t* const NUM_NAMES[NUM_COUNT] = {{
+static const NumGfxRef NUM_NAMES[NUM_COUNT] = {{
 {chr(10).join(name_entries)}
 }};
 
@@ -577,7 +594,7 @@ static const uint8_t* const NUM_NAMES[NUM_COUNT] = {{
         sheet.paste(scr, (12 + idx * 212, 12))
     sheet.save(OUT_PREVIEW)
 
-    print(f"[OK] Generado {OUT_HEADER} ({total_bytes / 1024:.1f} KB PROGMEM) y {OUT_PREVIEW}")
+    print(f"[OK] Generado {OUT_HEADER} ({len(blob) / 1024:.1f} KB zlib vs {raw_total / 1024:.1f} KB raw PROGMEM) y {OUT_PREVIEW}")
     return 0
 
 

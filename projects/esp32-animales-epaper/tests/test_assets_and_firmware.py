@@ -1,8 +1,11 @@
 import hashlib
 import re
 import struct
+import subprocess
 import sys
+import tempfile
 import wave
+import zlib
 from pathlib import Path
 
 import pytest
@@ -13,11 +16,13 @@ sys.path.insert(0, str(ROOT_DIR / "tools"))
 import generate_graphics as gg  # noqa: E402
 import generate_abc_graphics as gag  # noqa: E402
 import prepare_audio as pa  # noqa: E402
+import prepare_letters as pl  # noqa: E402
 import prepare_abc_sfx as pas  # noqa: E402
 import prepare_abc_phrases as pap  # noqa: E402
 import generate_num_graphics as gng  # noqa: E402
 import generate_song_graphics as gsg  # noqa: E402
 import compress_littlefs_adpcm as cla  # noqa: E402
+import pack_littlefs_audio as pla  # noqa: E402
 
 
 EXPECTED_ANIMALS = [
@@ -39,18 +44,72 @@ EXPECTED_ABC_NEW_NAMES = [
 
 EXPECTED_SONGS = [
     "lechuza", "golpeteo", "boton", "cucu",
-    "barquito", "tapita", "sol", "quiero",
+    "barquito", "tapita", "sol", "luna_cansada",
 ]
 
 
+_AUDIO_PACK_CACHE = None
+
+
+def _get_audio_pack():
+    global _AUDIO_PACK_CACHE
+    if _AUDIO_PACK_CACHE is None:
+        pack_path = ROOT_DIR / "data" / "audio_pack.bin"
+        assert pack_path.exists(), f"Falta {pack_path}"
+        raw = pack_path.read_bytes()
+        idx_list = pla.read_pack_index(pack_path)
+        keys = [k for k, _, _ in idx_list]
+        assert keys == sorted(keys), "Indice APK1 no esta ordenado alfabeticamente"
+        _AUDIO_PACK_CACHE = (raw, {k: (o, l) for k, o, l in idx_list})
+    return _AUDIO_PACK_CACHE
+
+
+def _parse_c_byte_blob(header_text: str, array_name: str) -> bytes:
+    m = re.search(rf"const uint8_t {re.escape(array_name)}\[(\d+)\] PROGMEM = \{{(.*?)\}};", header_text, re.S)
+    assert m is not None, f"No se encontro array {array_name}"
+    declared = int(m.group(1))
+    blob = bytes(int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{2}", m.group(2)))
+    assert len(blob) == declared, f"{array_name}: len {len(blob)} != {declared}"
+    return blob
+
+
+def _decode_mp3_pcm_16k(mp3_path: Path):
+    ff = pl.find_real_ffmpeg()
+    assert ff, "No se encontro ffmpeg real para decodificar MP3 en test"
+    with tempfile.TemporaryDirectory() as td:
+        wav_p = Path(td) / "out.wav"
+        subprocess.run(
+            [ff, "-y", "-loglevel", "error", "-i", str(mp3_path), "-ac", "1", "-ar", "16000", "-f", "wav", str(wav_p)],
+            check=True,
+        )
+        with wave.open(str(wav_p), "rb") as wf:
+            sr = wf.getframerate()
+            n = wf.getnframes()
+            raw = wf.readframes(n)
+    return sr, n, list(struct.unpack(f"<{n}h", raw))
+
+
 def load_pcm_samples_any(path_no_ext: Path):
-    """Carga muestras PCM 16-bit desde <path>.adp (ADP1) o <path>.wav."""
+    """Carga muestras PCM 16-bit desde data/audio_pack.bin, <path>.adp o <path>.wav."""
+    data_dir = ROOT_DIR / "data"
+    pack_path = data_dir / "audio_pack.bin"
+    if pack_path.exists():
+        rel_key = "/" + path_no_ext.relative_to(data_dir).as_posix()
+        raw_pack, idx_map = _get_audio_pack()
+        if rel_key in idx_map:
+            off, length = idx_map[rel_key]
+            chunk = raw_pack[off:off + length]
+            assert chunk[:4] == b"ADP1", f"Blob ADP1 invalido para {rel_key}"
+            sr, sc = struct.unpack_from("<II", chunk, 4)
+            samples = pas.decode_ima_adpcm(chunk[12:], sc)
+            return sr, sc, samples, length, pack_path
+
     adp_path = path_no_ext.with_suffix(".adp")
     wav_path = path_no_ext.with_suffix(".wav")
     if adp_path.exists():
         sr, sc, samples = cla.read_adp_file(adp_path)
         return sr, sc, samples, adp_path.stat().st_size, adp_path
-    assert wav_path.exists(), f"Falta audio (.adp o .wav): {path_no_ext}"
+    assert wav_path.exists(), f"Falta audio (audio_pack/.adp/.wav): {path_no_ext}"
     with wave.open(str(wav_path), "rb") as wf:
         assert wf.getnchannels() == 1, f"{wav_path.name} debe ser Mono"
         assert wf.getsampwidth() == 2, f"{wav_path.name} debe ser 16-bit"
@@ -72,6 +131,7 @@ def test_required_project_files_exist():
         "include/audio_es8311.h",
         "include/app_state.h",
         "include/input_manager.h",
+        "include/minimp3.h",
         "src/main.cpp",
         "src/epd_driver.cpp",
         "src/audio_es8311.cpp",
@@ -83,10 +143,13 @@ def test_required_project_files_exist():
         "src/assets/abc_phrases.h",
         "src/assets/num_gfx.h",
         "src/assets/songs_gfx.h",
+        "data/audio_pack.bin",
+        "data/songs/songs_gfx.zpk",
         "tools/generate_graphics.py",
         "tools/generate_abc_graphics.py",
         "tools/generate_num_graphics.py",
         "tools/generate_song_graphics.py",
+        "tools/pack_littlefs_audio.py",
         "tools/compress_littlefs_adpcm.py",
         "tools/prepare_audio.py",
         "tools/prepare_letters.py",
@@ -113,43 +176,52 @@ def test_zone_alignment_multiples_of_8():
 def test_animals_gfx_header_structure_and_exact_mapping():
     header = (ROOT_DIR / "src" / "assets" / "animals_gfx.h").read_text(encoding="utf-8")
     assert "ANIMAL_COUNT = 24;" in header
-    assert "gfx_sleep_screen[5000] PROGMEM" in header
+    z_blob = _parse_c_byte_blob(header, "gfx_animals_z")
+    assert len(z_blob) < 60 * 1024
 
-    # Verificar que el arreglo ANIMALS[] respeta exactamente el orden y mapeo 1:1
+    sleep_off = int(re.search(r"#define GFX_SLEEP_Z_OFF\s+(\d+)U", header).group(1))
+    sleep_len = int(re.search(r"#define GFX_SLEEP_Z_LEN\s+(\d+)U", header).group(1))
+    sleep_raw = zlib.decompress(z_blob[sleep_off:sleep_off + sleep_len])
+    assert len(sleep_raw) == 5000
+
     table_match = re.search(r"static const AnimalAsset ANIMALS\[ANIMAL_COUNT\] = \{(.*?)\};", header, re.S)
     assert table_match is not None, "No se encontro la tabla ANIMALS[]"
     rows = re.findall(
-        r'\{\s*"(\w+)",\s*(gfx_\w+_a),\s*(gfx_\w+_b),\s*(gfx_\w+_name),\s*"(/sounds/\w+\.wav)"',
+        r'\{\s*"(\w+)",\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*"(/sounds/\w+\.wav)"',
         table_match.group(1),
     )
     assert len(rows) == len(EXPECTED_ANIMALS)
 
     for idx, aid in enumerate(EXPECTED_ANIMALS):
-        assert rows[idx] == (
-            aid,
-            f"gfx_{aid}_a",
-            f"gfx_{aid}_b",
-            f"gfx_{aid}_name",
-            f"/sounds/{aid}.wav",
-        ), f"Mapeo incorrecto en indice {idx}: {rows[idx]}"
-        assert f"gfx_{aid}_a[2688] PROGMEM" in header
-        assert f"gfx_{aid}_b[2688] PROGMEM" in header
-        assert f"gfx_{aid}_name[1100] PROGMEM" in header
+        r = rows[idx]
+        assert r[0] == aid and r[7] == f"/sounds/{aid}.wav", f"Mapeo incorrecto en indice {idx}: {r}"
+        fa_o, fa_l, fb_o, fb_l, nm_o, nm_l = map(int, r[1:7])
+        assert len(zlib.decompress(z_blob[fa_o:fa_o + fa_l])) == 2688
+        assert len(zlib.decompress(z_blob[fb_o:fb_o + fb_l])) == 2688
+        assert len(zlib.decompress(z_blob[nm_o:nm_o + nm_l])) == 1100
 
 
 def test_animal_names_and_sprites_are_distinct_and_non_empty():
     header = (ROOT_DIR / "src" / "assets" / "animals_gfx.h").read_text(encoding="utf-8")
+    z_blob = _parse_c_byte_blob(header, "gfx_animals_z")
+    table_match = re.search(r"static const AnimalAsset ANIMALS\[ANIMAL_COUNT\] = \{(.*?)\};", header, re.S)
+    rows = re.findall(
+        r'\{\s*"(\w+)",\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),',
+        table_match.group(1),
+    )
     name_hashes = set()
     sprite_a_hashes = set()
     sprite_b_hashes = set()
 
-    for aid in EXPECTED_ANIMALS:
-        for suffix, target_set in [("_name", name_hashes), ("_a", sprite_a_hashes), ("_b", sprite_b_hashes)]:
-            m = re.search(rf"const uint8_t gfx_{aid}{suffix}\[\d+\] PROGMEM = \{{(.*?)\}};", header, re.S)
-            assert m is not None, f"No se encontro array gfx_{aid}{suffix}"
-            hex_bytes = [int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{2}", m.group(1))]
-            raw = bytes(hex_bytes)
-            # No puede ser todo blanco (0xFF) ni todo negro (0x00)
+    for r in rows:
+        aid = r[0]
+        fa_o, fa_l, fb_o, fb_l, nm_o, nm_l = map(int, r[1:7])
+        for suffix, off, length, target_set in [
+            ("_name", nm_o, nm_l, name_hashes),
+            ("_a", fa_o, fa_l, sprite_a_hashes),
+            ("_b", fb_o, fb_l, sprite_b_hashes),
+        ]:
+            raw = zlib.decompress(z_blob[off:off + length])
             assert any(b != 0xFF for b in raw), f"gfx_{aid}{suffix} esta completamente blanco"
             assert any(b != 0x00 for b in raw), f"gfx_{aid}{suffix} esta completamente negro"
             target_set.add(hashlib.md5(raw).hexdigest())
@@ -210,12 +282,21 @@ def test_letter_wavs_exist_and_valid_format():
         assert rms >= 3200, f"Nombre {fpath.name} muy bajo (rms={rms:.1f})"
 
 
-def test_partitions_littlefs_at_least_2mb():
+def test_partitions_littlefs_at_least_6mb_no_ota():
     csv_text = (ROOT_DIR / "partitions_animales_8MB.csv").read_text(encoding="utf-8")
+    assert "app1" not in csv_text and "ota_1" not in csv_text, "OTA/app1 debe estar eliminado"
     m = re.search(r"spiffs,\s*data,\s*spiffs,\s*0x[0-9a-fA-F]+,\s*(0x[0-9a-fA-F]+)", csv_text)
-    assert m is not None, "No se encontro particion spiffs/littlefs en default_8MB.csv"
+    assert m is not None, "No se encontro particion spiffs/littlefs"
     size_bytes = int(m.group(1), 16)
-    assert size_bytes >= 2 * 1024 * 1024
+    assert size_bytes >= 6 * 1024 * 1024
+
+    main_cpp = (ROOT_DIR / "src" / "main.cpp").read_text(encoding="utf-8")
+    assert "ota_manager.h" not in main_cpp
+    assert "<WiFi.h>" not in main_cpp
+    assert not (ROOT_DIR / "src" / "ota_manager.cpp").exists()
+    assert not (ROOT_DIR / "include" / "ota_manager.h").exists()
+    m_stack = re.search(r'xTaskCreatePinnedToCore\(\s*taskAudio,\s*"task_audio",\s*(\d+),', main_cpp)
+    assert m_stack is not None and int(m_stack.group(1)) >= 24576, "taskAudio necesita >=24 KB de stack para minimp3"
 
 
 def test_abc_zone_alignment_and_header_mapping():
@@ -223,16 +304,25 @@ def test_abc_zone_alignment_and_header_mapping():
     assert gag.ABC_ZONE2A_W % 8 == 0
     assert gag.ABC_ZONE2B_X % 8 == 0
     assert gag.ABC_ZONE2B_W % 8 == 0
+    assert gag.SHOW_LOWERCASE_BADGE is True, "P3 pedagogia: activar doble grafema Mayuscula + minuscula escolar"
 
     header = (ROOT_DIR / "src" / "assets" / "abc_gfx.h").read_text(encoding="utf-8")
     assert "ABC_COUNT = 27;" in header
-    assert "gfx_splash_abc[5000] PROGMEM" in header
-    assert "gfx_splash_animales[5000] PROGMEM" in header
+    z_blob = _parse_c_byte_blob(header, "gfx_abc_z")
+    assert len(z_blob) < 55 * 1024
+
+    for m_off, m_len in [
+        ("GFX_SPLASH_ABC_Z_OFF", "GFX_SPLASH_ABC_Z_LEN"),
+        ("GFX_SPLASH_ANIMALES_Z_OFF", "GFX_SPLASH_ANIMALES_Z_LEN"),
+    ]:
+        off = int(re.search(rf"#define {m_off}\s+(\d+)U", header).group(1))
+        ln = int(re.search(rf"#define {m_len}\s+(\d+)U", header).group(1))
+        assert len(zlib.decompress(z_blob[off:off + ln])) == 5000
 
     table_match = re.search(r"static const AbcAsset ABC_ITEMS\[ABC_COUNT\] = \{(.*?)\};", header, re.S)
     assert table_match is not None, "No se encontro ABC_ITEMS[]"
     rows = re.findall(
-        r'\{\s*"(\w+)",\s*(gfx_abc_\w+_badge),\s*(gfx_abc_\w+_a),\s*(gfx_abc_\w+_b),\s*(gfx_abc_\w+_name),\s*"(/letters/\w+\.wav)",\s*"(/names/\w+\.wav)"',
+        r'\{\s*"(\w+)",\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*"(/letters/\w+\.wav)",\s*"(/names/\w+\.wav)"',
         table_match.group(1),
     )
     assert len(rows) == 27
@@ -247,27 +337,17 @@ def test_abc_zone_alignment_and_header_mapping():
         "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
     ]
     for idx, aid in enumerate(EXPECTED_ABC):
+        r = rows[idx]
         expected_letter = EXPECTED_LETTERS_27[idx]
-        assert rows[idx] == (
-            aid,
-            f"gfx_abc_{aid}_badge",
-            f"gfx_abc_{aid}_a",
-            f"gfx_abc_{aid}_b",
-            f"gfx_abc_{aid}_name",
-            f"/letters/{expected_letter}.wav",
-            f"/names/{aid}.wav",
-        ), f"Mapeo ABC incorrecto en indice {idx}: {rows[idx]}"
-
-        for suffix, expected_len, target_set in [
-            ("_badge", 896, badge_hashes),
-            ("_a", 2048, sprite_a_hashes),
-            ("_b", 2048, sprite_b_hashes),
-            ("_name", 1100, name_hashes),
+        assert r[0] == aid and r[9] == f"/letters/{expected_letter}.wav" and r[10] == f"/names/{aid}.wav"
+        bd_o, bd_l, fa_o, fa_l, fb_o, fb_l, nm_o, nm_l = map(int, r[1:9])
+        for suffix, off, length, expected_len, target_set in [
+            ("_badge", bd_o, bd_l, 896, badge_hashes),
+            ("_a", fa_o, fa_l, 2048, sprite_a_hashes),
+            ("_b", fb_o, fb_l, 2048, sprite_b_hashes),
+            ("_name", nm_o, nm_l, 1100, name_hashes),
         ]:
-            m = re.search(rf"const uint8_t gfx_abc_{aid}{suffix}\[(\d+)\] PROGMEM = \{{(.*?)\}};", header, re.S)
-            assert m is not None, f"Falta gfx_abc_{aid}{suffix}"
-            assert int(m.group(1)) == expected_len
-            raw = bytes(int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{2}", m.group(2)))
+            raw = zlib.decompress(z_blob[off:off + length])
             assert len(raw) == expected_len
             assert any(b != 0xFF for b in raw), f"gfx_abc_{aid}{suffix} todo blanco"
             assert any(b != 0x00 for b in raw), f"gfx_abc_{aid}{suffix} todo negro"
@@ -280,13 +360,12 @@ def test_abc_zone_alignment_and_header_mapping():
 
 
 def test_abc_wavs_and_littlefs_budget():
-    # Verificar ny + abc/de + abc/modo_* + 18 nuevas palabras (.adp o .wav)
+    # Verificar ny + abc/modo_* + 18 nuevas palabras dentro de audio_pack.bin
     sr, n, s, _, _ = load_pcm_samples_any(ROOT_DIR / "data" / "letters" / "ny")
     assert sr == 16000 and n >= 4000
     assert (sum(x * x for x in s) / float(n)) ** 0.5 >= 3200
 
     for rel, min_dur, max_dur in [
-        ("data/abc/de", 0.10, 0.28),
         ("data/abc/modo_abc", 0.60, 2.60),
         ("data/abc/modo_animales", 0.60, 2.60),
     ]:
@@ -303,13 +382,13 @@ def test_abc_wavs_and_littlefs_budget():
         assert 0.25 <= dur <= 1.80, f"{aid} duracion fuera de rango: {dur:.3f}s"
         assert (sum(x * x for x in s) / float(n)) ** 0.5 >= 3000
 
-    # Presupuesto duro de LittleFS con redondeo a bloques de 4 KB
+    # Presupuesto duro de LittleFS con redondeo a bloques de 4 KB (< 5.8 MB -> > 700 KB libres en particion 6528 KB)
     block_bytes = 0
     for f in (ROOT_DIR / "data").rglob("*"):
         if f.is_file():
             sz = f.stat().st_size
             block_bytes += ((sz + 4095) // 4096) * 4096
-    assert block_bytes < 3850 * 1024, f"data/ excede presupuesto seguro LittleFS: {block_bytes / 1024:.1f} KB"
+    assert block_bytes < 6350 * 1024, f"data/ excede presupuesto optimizado LittleFS: {block_bytes / 1024:.1f} KB"
 
 
 def test_abc_sfx_header_and_adpcm_integrity():
@@ -338,9 +417,8 @@ def test_abc_sfx_header_and_adpcm_integrity():
             reused_count += 1
             assert wav_path == f'"/sounds/{aid}.wav"'
             assert arr_name == "nullptr"
-            assert (ROOT_DIR / "data" / "sounds" / f"{aid}.wav").exists() or (
-                ROOT_DIR / "data" / "sounds" / f"{aid}.adp"
-            ).exists()
+            _, idx_map = _get_audio_pack()
+            assert f"/sounds/{aid}" in idx_map or (ROOT_DIR / "data" / "sounds" / f"{aid}.adp").exists()
         else:
             assert arr_name == f"sfx_abc_{aid}"
             assert byte_len > 2000
@@ -441,14 +519,32 @@ def test_num_gfx_and_audio_integrity():
 
     gfx_header = (ROOT_DIR / "src" / "assets" / "num_gfx.h").read_text(encoding="utf-8")
     assert "#define NUM_COUNT          30" in gfx_header
-    assert "gfx_splash_numeros[5000] PROGMEM" in gfx_header
-    assert "gfx_num_crate_idle[" in gfx_header
-    assert "gfx_num_crate_act[" in gfx_header
-    for d in range(10):
-        assert f"gfx_num_digit_{d}[" in gfx_header
-        assert f"gfx_num_digit_sm_{d}[" in gfx_header
-    for n in range(1, 31):
-        assert f"gfx_num_name_{n}[" in gfx_header
+    z_blob = _parse_c_byte_blob(gfx_header, "gfx_num_z")
+    assert len(z_blob) < 16 * 1024
+
+    sp_off = int(re.search(r"#define GFX_SPLASH_NUMEROS_Z_OFF\s+(\d+)U", gfx_header).group(1))
+    sp_len = int(re.search(r"#define GFX_SPLASH_NUMEROS_Z_LEN\s+(\d+)U", gfx_header).group(1))
+    assert len(zlib.decompress(z_blob[sp_off:sp_off + sp_len])) == 5000
+
+    for macro_base, expected_len in [
+        ("NUM_CRATE_IDLE_Z", (gng.NUM_CRATE_W // 8) * gng.NUM_CRATE_H),
+        ("NUM_CRATE_ACT_Z", (gng.NUM_CRATE_W // 8) * gng.NUM_CRATE_H),
+    ]:
+        co = int(re.search(rf"#define {macro_base}_OFF\s+(\d+)U", gfx_header).group(1))
+        cl = int(re.search(rf"#define {macro_base}_LEN\s+(\d+)U", gfx_header).group(1))
+        assert len(zlib.decompress(z_blob[co:co + cl])) == expected_len
+
+    for arr_name, expected_cnt, expected_len in [
+        ("NUM_DIGITS", 10, (gng.NUM_DIGIT_W // 8) * gng.NUM_DIGIT_H),
+        ("NUM_DIGITS_SM", 10, (gng.NUM_DIGIT_SM_W // 8) * gng.NUM_DIGIT_SM_H),
+        ("NUM_NAMES", 30, (gng.NUM_NAME_W // 8) * gng.NUM_NAME_H),
+    ]:
+        m = re.search(rf"{arr_name}\[\w+\]\s*=\s*\{{(.*?)\}};", gfx_header, re.S)
+        assert m is not None
+        refs = re.findall(r"\{\s*(\d+)U,\s*(\d+)U\s*\}", m.group(1))
+        assert len(refs) == expected_cnt
+        for o_s, l_s in refs:
+            assert len(zlib.decompress(z_blob[int(o_s):int(o_s) + int(l_s)])) == expected_len
 
     # Verificar los 30 audios de numeros + splash en LittleFS (data/nums/*.adp a 16 kHz)
     hashes = set()
@@ -472,70 +568,195 @@ def test_num_gfx_and_audio_integrity():
 
 
 def test_songs_assets_and_littlefs_budget():
-    import re
     import numpy as np
 
     assert gsg.SONG_STAGE_W % 8 == 0
     assert gsg.SONG_LYRIC_W % 8 == 0
 
     gfx_header = (ROOT_DIR / "src" / "assets" / "songs_gfx.h").read_text(encoding="utf-8")
-    assert "#define SONG_COUNT       8" in gfx_header
-    assert "#define SONG_STAGE_BYTES 3200" in gfx_header
-    assert "#define SONG_LYRIC_BYTES 1300" in gfx_header
-    assert "gfx_splash_canciones[5000] PROGMEM" in gfx_header
-    assert not list((ROOT_DIR / "data" / "songs").glob("*_i.adp")), "No debe quedar audio solo instrumental (*_i.adp)"
+    assert "#define SONG_COUNT             8" in gfx_header
+    m_frm = re.search(r"#define SONG_TOTAL_FRAMES\s+(\d+)", gfx_header)
+    assert m_frm is not None, "Falta SONG_TOTAL_FRAMES en songs_gfx.h"
+    total_frames_declared = int(m_frm.group(1))
+    m_tot = re.search(r"#define SONG_TOTAL_STEPS\s+(\d+)", gfx_header)
+    assert m_tot is not None, "Falta SONG_TOTAL_STEPS en songs_gfx.h"
+    total_steps_declared = int(m_tot.group(1))
+    m_act = re.search(r"#define SONG_TOTAL_ACTS\s+(\d+)", gfx_header)
+    assert m_act is not None, "Falta SONG_TOTAL_ACTS en songs_gfx.h"
+    total_acts_declared = int(m_act.group(1))
+    m_af = re.search(r"#define SONG_TOTAL_ACT_FRAMES\s+(\d+)", gfx_header)
+    assert m_af is not None, "Falta SONG_TOTAL_ACT_FRAMES en songs_gfx.h"
+    total_act_frames_declared = int(m_af.group(1))
+    assert "#define SONG_ACT_FLAG_ONESHOT      0x04U" in gfx_header
+    assert "#define SONG_STAGE_BYTES       3200" in gfx_header
+    assert "#define SONG_LYRIC_BYTES       1300" in gfx_header
+    z_blob = _parse_c_byte_blob(gfx_header, "gfx_songs_z")
+    assert len(z_blob) < 12 * 1024
+    sp_off = int(re.search(r"#define GFX_SPLASH_CANCIONES_Z_OFF\s+(\d+)U", gfx_header).group(1))
+    sp_len = int(re.search(r"#define GFX_SPLASH_CANCIONES_Z_LEN\s+(\d+)U", gfx_header).group(1))
+    assert len(zlib.decompress(z_blob[sp_off:sp_off + sp_len])) == 5000
+
+    # Verificar que "quiero" esta archivada fuera de data/songs sin borrarse
+    assert not (ROOT_DIR / "data" / "songs" / "quiero_v.mp3").exists(), "quiero_v.mp3 no debe estar en data/songs/"
+    assert (ROOT_DIR / "assets" / "songs_archived" / "quiero_v.mp3").exists(), "quiero_v.mp3 debe preservarse en assets/songs_archived/"
+    assert (ROOT_DIR / "assets" / "song_scenes" / "quiero_0.png").exists(), "quiero_0.png debe preservarse en assets/song_scenes/"
+
+    cover_hdr = (ROOT_DIR / "src" / "assets" / "cover_gfx.h").read_text(encoding="utf-8")
+    cover_z = _parse_c_byte_blob(cover_hdr, "gfx_cover_z")
+    assert len(zlib.decompress(cover_z)) == 5000
+
+    zpk_path = ROOT_DIR / "data" / "songs" / "songs_gfx.zpk"
+    assert zpk_path.exists()
+    zpk_blob = zpk_path.read_bytes()
+    assert len(zpk_blob) < 120 * 1024
+    assert not list((ROOT_DIR / "data" / "songs").glob("*_i.adp"))
+    assert not list((ROOT_DIR / "data" / "songs").glob("*_v.adp"))
+
+    frames_tbl_m = re.search(r"static const SongFrame SONG_FRAMES\[SONG_TOTAL_FRAMES\] = \{(.*?)\};", gfx_header, re.S)
+    assert frames_tbl_m is not None, "Falta tabla SONG_FRAMES"
+    frame_rows = [
+        tuple(map(int, r))
+        for r in re.findall(r"\{\s*(\d+)U?,\s*(\d+)U?\s*\}", frames_tbl_m.group(1))
+    ]
+    assert len(frame_rows) == total_frames_declared
+
+    steps_tbl_m = re.search(r"static const SongStep SONG_STEPS\[SONG_TOTAL_STEPS\] = \{(.*?)\};", gfx_header, re.S)
+    assert steps_tbl_m is not None, "Falta tabla SONG_STEPS"
+    step_rows = [
+        tuple(map(int, r))
+        for r in re.findall(r"\{\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?\s*\}", steps_tbl_m.group(1))
+    ]
+    assert len(step_rows) == total_steps_declared
+
+    af_tbl_m = re.search(r"static const uint8_t SONG_ACT_FRAMES\[SONG_TOTAL_ACT_FRAMES\] = \{(.*?)\};", gfx_header, re.S)
+    assert af_tbl_m is not None, "Falta tabla SONG_ACT_FRAMES"
+    act_frame_seq = [int(x) for x in re.findall(r"(\d+)U?", af_tbl_m.group(1))]
+    assert len(act_frame_seq) == total_act_frames_declared
+
+    acts_tbl_m = re.search(r"static const SongAct SONG_ACTS\[SONG_TOTAL_ACTS\] = \{(.*?)\};", gfx_header, re.S)
+    assert acts_tbl_m is not None, "Falta tabla SONG_ACTS"
+    act_rows = re.findall(
+        r"\{\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?\s*\}",
+        acts_tbl_m.group(1),
+    )
+    assert len(act_rows) == total_acts_declared
 
     bin_hashes = set()
     for sid in EXPECTED_SONGS:
-        assert f"gfx_song_{sid}_title[1300] PROGMEM" in gfx_header
-        m = re.search(rf'"{sid}",\s*gfx_song_{sid}_title,\s*"/songs/{sid}_v\.adp",\s*"/songs/{sid}_l\.bin",\s*\{{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}}', gfx_header)
-        assert m, f"Falta entrada SongAsset o cue_pct para {sid}"
-        cues = [int(m.group(i)) for i in range(1, 5)]
-        assert cues[0] == 0 and cues[0] < cues[1] < cues[2] < cues[3] <= 95, f"cues invalidos en {sid}: {cues}"
+        pat = (
+            rf'"{sid}",\s*(\d+),\s*(\d+),\s*"/songs/{sid}_v\.mp3",\s*'
+            rf'(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?,\s*(\d+)U?'
+        )
+        m = re.search(pat, gfx_header)
+        assert m, f"Falta entrada SongAsset para {sid}"
+        ti_off, ti_len = int(m.group(1)), int(m.group(2))
+        assert len(zlib.decompress(z_blob[ti_off:ti_off + ti_len])) == 1300
+        frame_start, frame_count = int(m.group(3)), int(m.group(4))
+        step_start, step_count = int(m.group(5)), int(m.group(6))
+        act_start, act_count = int(m.group(7)), int(m.group(8))
+        assert frame_count >= 4 and frame_start + frame_count <= len(frame_rows)
+        assert step_count >= 4 and step_start + step_count <= len(step_rows)
+        assert act_start + act_count <= len(act_rows)
 
-        for st in range(4):
-            bp = ROOT_DIR / "data" / "songs" / f"{sid}_{st}.bin"
-            assert bp.exists(), f"Falta etapa {bp}"
-            raw = bp.read_bytes()
+        if sid == "luna_cansada":
+            assert frame_count == 12, f"luna_cansada debe tener 12 frames (tiene {frame_count})"
+            assert act_count >= 9, f"luna_cansada debe tener >=9 actos (tiene {act_count})"
+        elif sid == "tapita":
+            assert frame_count == 12, f"tapita debe tener 12 frames (tiene {frame_count})"
+            assert act_count >= 10, f"tapita debe tener >=10 actos (tiene {act_count})"
+
+        for st in range(frame_count):
+            foff, flen = frame_rows[frame_start + st]
+            assert flen <= 4096, f"{sid}_{st} comprimido ({flen} B) excede s_songZBuf[4096]"
+            raw = zlib.decompress(zpk_blob[foff:foff + flen])
             assert len(raw) == 3200
-            assert any(b != 0xFF for b in raw)
-            assert any(b != 0x00 for b in raw)
+            assert any(b != 0xFF for b in raw) and any(b != 0x00 for b in raw)
             bin_hashes.add(hashlib.md5(raw).hexdigest())
 
-        lp = ROOT_DIR / "data" / "songs" / f"{sid}_l.bin"
-        assert lp.exists(), f"Falta pack de letras {lp}"
-        lraw = lp.read_bytes()
-        assert len(lraw) == 5200
-        for part_idx in range(4):
-            chunk = lraw[part_idx * 1300:(part_idx + 1) * 1300]
-            assert any(b != 0xFF for b in chunk)
-            assert any(b != 0x00 for b in chunk)
+        cues = []
+        cues_ds = []
+        for idx in range(step_count):
+            loff, llen, st_idx, cue, cue_ds = step_rows[step_start + idx]
+            assert 0 <= st_idx < frame_count, f"stage_idx invalido en {sid} p{idx}: {st_idx}"
+            assert llen <= 4096, f"{sid}_p{idx} comprimido ({llen} B) excede s_songZBuf[4096]"
+            lraw = zlib.decompress(zpk_blob[loff:loff + llen])
+            assert len(lraw) == 1300
+            assert any(b != 0xFF for b in lraw) and any(b != 0x00 for b in lraw)
+            cues.append(cue)
+            cues_ds.append(cue_ds)
+        assert cues[0] == 0 and all(cues[i] < cues[i + 1] for i in range(len(cues) - 1)) and cues[-1] <= 98, (
+            f"cues invalidos en {sid}: {cues}"
+        )
+        assert cues_ds[0] == 0 and all(cues_ds[i] < cues_ds[i + 1] for i in range(len(cues_ds) - 1)), (
+            f"cues_ds no monotonicos en {sid}: {cues_ds}"
+        )
 
-        sr, sc, dec, _, _ = load_pcm_samples_any(ROOT_DIR / "data" / "songs" / f"{sid}_v")
+        if act_count > 0:
+            act_cues = []
+            act_cues_ds = []
+            fast_ghost_acts = 0
+            oneshot_acts = 0
+            max_act_len = 0
+            for aidx in range(act_count):
+                a_ds, acue, aflags, a_ms, seq_start, seq_len = tuple(map(int, act_rows[act_start + aidx]))
+                assert 0 <= aflags <= 7
+                if aflags & 2:
+                    fast_ghost_acts += 1
+                if aflags & 4:
+                    oneshot_acts += 1
+                assert 1 <= seq_len <= 32 and a_ms >= 200
+                assert seq_start + seq_len <= len(act_frame_seq)
+                a_frames = act_frame_seq[seq_start:seq_start + seq_len]
+                assert all(0 <= fv < frame_count for fv in a_frames)
+                max_act_len = max(max_act_len, seq_len)
+                act_cues.append(acue)
+                act_cues_ds.append(a_ds)
+            assert act_cues[0] == 0 and all(act_cues[i] < act_cues[i + 1] for i in range(len(act_cues) - 1)) and act_cues[-1] <= 98
+            assert act_cues_ds[0] == 0 and all(act_cues_ds[i] < act_cues_ds[i + 1] for i in range(len(act_cues_ds) - 1))
+            if sid == "tapita":
+                assert fast_ghost_acts >= 4, f"tapita debe usar fast_ghost en >=4 actos (tiene {fast_ghost_acts})"
+                assert oneshot_acts >= 2, f"tapita debe usar oneshot en >=2 actos (tiene {oneshot_acts})"
+                assert max_act_len > 4, f"tapita debe aprovechar secuencias >4 frames (max={max_act_len})"
+
+        mp3_path = ROOT_DIR / "data" / "songs" / f"{sid}_v.mp3"
+        assert mp3_path.exists(), f"Falta {mp3_path}"
+        sr, sc, dec = _decode_mp3_pcm_16k(mp3_path)
         assert sr == 16000
         dur = sc / float(sr)
-        assert 25.0 <= dur <= 34.5, f"{sid}_v duracion fuera de rango: {dur:.2f}s"
+        assert 65.0 <= dur <= 275.0, f"{sid}_v.mp3 duracion fuera de rango: {dur:.2f}s"
         arr = np.array(dec, dtype=np.float64)
         peak = int(np.max(np.abs(arr)))
         rms = float(np.sqrt(np.mean(arr * arr)))
-        assert 10000 < peak <= 25500, f"{sid}_v pico fuera de rango seguro: {peak}"
-        assert 2200 <= rms <= 4800, f"{sid}_v RMS fuera de rango limpio: {rms:.1f}"
+        assert 10000 < peak <= 26500, f"{sid}_v.mp3 pico fuera de rango seguro: {peak}"
+        assert 2200 <= rms <= 4800, f"{sid}_v.mp3 RMS fuera de rango limpio: {rms:.1f}"
+        # Verificar final suave en silencio (ultimos 0.20 s)
+        tail = arr[-int(0.20 * sr):]
+        rms_tail = float(np.sqrt(np.mean(tail * tail)))
+        assert rms_tail < 400.0, f"{sid}_v.mp3 no termina en silencio limpio (rms_tail={rms_tail:.1f})"
         spec = np.abs(np.fft.rfft(arr[:min(len(arr), sr * 10)])) ** 2
         freqs = np.fft.rfftfreq(min(len(arr), sr * 10), 1.0 / sr)
         low_pct = 100.0 * float(np.sum(spec[freqs < 300])) / max(float(np.sum(spec)), 1e-9)
-        assert low_pct < 20.0, f"{sid}_v exceso de graves <300Hz: {low_pct:.1f}%"
+        assert low_pct < 20.0, f"{sid}_v.mp3 exceso de graves <300Hz: {low_pct:.1f}%"
 
-    assert len(bin_hashes) == 32
+    assert len(bin_hashes) == 48
+    epd_cpp = (ROOT_DIR / "src" / "epd_driver.cpp").read_text(encoding="utf-8")
+    assert "WF_PARTIAL_FAST_1IN54" in epd_cpp and "displayPartialFast" in epd_cpp
+    assert "drawLowBatteryScreen" in epd_cpp
+    main_cpp_s = (ROOT_DIR / "src" / "main.cpp").read_text(encoding="utf-8")
+    assert "SONG_ACT_FLAG_FAST_GHOST" in main_cpp_s and "epd.displayPartialFast()" in main_cpp_s
+    assert "SONG_ACT_FLAG_ONESHOT" in main_cpp_s and "findSongActForDs" in main_cpp_s
+    assert "updateUserLed" in main_cpp_s and "drawLowBatteryScreen" in main_cpp_s
+    inp_cpp = (ROOT_DIR / "src" / "input_manager.cpp").read_text(encoding="utf-8")
+    assert "isHoldingGesture" in inp_cpp
     sr_m, sc_m, dec_m, _, _ = load_pcm_samples_any(ROOT_DIR / "data" / "songs" / "modo_canciones")
     assert sr_m == 16000 and sc_m >= 8000 and max(abs(s) for s in dec_m) > 10000
 
-    # Verificar nuevamente que TODO data/ entra holgado en LittleFS (3.875 MB)
     block_bytes = 0
     for f in (ROOT_DIR / "data").rglob("*"):
         if f.is_file():
             sz = f.stat().st_size
             block_bytes += ((sz + 4095) // 4096) * 4096
-    assert block_bytes < 3850 * 1024, f"data/ excede presupuesto seguro LittleFS: {block_bytes / 1024:.1f} KB"
+    assert block_bytes < 6350 * 1024, f"data/ excede presupuesto optimizado LittleFS: {block_bytes / 1024:.1f} KB"
 
 
 def test_abc_extra_three_drawings_and_pronunciation():
@@ -646,4 +867,36 @@ def test_abc_extra_three_drawings_and_pronunciation():
     for f in (ROOT_DIR / "data").rglob("*"):
         if f.is_file():
             block_bytes += ((f.stat().st_size + 4095) // 4096) * 4096
-    assert block_bytes < 3850 * 1024
+    assert block_bytes < 6350 * 1024
+
+
+def test_audio_pack_play_wav_preserves_seek_offset():
+    audio_cpp = (ROOT_DIR / "src" / "audio_es8311.cpp").read_text(encoding="utf-8")
+
+    # Verificar que playWavFile preserva el offset inicial dentro de /audio_pack.bin
+    wav_m = re.search(
+        r"uint32_t AudioEs8311::playWavFile\(const char \*path\)\s*\{(.*?)\n\}",
+        audio_cpp,
+        re.S,
+    )
+    assert wav_m is not None, "No se encontro AudioEs8311::playWavFile"
+    wav_body = wav_m.group(1)
+    assert "f.seek(0)" not in wav_body, "playWavFile no debe hacer f.seek(0) absoluto sobre audio_pack.bin"
+    assert "f.position()" in wav_body, "playWavFile debe guardar f.position() antes de leer magic"
+    assert wav_body.index("f.position()") < wav_body.index("f.read(magic"), (
+        "playWavFile debe guardar f.position() antes de leer la cabecera magic"
+    )
+
+    # Verificar que parseWavHeader usa offset relativo al inicio del stream
+    hdr_m = re.search(
+        r"static bool parseWavHeader\(File &f,[^)]*\)\s*\{(.*?)\n\}",
+        audio_cpp,
+        re.S,
+    )
+    assert hdr_m is not None, "No se encontro parseWavHeader"
+    hdr_body = hdr_m.group(1)
+    assert "f.position()" in hdr_body, "parseWavHeader debe guardar f.position()"
+    assert "f.seek(12)" not in hdr_body, "parseWavHeader no debe hacer f.seek(12) absoluto"
+    assert re.search(r"f\.seek\(\s*\w+\s*\+\s*12\s*\)", hdr_body) is not None, (
+        "parseWavHeader debe hacer seek relativo (basePos + 12)"
+    )

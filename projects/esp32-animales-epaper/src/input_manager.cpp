@@ -157,3 +157,18 @@ AppEventType DualButtonManager::update(bool rawPwrPressed, bool rawBootPressed, 
 
     return outEvt;
 }
+
+bool DualButtonManager::isHoldingGesture(uint32_t nowMs) const {
+    if (chordActive) {
+        return true;
+    }
+    if (!chordConsumed && !suppressIndividual) {
+        if (pwrStable && !pwrLongFired && (nowMs - pwrPressStartMs) >= 350UL) {
+            return true;
+        }
+        if (bootStable && !bootLongFired && (nowMs - bootPressStartMs) >= 350UL) {
+            return true;
+        }
+    }
+    return false;
+}

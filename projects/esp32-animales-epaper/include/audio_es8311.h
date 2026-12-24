@@ -8,7 +8,7 @@
 
 #define AUDIO_DEFAULT_SAMPLE_RATE 16000
 
-typedef void (*AudioProgressCallback)(uint8_t percent, void *ctx);
+typedef void (*AudioProgressCallback)(uint8_t percent, uint16_t elapsedDs, void *ctx);
 
 /**
  * Driver I2C + I2S para codec ES8311 y amplificador NS4150B.
@@ -35,6 +35,9 @@ public:
 
     // Reproduce un archivo binario ADP1 (IMA-ADPCM 4-bit) desde LittleFS/SD con progreso 0..100%
     uint32_t playAdpcmFile(const char *path, AudioProgressCallback onProgress = nullptr, void *ctx = nullptr);
+
+    // Reproduce un archivo MP3 mono/estereo desde LittleFS usando minimp3 con progreso 0..100%
+    uint32_t playMp3File(const char *path, AudioProgressCallback onProgress = nullptr, void *ctx = nullptr);
 
     // Reproduce audio comprimido IMA-ADPCM 4-bit desde PROGMEM (Flash)
     // Retorna la duracion reproducida en ms (0 si fallo).

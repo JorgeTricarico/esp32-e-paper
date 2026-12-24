@@ -58,9 +58,37 @@ static const uint8_t WF_PARTIAL_1IN54_0[159] = {
     0x02, 0x17, 0x41, 0xB0, 0x32, 0x28
 };
 
+// LUT parcial rapida (~180 ms): mismos voltajes seguros de fabrica (VGH/VGL/VSH/VSL/VCOM),
+// acortando solo TP0A (0x0F -> 0x09) para rafagas de animacion con estela/ghosting artistico.
+static const uint8_t WF_PARTIAL_FAST_1IN54[159] = {
+    0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x80, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x40, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x00, 0x00, 0x00,
+    0x02, 0x17, 0x41, 0xB0, 0x32, 0x28
+};
+
+static const uint8_t EPD_LUT_FULL         = 0;
+static const uint8_t EPD_LUT_PARTIAL      = 1;
+static const uint8_t EPD_LUT_PARTIAL_FAST = 2;
+
 EpdDriver epd;
 
-EpdDriver::EpdDriver() : buffer(nullptr), isPartialReady(false), batteryLevel(3), spellModeEnabled(true) {}
+EpdDriver::EpdDriver() : buffer(nullptr), lutMode(EPD_LUT_FULL), batteryLevel(3), spellModeEnabled(true) {}
 
 EpdDriver::~EpdDriver() {
     if (buffer) {
@@ -234,7 +262,7 @@ void EpdDriver::initFull() {
     waitBusy();
 
     setLut(WF_Full_1IN54);
-    isPartialReady = false;
+    lutMode = EPD_LUT_FULL;
 }
 
 void EpdDriver::initPartial() {
@@ -257,7 +285,28 @@ void EpdDriver::initPartial() {
 
     // No disparar 0x22/0xC0/0x20 aqui: 0xCF en displayPartial() ya habilita
     // el driver y evita el doble barrido / parpadeo en la primera animacion.
-    isPartialReady = true;
+    lutMode = EPD_LUT_PARTIAL;
+}
+
+void EpdDriver::initPartialFast() {
+    setLut(WF_PARTIAL_FAST_1IN54);
+
+    sendCommand(0x37);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x40);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x00);
+    sendData(0x00);
+
+    sendCommand(0x3C);
+    sendData(0x80);
+
+    lutMode = EPD_LUT_PARTIAL_FAST;
 }
 
 void EpdDriver::clear(uint8_t color) {
@@ -268,7 +317,7 @@ void EpdDriver::clear(uint8_t color) {
 
 void EpdDriver::displayFull() {
     if (!buffer) return;
-    if (isPartialReady) {
+    if (lutMode != EPD_LUT_FULL) {
         initFull();
     }
 
@@ -290,8 +339,29 @@ void EpdDriver::displayFull() {
 
 void EpdDriver::displayPartial() {
     if (!buffer) return;
-    if (!isPartialReady) {
+    if (lutMode != EPD_LUT_PARTIAL) {
         initPartial();
+    }
+    setWindows(0, EPD_WIDTH - 1, EPD_HEIGHT - 1, 0);
+    setCursor(0, EPD_HEIGHT - 1);
+    sendCommand(0x24);
+    sendDataBytes(buffer, EPD_BUFFER_SIZE);
+
+    sendCommand(0x22);
+    sendData(0xCF);
+    sendCommand(0x20);
+    waitBusy();
+
+    setWindows(0, EPD_WIDTH - 1, EPD_HEIGHT - 1, 0);
+    setCursor(0, EPD_HEIGHT - 1);
+    sendCommand(0x26);
+    sendDataBytes(buffer, EPD_BUFFER_SIZE);
+}
+
+void EpdDriver::displayPartialFast() {
+    if (!buffer) return;
+    if (lutMode != EPD_LUT_PARTIAL_FAST) {
+        initPartialFast();
     }
     setWindows(0, EPD_WIDTH - 1, EPD_HEIGHT - 1, 0);
     setCursor(0, EPD_HEIGHT - 1);
@@ -593,6 +663,53 @@ void EpdDriver::drawBitmap1Bit(int x, int y, int w, int h, const uint8_t *bitmap
     }
 }
 
+// Helper de descompresion zlib sin perdida usando ROM miniz del ESP32-S3
+static uint8_t s_bmpScratch[EPD_BUFFER_SIZE];
+static uint8_t s_songZBuf[4096];
+#ifdef ARDUINO
+static tinfl_decompressor s_sharedInfl;
+#endif
+
+static bool decompressZlib(const uint8_t *src, size_t srcLen, uint8_t *dst, size_t expectedLen) {
+#ifdef ARDUINO
+    if (!src || !dst || srcLen == 0 || expectedLen == 0) return false;
+    size_t inLen = srcLen;
+    size_t outLen = expectedLen;
+    tinfl_init(&s_sharedInfl);
+    tinfl_status st = tinfl_decompress(
+        &s_sharedInfl,
+        src,
+        &inLen,
+        dst,
+        dst,
+        &outLen,
+        TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF
+    );
+    return (st == TINFL_STATUS_DONE && outLen == expectedLen);
+#else
+    (void)src; (void)srcLen; (void)dst; (void)expectedLen;
+    return false;
+#endif
+}
+
+void EpdDriver::drawBitmap1BitZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen) {
+    size_t expected = (size_t)((w + 7) / 8) * (size_t)h;
+    if (expected > sizeof(s_bmpScratch)) return;
+    if (!decompressZlib(zdata, zlen, s_bmpScratch, expected)) return;
+    drawBitmap1Bit(x, y, w, h, s_bmpScratch);
+}
+
+void EpdDriver::drawBitmap1BitTransparentZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen) {
+    drawBitmap1BitColorZ(x, y, w, h, zdata, zlen, true);
+}
+
+void EpdDriver::drawBitmap1BitColorZ(int x, int y, int w, int h, const uint8_t *zdata, size_t zlen, bool blackInk) {
+    size_t expected = (size_t)((w + 7) / 8) * (size_t)h;
+    if (expected > sizeof(s_bmpScratch)) return;
+    if (!decompressZlib(zdata, zlen, s_bmpScratch, expected)) return;
+    drawBitmap1BitColor(x, y, w, h, s_bmpScratch, blackInk);
+}
+
 void EpdDriver::setBatteryLevel(uint8_t level0to3) {
     batteryLevel = (level0to3 > 3) ? 3 : level0to3;
 }
@@ -679,7 +796,8 @@ void EpdDriver::drawPageIndicator(uint8_t currentIndex, uint8_t totalCount) {
 void EpdDriver::drawLetterHighlight(uint8_t animalIndex, int8_t letterPos) {
     if (animalIndex >= ANIMAL_COUNT) return;
     const AnimalAsset &asset = ANIMALS[animalIndex];
-    drawBitmap1Bit(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H, asset.name_bitmap);
+    drawBitmap1BitZ(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H,
+                    gfx_animals_z + asset.name_off, asset.name_len);
 
     if (letterPos >= 0 && (uint8_t)letterPos < asset.letter_count) {
         int x0 = asset.letter_x[letterPos];
@@ -720,8 +838,10 @@ void EpdDriver::drawLetterHighlight(uint8_t animalIndex, int8_t letterPos) {
 void EpdDriver::drawAnimalSpriteOnly(uint8_t animalIndex, bool frameB) {
     if (animalIndex >= ANIMAL_COUNT) return;
     const AnimalAsset &asset = ANIMALS[animalIndex];
-    const uint8_t *sprite = frameB ? asset.frame_b : asset.frame_a;
-    drawBitmap1Bit(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H, sprite);
+    uint32_t off = frameB ? asset.fb_off : asset.fa_off;
+    uint16_t len = frameB ? asset.fb_len : asset.fa_len;
+    drawBitmap1BitZ(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H,
+                    gfx_animals_z + off, len);
 }
 
 void EpdDriver::drawAnimalScreen(uint8_t animalIndex, bool frameB) {
@@ -730,16 +850,53 @@ void EpdDriver::drawAnimalScreen(uint8_t animalIndex, bool frameB) {
     drawPageIndicator(animalIndex, ANIMAL_COUNT);
     drawAnimalSpriteOnly(animalIndex, frameB);
     drawHLine(16, 183, 154, true);
-    drawBitmap1Bit(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H, ANIMALS[animalIndex].name_bitmap);
+    const AnimalAsset &asset = ANIMALS[animalIndex];
+    drawBitmap1BitZ(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H,
+                    gfx_animals_z + asset.name_off, asset.name_len);
 }
 
 void EpdDriver::drawCoverScreen() {
-    drawBitmap1Bit(0, 0, EPD_WIDTH, EPD_HEIGHT, gfx_cover);
+    drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT, gfx_cover_z, GFX_COVER_Z_LEN);
 }
 
 void EpdDriver::drawSleepScreen() {
     clear(0xFF);
-    drawBitmap1Bit(0, 0, EPD_WIDTH, EPD_HEIGHT, gfx_sleep_screen);
+    drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT,
+                    gfx_animals_z + GFX_SLEEP_Z_OFF, GFX_SLEEP_Z_LEN);
+}
+
+void EpdDriver::drawLowBatteryScreen() {
+    clear(0xFF);
+    // Marco amigable doble con margen seguro de 6 px
+    drawRoundedRect(6, 6, 188, 188, 14, false, true);
+    drawRoundedRect(7, 7, 186, 186, 13, false, true);
+    drawRoundedRect(12, 12, 176, 176, 10, false, true);
+
+    // Pilita grande centrada (x=46..146, y=56..112) + borne positivo derecho
+    drawRoundedRect(46, 56, 100, 56, 8, false, true);
+    drawRoundedRect(47, 57, 98, 54, 7, false, true);
+    drawRoundedRect(48, 58, 96, 52, 6, false, true);
+    fillRect(146, 72, 10, 24, true);
+
+    // Rayo simple de carga en el centro de la pila
+    for (int i = 0; i < 16; i++) {
+        int x = 104 - (i * 12) / 16;
+        int y = 66 + i;
+        fillRect(x, y, 7, 2, true);
+    }
+    fillRect(88, 82, 22, 4, true);
+    for (int i = 0; i < 16; i++) {
+        int x = 102 - (i * 12) / 16;
+        int y = 85 + i;
+        fillRect(x, y, 7, 2, true);
+    }
+
+    // Etiqueta clara "CARGAR" en escala 2 (6 chars * 12 - 2 = 70 px, centrada)
+    const char *msg = "CARGAR";
+    int ox = (EPD_WIDTH - 70) / 2;
+    for (int i = 0; msg[i]; i++) {
+        drawGlyph5x7(ox + i * 12, 136, msg[i], true, 2);
+    }
 }
 
 static inline char getAbcDisplayChar(uint8_t idx) {
@@ -794,48 +951,27 @@ void EpdDriver::drawAbcHeader(uint8_t abcIndex, uint8_t totalCount) {
 // ---- Slots extra del Abecedario (dibujos 2 y 3 por letra, zlib ROM miniz en PROGMEM) ----
 static uint8_t s_extraPack[ABC_EXTRA_PACK_BYTES];
 static int16_t s_extraKey = -1;
-#ifdef ARDUINO
-static tinfl_decompressor s_extraInfl;
-#endif
 
 static bool loadExtraSlot(uint8_t abcIndex, uint8_t slot) {
     if (abcIndex >= ABC_COUNT || slot < 1 || slot > 2) return false;
     int16_t key = (int16_t)(abcIndex * 4 + slot);
     if (key == s_extraKey) return true;
-#ifdef ARDUINO
     const AbcExtraItem &ex = ABC_EXTRA[abcIndex][slot - 1];
-    size_t inLen = ex.gfx_len;
-    size_t outLen = sizeof(s_extraPack);
-    tinfl_init(&s_extraInfl);
-    tinfl_status st = tinfl_decompress(
-        &s_extraInfl,
-        gfx_abc_extra_z + ex.gfx_off,
-        &inLen,
-        s_extraPack,
-        s_extraPack,
-        &outLen,
-        TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF
-    );
-    if (st != TINFL_STATUS_DONE || outLen != sizeof(s_extraPack)) {
+    if (!decompressZlib(gfx_abc_extra_z + ex.gfx_off, ex.gfx_len, s_extraPack, sizeof(s_extraPack))) {
         s_extraKey = -1;
         return false;
     }
     s_extraKey = key;
     return true;
-#else
-    (void)abcIndex;
-    (void)slot;
-    return false;
-#endif
 }
 
 void EpdDriver::drawAbcSlotIndicator(uint8_t activeSlot) {
     static const int xs[3] = {22, 36, 50};
     for (uint8_t i = 0; i < 3; i++) {
         if (i == activeSlot) {
-            drawCircle(xs[i], 142, 3, true, true);
+            drawCircle(xs[i], 144, 3, true, true);
         } else {
-            drawCircle(xs[i], 142, 2, false, true);
+            drawCircle(xs[i], 144, 2, false, true);
         }
     }
 }
@@ -844,7 +980,8 @@ void EpdDriver::drawAbcZone2(uint8_t abcIndex, bool invertBadge, bool frameB, ui
     if (abcIndex >= ABC_COUNT) return;
     const AbcAsset &asset = ABC_ITEMS[abcIndex];
     fillRect(0, 22, EPD_WIDTH, 130, false);
-    drawBitmap1Bit(ABC_ZONE2A_X, ABC_ZONE2A_Y, ABC_ZONE2A_W, ABC_ZONE2A_H, asset.badge_bitmap);
+    drawBitmap1BitZ(ABC_ZONE2A_X, ABC_ZONE2A_Y, ABC_ZONE2A_W, ABC_ZONE2A_H,
+                    gfx_abc_z + asset.badge_off, asset.badge_len);
     if (invertBadge) {
         invertRect(ABC_BADGE_INV_X, ABC_BADGE_INV_Y, ABC_BADGE_INV_W, ABC_BADGE_INV_H);
     }
@@ -853,8 +990,10 @@ void EpdDriver::drawAbcZone2(uint8_t abcIndex, bool invertBadge, bool frameB, ui
                        frameB ? (s_extraPack + ABC_ZONE2B_BYTES) : s_extraPack);
     } else {
         slot = 0;
-        drawBitmap1Bit(ABC_ZONE2B_X, ABC_ZONE2B_Y, ABC_ZONE2B_W, ABC_ZONE2B_H,
-                       frameB ? asset.frame_b : asset.frame_a);
+        uint32_t off = frameB ? asset.fb_off : asset.fa_off;
+        uint16_t len = frameB ? asset.fb_len : asset.fa_len;
+        drawBitmap1BitZ(ABC_ZONE2B_X, ABC_ZONE2B_Y, ABC_ZONE2B_W, ABC_ZONE2B_H,
+                        gfx_abc_z + off, len);
     }
     drawAbcSlotIndicator(slot);
 }
@@ -866,19 +1005,21 @@ void EpdDriver::drawAbcSpriteOnly(uint8_t abcIndex, bool frameB) {
 void EpdDriver::drawAbcLetterHighlight(uint8_t abcIndex, int8_t letterPos, uint8_t slot) {
     if (abcIndex >= ABC_COUNT) return;
     struct AbcView {
-        const uint8_t *name_bitmap;
         uint8_t letter_count;
         const uint8_t *letter_x;
         const uint8_t *letter_w;
     } asset;
     if (slot >= 1 && slot <= 2 && loadExtraSlot(abcIndex, slot)) {
         const AbcExtraItem &ex = ABC_EXTRA[abcIndex][slot - 1];
-        asset = {s_extraPack + (ABC_ZONE2B_BYTES * 2), ex.letter_count, ex.letter_x, ex.letter_w};
+        asset = {ex.letter_count, ex.letter_x, ex.letter_w};
+        drawBitmap1Bit(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H,
+                       s_extraPack + (ABC_ZONE2B_BYTES * 2));
     } else {
         const AbcAsset &base = ABC_ITEMS[abcIndex];
-        asset = {base.name_bitmap, base.letter_count, base.letter_x, base.letter_w};
+        asset = {base.letter_count, base.letter_x, base.letter_w};
+        drawBitmap1BitZ(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H,
+                        gfx_abc_z + base.name_off, base.name_len);
     }
-    drawBitmap1Bit(0, GFX_ZONE3_Y, GFX_ZONE3_W, GFX_ZONE3_H, asset.name_bitmap);
 
     if (asset.letter_count == 0) return;
 
@@ -969,8 +1110,9 @@ static void drawDecompPill(EpdDriver &epdRef, int x, int y, int w, int h, const 
         }
         int gi = pillCharIndex(*p);
         if (gi >= 0) {
-            epdRef.drawBitmap1BitColor(tx, ty, NUM_PILL_GLYPH_W, NUM_PILL_GLYPH_H,
-                                       NUM_PILL_GLYPHS[gi], !inverted);
+            epdRef.drawBitmap1BitColorZ(tx, ty, NUM_PILL_GLYPH_W, NUM_PILL_GLYPH_H,
+                                        gfx_num_z + NUM_PILL_GLYPHS[gi].off,
+                                        NUM_PILL_GLYPHS[gi].len, !inverted);
             tx += NUM_PILL_CHAR_W[gi];
         }
     }
@@ -1015,10 +1157,13 @@ void EpdDriver::drawNumZone2(uint8_t numIndex, int8_t stepCount) {
     if (numVal <= 10) {
         // 1..10: numero grande a la izquierda + manzanas grandes 32x30 a la derecha
         if (numVal < 10) {
-            drawBitmap1BitTransparent(20, 52, NUM_DIGIT_W, NUM_DIGIT_H, NUM_DIGITS[numVal]);
+            drawBitmap1BitTransparentZ(20, 52, NUM_DIGIT_W, NUM_DIGIT_H,
+                                       gfx_num_z + NUM_DIGITS[numVal].off, NUM_DIGITS[numVal].len);
         } else {
-            drawBitmap1BitTransparent(2, 52, NUM_DIGIT_W, NUM_DIGIT_H, NUM_DIGITS[1]);
-            drawBitmap1BitTransparent(38, 52, NUM_DIGIT_W, NUM_DIGIT_H, NUM_DIGITS[0]);
+            drawBitmap1BitTransparentZ(2, 52, NUM_DIGIT_W, NUM_DIGIT_H,
+                                       gfx_num_z + NUM_DIGITS[1].off, NUM_DIGITS[1].len);
+            drawBitmap1BitTransparentZ(38, 52, NUM_DIGIT_W, NUM_DIGIT_H,
+                                       gfx_num_z + NUM_DIGITS[0].off, NUM_DIGITS[0].len);
         }
         for (int y = 26; y <= 148; y += 4) {
             setPixel(81, y, true);
@@ -1033,21 +1178,27 @@ void EpdDriver::drawNumZone2(uint8_t numIndex, int8_t stepCount) {
         for (uint8_t i = 0; i < numVal; i++) {
             int col = i & 1;
             int row = i >> 1;
-            const uint8_t *spr = gfx_num_apple_big_idle;
+            uint32_t aoff = NUM_APPLE_BIG_IDLE_Z_OFF;
+            uint16_t alen = NUM_APPLE_BIG_IDLE_Z_LEN;
             if (allActive || (counting && (int8_t)(i + 1) <= stepCount)) {
-                spr = gfx_num_apple_big_act;
+                aoff = NUM_APPLE_BIG_ACT_Z_OFF;
+                alen = NUM_APPLE_BIG_ACT_Z_LEN;
             } else if (counting) {
-                spr = gfx_num_apple_big_dim;
+                aoff = NUM_APPLE_BIG_DIM_Z_OFF;
+                alen = NUM_APPLE_BIG_DIM_Z_LEN;
             }
-            drawBitmap1BitTransparent(96 + col * 46, y0 + row * spacingY,
-                                      NUM_APPLE_BIG_W, NUM_APPLE_BIG_H, spr);
+            drawBitmap1BitTransparentZ(96 + col * 46, y0 + row * spacingY,
+                                       NUM_APPLE_BIG_W, NUM_APPLE_BIG_H,
+                                       gfx_num_z + aoff, alen);
         }
         return;
     }
 
     // 11..30 (Propuesta C): banda superior con digitos compactos + capsula grande 10+U/20+U
-    drawBitmap1BitTransparent(10, 23, NUM_DIGIT_SM_W, NUM_DIGIT_SM_H, NUM_DIGITS_SM[tens]);
-    drawBitmap1BitTransparent(40, 23, NUM_DIGIT_SM_W, NUM_DIGIT_SM_H, NUM_DIGITS_SM[units]);
+    drawBitmap1BitTransparentZ(10, 23, NUM_DIGIT_SM_W, NUM_DIGIT_SM_H,
+                               gfx_num_z + NUM_DIGITS_SM[tens].off, NUM_DIGITS_SM[tens].len);
+    drawBitmap1BitTransparentZ(40, 23, NUM_DIGIT_SM_W, NUM_DIGIT_SM_H,
+                               gfx_num_z + NUM_DIGITS_SM[units].off, NUM_DIGITS_SM[units].len);
 
     char pillText[16];
     int px = 84, py = 32, pw = 108, ph = 30;
@@ -1072,27 +1223,35 @@ void EpdDriver::drawNumZone2(uint8_t numIndex, int8_t stepCount) {
     bool c3Act = allActive || (counting && stepCount >= 30);
 
     if (numVal == 20) {
-        drawBitmap1BitTransparent(3, 96, NUM_CRATE_W, NUM_CRATE_H,
-                                  c1Act ? gfx_num_crate_act : gfx_num_crate_idle);
-        drawBitmap1BitTransparent(101, 96, NUM_CRATE_W, NUM_CRATE_H,
-                                  c2Act ? gfx_num_crate_act : gfx_num_crate_idle);
+        drawBitmap1BitTransparentZ(3, 96, NUM_CRATE_W, NUM_CRATE_H,
+                                   gfx_num_z + (c1Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                   c1Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
+        drawBitmap1BitTransparentZ(101, 96, NUM_CRATE_W, NUM_CRATE_H,
+                                   gfx_num_z + (c2Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                   c2Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
     } else if (numVal == 30) {
-        drawBitmap1BitTransparent(3, 77, NUM_CRATE_W, NUM_CRATE_H,
-                                  c1Act ? gfx_num_crate_act : gfx_num_crate_idle);
-        drawBitmap1BitTransparent(101, 77, NUM_CRATE_W, NUM_CRATE_H,
-                                  c2Act ? gfx_num_crate_act : gfx_num_crate_idle);
-        drawBitmap1BitTransparent(52, 116, NUM_CRATE_W, NUM_CRATE_H,
-                                  c3Act ? gfx_num_crate_act : gfx_num_crate_idle);
+        drawBitmap1BitTransparentZ(3, 77, NUM_CRATE_W, NUM_CRATE_H,
+                                   gfx_num_z + (c1Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                   c1Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
+        drawBitmap1BitTransparentZ(101, 77, NUM_CRATE_W, NUM_CRATE_H,
+                                   gfx_num_z + (c2Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                   c2Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
+        drawBitmap1BitTransparentZ(52, 116, NUM_CRATE_W, NUM_CRATE_H,
+                                   gfx_num_z + (c3Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                   c3Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
     } else {
         // 11..19 (1 cajon) o 21..29 (2 cajones apilados) + separador + unidades 24x24 a la derecha
         if (tens == 1) {
-            drawBitmap1BitTransparent(6, 96, NUM_CRATE_W, NUM_CRATE_H,
-                                      c1Act ? gfx_num_crate_act : gfx_num_crate_idle);
+            drawBitmap1BitTransparentZ(6, 96, NUM_CRATE_W, NUM_CRATE_H,
+                                       gfx_num_z + (c1Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                       c1Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
         } else {
-            drawBitmap1BitTransparent(6, 77, NUM_CRATE_W, NUM_CRATE_H,
-                                      c1Act ? gfx_num_crate_act : gfx_num_crate_idle);
-            drawBitmap1BitTransparent(6, 116, NUM_CRATE_W, NUM_CRATE_H,
-                                      c2Act ? gfx_num_crate_act : gfx_num_crate_idle);
+            drawBitmap1BitTransparentZ(6, 77, NUM_CRATE_W, NUM_CRATE_H,
+                                       gfx_num_z + (c1Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                       c1Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
+            drawBitmap1BitTransparentZ(6, 116, NUM_CRATE_W, NUM_CRATE_H,
+                                       gfx_num_z + (c2Act ? NUM_CRATE_ACT_Z_OFF : NUM_CRATE_IDLE_Z_OFF),
+                                       c2Act ? NUM_CRATE_ACT_Z_LEN : NUM_CRATE_IDLE_Z_LEN);
         }
 
         for (int y = 79; y <= 149; y += 4) {
@@ -1114,14 +1273,18 @@ void EpdDriver::drawNumZone2(uint8_t numIndex, int8_t stepCount) {
         for (uint8_t i = 0; i < units; i++) {
             int col = i % cols;
             int row = i / cols;
-            const uint8_t *spr = gfx_num_apple_sm_idle;
+            uint32_t aoff = NUM_APPLE_SM_IDLE_Z_OFF;
+            uint16_t alen = NUM_APPLE_SM_IDLE_Z_LEN;
             if (allActive || (counting && (int8_t)(baseTens + i + 1) <= stepCount)) {
-                spr = gfx_num_apple_sm_act;
+                aoff = NUM_APPLE_SM_ACT_Z_OFF;
+                alen = NUM_APPLE_SM_ACT_Z_LEN;
             } else if (counting) {
-                spr = gfx_num_apple_sm_dim;
+                aoff = NUM_APPLE_SM_DIM_Z_OFF;
+                alen = NUM_APPLE_SM_DIM_Z_LEN;
             }
-            drawBitmap1BitTransparent(x0 + col * dx, y0 + row * dy,
-                                      NUM_APPLE_SM_W, NUM_APPLE_SM_H, spr);
+            drawBitmap1BitTransparentZ(x0 + col * dx, y0 + row * dy,
+                                       NUM_APPLE_SM_W, NUM_APPLE_SM_H,
+                                       gfx_num_z + aoff, alen);
         }
     }
 }
@@ -1132,7 +1295,8 @@ void EpdDriver::drawNumScreen(uint8_t numIndex, int8_t stepCount) {
     drawNumHeader(numIndex, NUM_COUNT);
     drawNumZone2(numIndex, stepCount);
     drawHLine(16, 183, 155, true);
-    drawBitmap1Bit(0, 160, NUM_NAME_W, NUM_NAME_H, NUM_NAMES[numIndex]);
+    drawBitmap1BitZ(0, 160, NUM_NAME_W, NUM_NAME_H,
+                    gfx_num_z + NUM_NAMES[numIndex].off, NUM_NAMES[numIndex].len);
 }
 
 void EpdDriver::drawSongHeader(uint8_t songIndex, uint8_t totalCount) {
@@ -1159,60 +1323,76 @@ void EpdDriver::drawSongHeader(uint8_t songIndex, uint8_t totalCount) {
 
 void EpdDriver::drawSongStage(uint8_t songIndex, uint8_t stage) {
     if (songIndex >= SONG_COUNT) return;
-    uint8_t safeStage = (stage > 3) ? 3 : stage;
-
-    char path[40];
-    snprintf(path, sizeof(path), "/songs/%s_%u.bin", SONGS[songIndex].id, (unsigned)safeStage);
-
-    static uint8_t stageBuf[SONG_STAGE_BYTES];
-    File f = LittleFS.open(path, "r");
-    if (!f) {
-        log_w("Escena no encontrada: %s", path);
+    const SongAsset &song = SONGS[songIndex];
+    if (song.frame_count == 0) {
         fillRect(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, false);
         return;
     }
-    size_t nRead = f.read(stageBuf, sizeof(stageBuf));
+    uint8_t safeFrame = (stage >= song.frame_count) ? (uint8_t)(song.frame_count - 1) : stage;
+    const SongFrame &frame = SONG_FRAMES[song.frame_start + safeFrame];
+    uint32_t off = frame.off;
+    uint16_t len = frame.len;
+
+    if (len == 0 || len > sizeof(s_songZBuf)) {
+        fillRect(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, false);
+        return;
+    }
+
+    File f = LittleFS.open(SONG_GFX_ZPK_PATH, "r");
+    if (!f || !f.seek(off) || f.read(s_songZBuf, len) != len) {
+        if (f) f.close();
+        log_w("Escena zpk invalida %s_%u (off=%u len=%u)", song.id, (unsigned)safeFrame, (unsigned)off, (unsigned)len);
+        fillRect(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, false);
+        return;
+    }
     f.close();
-    if (nRead != sizeof(stageBuf)) {
-        log_w("Escena incompleta %s (%u bytes)", path, (unsigned)nRead);
+
+    if (!decompressZlib(s_songZBuf, len, s_bmpScratch, SONG_STAGE_BYTES)) {
+        log_w("Error zlib en escena %s_%u", song.id, (unsigned)safeFrame);
         fillRect(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, false);
         return;
     }
-
-    drawBitmap1Bit(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, stageBuf);
+    drawBitmap1Bit(0, SONG_STAGE_Y, SONG_STAGE_W, SONG_STAGE_H, s_bmpScratch);
 }
 
 void EpdDriver::drawSongFooter(uint8_t songIndex, int8_t lyricPart) {
     if (songIndex >= SONG_COUNT) return;
+    const SongAsset &song = SONGS[songIndex];
     fillRect(0, 146, EPD_WIDTH, EPD_HEIGHT - 146, false);
     drawHLine(12, EPD_WIDTH - 13, 146, true);
 
-    if (lyricPart < 0 || lyricPart > 3 || !SONGS[songIndex].lyrics_path) {
-        drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, SONGS[songIndex].title_bitmap);
+    if (lyricPart < 0 || (uint8_t)lyricPart >= song.step_count) {
+        drawBitmap1BitZ(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H,
+                        gfx_songs_z + song.title_off, song.title_len);
         return;
     }
 
-    static uint8_t lyricBuf[SONG_LYRIC_BYTES];
-    File f = LittleFS.open(SONGS[songIndex].lyrics_path, "r");
-    if (!f) {
-        log_w("Letras no encontradas: %s", SONGS[songIndex].lyrics_path);
-        drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, SONGS[songIndex].title_bitmap);
+    const SongStep &step = SONG_STEPS[song.step_start + (uint8_t)lyricPart];
+    uint32_t off = step.lyric_off;
+    uint16_t len = step.lyric_len;
+    if (len == 0 || len > sizeof(s_songZBuf)) {
+        drawBitmap1BitZ(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H,
+                        gfx_songs_z + song.title_off, song.title_len);
         return;
     }
-    size_t offset = static_cast<size_t>(lyricPart) * SONG_LYRIC_BYTES;
-    if (!f.seek(offset)) {
-        f.close();
-        drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, SONGS[songIndex].title_bitmap);
+
+    File f = LittleFS.open(SONG_GFX_ZPK_PATH, "r");
+    if (!f || !f.seek(off) || f.read(s_songZBuf, len) != len) {
+        if (f) f.close();
+        log_w("Letra zpk invalida %s p%d", song.id, (int)lyricPart);
+        drawBitmap1BitZ(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H,
+                        gfx_songs_z + song.title_off, song.title_len);
         return;
     }
-    size_t nRead = f.read(lyricBuf, sizeof(lyricBuf));
     f.close();
-    if (nRead != sizeof(lyricBuf)) {
-        log_w("Bloque de letra incompleto %s (%u bytes)", SONGS[songIndex].lyrics_path, (unsigned)nRead);
-        drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, SONGS[songIndex].title_bitmap);
+
+    if (!decompressZlib(s_songZBuf, len, s_bmpScratch, SONG_LYRIC_BYTES)) {
+        log_w("Error zlib en letra %s p%d", song.id, (int)lyricPart);
+        drawBitmap1BitZ(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H,
+                        gfx_songs_z + song.title_off, song.title_len);
         return;
     }
-    drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, lyricBuf);
+    drawBitmap1Bit(0, SONG_LYRIC_Y, SONG_LYRIC_W, SONG_LYRIC_H, s_bmpScratch);
 }
 
 void EpdDriver::drawSongScreen(uint8_t songIndex, uint8_t stage, int8_t lyricPart) {
@@ -1224,13 +1404,17 @@ void EpdDriver::drawSongScreen(uint8_t songIndex, uint8_t stage, int8_t lyricPar
 }
 
 void EpdDriver::drawModeSplash(AppMode targetMode) {
-    const uint8_t *bmp = gfx_splash_animales;
     if (targetMode == MODE_ABC) {
-        bmp = gfx_splash_abc;
+        drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT,
+                        gfx_abc_z + GFX_SPLASH_ABC_Z_OFF, GFX_SPLASH_ABC_Z_LEN);
     } else if (targetMode == MODE_NUMBERS) {
-        bmp = gfx_splash_numeros;
+        drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT,
+                        gfx_num_z + GFX_SPLASH_NUMEROS_Z_OFF, GFX_SPLASH_NUMEROS_Z_LEN);
     } else if (targetMode == MODE_SONGS) {
-        bmp = gfx_splash_canciones;
+        drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT,
+                        gfx_songs_z + GFX_SPLASH_CANCIONES_Z_OFF, GFX_SPLASH_CANCIONES_Z_LEN);
+    } else {
+        drawBitmap1BitZ(0, 0, EPD_WIDTH, EPD_HEIGHT,
+                        gfx_abc_z + GFX_SPLASH_ANIMALES_Z_OFF, GFX_SPLASH_ANIMALES_Z_LEN);
     }
-    drawBitmap1Bit(0, 0, EPD_WIDTH, EPD_HEIGHT, bmp);
 }

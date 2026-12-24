@@ -6,6 +6,106 @@
 #include <SPI.h>
 #endif
 
+// Decodificador MP3 compacto en C puro (CC0 public domain)
+#define MINIMP3_ONLY_MP3
+#define MINIMP3_NO_SIMD
+#define MINIMP3_IMPLEMENTATION
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wall"
+#pragma GCC diagnostic ignored "-Wextra"
+#pragma GCC diagnostic ignored "-Wunused-function"
+#include "minimp3.h"
+#pragma GCC diagnostic pop
+
+// Buffers estaticos en BSS para no cargar el stack de taskAudio (6144 B)
+static mp3dec_t s_mp3Dec;
+static uint8_t s_mp3InBuf[4096];
+static int16_t s_mp3PcmBuf[MINIMP3_MAX_SAMPLES_PER_FRAME];
+static int16_t s_mp3StereoBuf[MINIMP3_MAX_SAMPLES_PER_FRAME * 2];
+
+// Indice en RAM/PSRAM del bundle data/audio_pack.bin (formato APK1)
+static const char *AUDIO_PACK_PATH = "/audio_pack.bin";
+struct __attribute__((packed)) AudioPackEntry {
+    char key[28];
+    uint32_t offset;
+    uint32_t length;
+};
+static AudioPackEntry *s_audioPackIndex = nullptr;
+static uint16_t s_audioPackCount = 0;
+
+static void loadAudioPackIndex() {
+    if (s_audioPackIndex) {
+        free(s_audioPackIndex);
+        s_audioPackIndex = nullptr;
+        s_audioPackCount = 0;
+    }
+    File f = LittleFS.open(AUDIO_PACK_PATH, "r");
+    if (!f) {
+        log_w("Bundle %s no encontrado; usando archivos sueltos", AUDIO_PACK_PATH);
+        return;
+    }
+    uint8_t hdr[8];
+    if (f.read(hdr, sizeof(hdr)) != sizeof(hdr) || memcmp(hdr, "APK1", 4) != 0) {
+        log_e("Cabecera APK1 invalida en %s", AUDIO_PACK_PATH);
+        f.close();
+        return;
+    }
+    uint16_t count = (uint16_t)(hdr[4] | (hdr[5] << 8));
+    if (count == 0 || count > 1024) {
+        f.close();
+        return;
+    }
+    size_t idxBytes = (size_t)count * sizeof(AudioPackEntry);
+    AudioPackEntry *buf = psramFound()
+                              ? (AudioPackEntry *)ps_malloc(idxBytes)
+                              : (AudioPackEntry *)malloc(idxBytes);
+    if (!buf) buf = (AudioPackEntry *)malloc(idxBytes);
+    if (!buf || f.read((uint8_t *)buf, idxBytes) != idxBytes) {
+        if (buf) free(buf);
+        f.close();
+        log_e("Error leyendo indice APK1 (%u bytes)", (unsigned)idxBytes);
+        return;
+    }
+    f.close();
+    s_audioPackIndex = buf;
+    s_audioPackCount = count;
+    log_i("Indice audio_pack.bin cargado: %u clips (%u B)", (unsigned)count, (unsigned)idxBytes);
+}
+
+static void normalizeAudioPackKey(const char *path, char *out, size_t outLen) {
+    out[0] = '\0';
+    if (!path || outLen == 0) return;
+    size_t n = strlen(path);
+    if (n >= 4 && (strcmp(path + n - 4, ".wav") == 0 || strcmp(path + n - 4, ".adp") == 0)) {
+        n -= 4;
+    }
+    if (n >= outLen) n = outLen - 1;
+    memcpy(out, path, n);
+    out[n] = '\0';
+}
+
+static bool lookupAudioPack(const char *path, uint32_t &outOff, uint32_t &outLen) {
+    if (!s_audioPackIndex || s_audioPackCount == 0 || !path) return false;
+    char key[28];
+    normalizeAudioPackKey(path, key, sizeof(key));
+    if (key[0] == '\0') return false;
+
+    int lo = 0;
+    int hi = (int)s_audioPackCount - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        int cmp = strncmp(key, s_audioPackIndex[mid].key, sizeof(AudioPackEntry::key));
+        if (cmp == 0) {
+            outOff = s_audioPackIndex[mid].offset;
+            outLen = s_audioPackIndex[mid].length;
+            return true;
+        }
+        if (cmp < 0) hi = mid - 1;
+        else lo = mid + 1;
+    }
+    return false;
+}
+
 AudioEs8311 audio;
 
 static uint8_t calcVolumeReg(uint8_t volume) {
@@ -189,6 +289,7 @@ bool AudioEs8311::begin(uint8_t volume) {
         return false;
     }
 
+    loadAudioPackIndex();
     initialized = true;
     log_i("ES8311 listo (Vol=%u%%, PA apagado en reposo)", currentVolume);
     return true;
@@ -250,6 +351,13 @@ static void buildAdpSiblingPath(const char *path, char *out, size_t outLen) {
 }
 
 static bool openAudioFileFromStorage(const char *path, File &outFile) {
+    uint32_t packOff = 0, packLen = 0;
+    if (lookupAudioPack(path, packOff, packLen)) {
+        outFile = LittleFS.open(AUDIO_PACK_PATH, "r");
+        if (outFile && outFile.seek(packOff)) return true;
+        if (outFile) outFile.close();
+    }
+
     outFile = LittleFS.open(path, "r");
 #ifdef ENABLE_SD_FALLBACK
     if (!outFile) outFile = SD.open(path, FILE_READ);
@@ -270,6 +378,8 @@ static bool openAudioFileFromStorage(const char *path, File &outFile) {
 
 bool AudioEs8311::fileExists(const char *path) {
     if (!path) return false;
+    uint32_t packOff = 0, packLen = 0;
+    if (lookupAudioPack(path, packOff, packLen)) return true;
     if (LittleFS.exists(path)) return true;
 #ifdef ENABLE_SD_FALLBACK
     if (SD.exists(path)) return true;
@@ -315,6 +425,7 @@ void AudioEs8311::finishPlayback() {
 }
 
 static bool parseWavHeader(File &f, uint32_t &sampleRate, uint16_t &channels, uint32_t &dataBytes) {
+    size_t basePos = f.position();
     uint8_t hdr[44];
     if (f.read(hdr, sizeof(hdr)) != sizeof(hdr)) return false;
     if (memcmp(hdr, "RIFF", 4) != 0 || memcmp(hdr + 8, "WAVE", 4) != 0) return false;
@@ -326,7 +437,7 @@ static bool parseWavHeader(File &f, uint32_t &sampleRate, uint16_t &channels, ui
     if (sampleRate < 8000 || sampleRate > 48000) return false;
 
     // Buscar chunk 'data' (soporta headers extendidos y padding RIFF par)
-    f.seek(12);
+    f.seek(basePos + 12);
     uint8_t chunkHdr[8];
     while (f.read(chunkHdr, 8) == 8) {
         uint32_t sz = (uint32_t)(chunkHdr[4] | (chunkHdr[5] << 8) | (chunkHdr[6] << 16) | (chunkHdr[7] << 24));
@@ -368,7 +479,7 @@ uint32_t AudioEs8311::playAdpcmStream(File &f, AudioProgressCallback onProgress,
     int32_t predictor = 0;
     int32_t stepIndex = 0;
     uint32_t totalSamplesPlayed = 0;
-    int16_t lastPct = -1;
+    int32_t lastDs = -1;
 
     while (totalSamplesPlayed < sampleCount && !abortRequested) {
         uint32_t remainingSamples = sampleCount - totalSamplesPlayed;
@@ -400,9 +511,10 @@ uint32_t AudioEs8311::playAdpcmStream(File &f, AudioProgressCallback onProgress,
 
         if (onProgress != nullptr && !abortRequested) {
             uint8_t pct = (uint8_t)min(100ULL, (totalSamplesPlayed * 100ULL) / sampleCount);
-            if ((int16_t)pct > lastPct) {
-                lastPct = (int16_t)pct;
-                onProgress(pct, ctx);
+            uint16_t ds = (uint16_t)min(65535ULL, ((uint64_t)totalSamplesPlayed * 10ULL) / sampleRate);
+            if ((int32_t)ds > lastDs) {
+                lastDs = (int32_t)ds;
+                onProgress(pct, ds, ctx);
             }
         }
     }
@@ -477,6 +589,90 @@ uint32_t AudioEs8311::playAdpcmFile(const char *path, AudioProgressCallback onPr
     return playedMs;
 }
 
+uint32_t AudioEs8311::playMp3File(const char *path, AudioProgressCallback onProgress, void *ctx) {
+    if (!initialized || !path || abortRequested) return 0;
+
+    File f = LittleFS.open(path, "r");
+    if (!f) {
+        log_w("Audio MP3 no encontrado: %s", path);
+        return 0;
+    }
+
+    size_t totalBytes = f.size();
+    if (totalBytes == 0) {
+        f.close();
+        return 0;
+    }
+
+    mp3dec_init(&s_mp3Dec);
+    size_t inFill = 0;
+    size_t bytesConsumed = 0;
+    bool eof = false;
+    bool ratePrepared = false;
+    uint32_t sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
+    uint32_t totalSamplesPlayed = 0;
+    int32_t lastDs = -1;
+    size_t bytesWritten = 0;
+
+    while (!abortRequested) {
+        if (!eof && inFill < 1536) {
+            int nRead = f.read(s_mp3InBuf + inFill, sizeof(s_mp3InBuf) - inFill);
+            if (nRead > 0) {
+                inFill += (size_t)nRead;
+            } else {
+                eof = true;
+            }
+        }
+        if (inFill == 0) break;
+
+        mp3dec_frame_info_t info;
+        int samples = mp3dec_decode_frame(&s_mp3Dec, s_mp3InBuf, (int)inFill, s_mp3PcmBuf, &info);
+        if (info.frame_bytes == 0) {
+            if (eof || inFill >= sizeof(s_mp3InBuf)) break;
+            continue;
+        }
+
+        bytesConsumed += (size_t)info.frame_bytes;
+        inFill -= (size_t)info.frame_bytes;
+        if (inFill > 0) {
+            memmove(s_mp3InBuf, s_mp3InBuf + info.frame_bytes, inFill);
+        }
+
+        if (samples > 0 && !abortRequested) {
+            if (!ratePrepared) {
+                sampleRate = (info.hz >= 8000 && info.hz <= 48000) ? (uint32_t)info.hz : AUDIO_DEFAULT_SAMPLE_RATE;
+                prepareOutputForRate(sampleRate);
+                ratePrepared = true;
+            }
+            if (info.channels == 1) {
+                for (int i = 0; i < samples; i++) {
+                    int16_t s = s_mp3PcmBuf[i];
+                    s_mp3StereoBuf[i * 2] = s;
+                    s_mp3StereoBuf[i * 2 + 1] = s;
+                }
+            } else {
+                memcpy(s_mp3StereoBuf, s_mp3PcmBuf, (size_t)samples * 4);
+            }
+            i2s_write(I2S_NUM_0, s_mp3StereoBuf, (size_t)samples * 4, &bytesWritten, portMAX_DELAY);
+            dmaHasAudio = true;
+            totalSamplesPlayed += (uint32_t)samples;
+
+            if (onProgress != nullptr && !abortRequested) {
+                uint8_t pct = (uint8_t)min(100ULL, ((uint64_t)bytesConsumed * 100ULL) / (uint64_t)totalBytes);
+                uint16_t ds = (uint16_t)min(65535ULL, ((uint64_t)totalSamplesPlayed * 10ULL) / sampleRate);
+                if ((int32_t)ds > lastDs) {
+                    lastDs = (int32_t)ds;
+                    onProgress(pct, ds, ctx);
+                }
+            }
+        }
+    }
+
+    f.close();
+    finishPlayback();
+    return (uint32_t)((totalSamplesPlayed * 1000ULL) / sampleRate);
+}
+
 uint32_t AudioEs8311::playWavFile(const char *path) {
     if (!initialized || !path || abortRequested) return 0;
 
@@ -486,14 +682,15 @@ uint32_t AudioEs8311::playWavFile(const char *path) {
         return 0;
     }
 
+    size_t startPos = f.position();
     uint8_t magic[4] = {0};
     if (f.read(magic, sizeof(magic)) == sizeof(magic) && memcmp(magic, "ADP1", 4) == 0) {
-        f.seek(0);
+        f.seek(startPos);
         uint32_t playedMs = playAdpcmStream(f, nullptr, nullptr);
         f.close();
         return playedMs;
     }
-    f.seek(0);
+    f.seek(startPos);
 
     uint32_t sampleRate = AUDIO_DEFAULT_SAMPLE_RATE;
     uint16_t channels = 1;

@@ -15,7 +15,6 @@
 #include "audio_es8311.h"
 #include "app_state.h"
 #include "input_manager.h"
-#include "ota_manager.h"
 #include "assets/animals_gfx.h"
 #include "assets/abc_gfx.h"
 #include "assets/abc_sfx.h"
@@ -24,7 +23,6 @@
 #include "assets/abc_extra_sfx.h"
 #include "assets/num_gfx.h"
 #include "assets/songs_gfx.h"
-#include <WiFi.h>
 
 // Estado persistente entre Deep Sleeps (RTC RAM) y reinicios frios (NVS)
 static const uint32_t RTC_STATE_MAGIC = 0xABC20263UL;
@@ -49,6 +47,22 @@ static QueueHandle_t s_audioQueue = nullptr;
 static SemaphoreHandle_t s_epdReadySem = nullptr;
 static volatile bool s_abortAudio = false;
 static volatile bool s_sleepRequested = false;
+static volatile bool s_ledAudioActive = false;
+static volatile bool s_ledGestureHolding = false;
+
+static inline void setUserLed(bool on) {
+    digitalWrite(PIN_USER_LED, on ? LOW : HIGH); // Active LOW
+}
+
+static inline void updateUserLed(uint32_t nowMs) {
+    if (s_sleepRequested) {
+        setUserLed(false);
+    } else if (s_ledGestureHolding) {
+        setUserLed(((nowMs / 120UL) & 1UL) == 0);
+    } else {
+        setUserLed(s_ledAudioActive);
+    }
+}
 
 struct AppEventMsg {
     AppEventType type;
@@ -172,16 +186,36 @@ static inline bool sendAppEvent(AppEventType type, int8_t letterIdx = -1, TickTy
 }
 
 struct SongStageProgressCtx {
-    uint8_t nextStage;
-    const uint8_t *cuePct;
+    uint16_t stepStart;
+    uint8_t stepCount;
+    uint8_t nextStep;
 };
 
-static void onSongVocalProgress(uint8_t pct, void *rawCtx) {
+static volatile uint8_t s_songProgressPct = 0;
+static volatile uint16_t s_songProgressDs = 0;
+
+static int8_t findSongActForDs(const SongAsset &song, uint16_t ds) {
+    if (song.act_count == 0) return -1;
+    int8_t found = 0;
+    for (uint8_t i = 0; i < song.act_count; i++) {
+        if (ds >= SONG_ACTS[song.act_start + i].cue_ds) {
+            found = static_cast<int8_t>(i);
+        } else {
+            break;
+        }
+    }
+    return found;
+}
+
+static void onSongVocalProgress(uint8_t pct, uint16_t elapsedDs, void *rawCtx) {
     SongStageProgressCtx *ctx = static_cast<SongStageProgressCtx *>(rawCtx);
-    if (!ctx || !ctx->cuePct || s_abortAudio) return;
-    while (ctx->nextStage <= 3 && pct >= ctx->cuePct[ctx->nextStage]) {
-        sendAppEvent(EVT_SONG_STAGE, static_cast<int8_t>(ctx->nextStage), 0);
-        ctx->nextStage++;
+    if (!ctx || s_abortAudio) return;
+    s_songProgressPct = pct;
+    s_songProgressDs = elapsedDs;
+    while (ctx->nextStep < ctx->stepCount &&
+           elapsedDs >= SONG_STEPS[ctx->stepStart + ctx->nextStep].cue_ds) {
+        sendAppEvent(EVT_SONG_STAGE, static_cast<int8_t>(ctx->nextStep), 0);
+        ctx->nextStep++;
     }
 }
 
@@ -228,8 +262,6 @@ static void enterDeepSleep(bool drawSleepMsg) {
 
     epd.sleep();
     audio.powerOff();
-    WiFi.disconnect(true);
-    WiFi.mode(WIFI_OFF);
 
     // Esperar a que el usuario suelte PWR y BOOT antes de dormir para evitar re-wakeup inmediato
     uint32_t waitStart = millis();
@@ -260,14 +292,6 @@ static void enterDeepSleep(bool drawSleepMsg) {
         esp_sleep_enable_ext1_wakeup((1ULL << PIN_BTN_PWR), ESP_EXT1_WAKEUP_ANY_LOW);
     }
 
-    uint16_t nextMin = otaGetNextCheckinMinutes();
-    if (nextMin > 0) {
-        log_i("Proximo check-in OTA en %u min", nextMin);
-        esp_sleep_enable_timer_wakeup((uint64_t)nextMin * 60ULL * 1000000ULL);
-    } else {
-        log_i("Firmware estable: check-in OTA automatico desactivado");
-    }
-
     esp_deep_sleep_start();
 }
 
@@ -288,6 +312,7 @@ static void taskAudio(void *pvParameters) {
             }
 
             if (cmd.isModeSplash) {
+                s_ledAudioActive = true;
                 if (!s_abortAudio) {
                     if (cmd.mode == MODE_NUMBERS) {
                         audio.playAdpcmFile("/nums/modo_numeros.adp");
@@ -298,9 +323,11 @@ static void taskAudio(void *pvParameters) {
                         audio.playWavFile(splashWav);
                     }
                 }
+                s_ledAudioActive = false;
                 continue;
             }
 
+            s_ledAudioActive = true;
             if (cmd.mode == MODE_SONGS) {
                 if (cmd.itemIndex < SONG_COUNT && !s_abortAudio) {
                     const SongAsset &song = SONGS[cmd.itemIndex];
@@ -308,9 +335,11 @@ static void taskAudio(void *pvParameters) {
                     audio.setVolume(88);
                     audio.beginSession();
 
+                    s_songProgressPct = 0;
+                    s_songProgressDs = 0;
                     sendAppEvent(EVT_SONG_STAGE, 0, 0);
-                    SongStageProgressCtx progCtx = {1, song.cue_pct};
-                    audio.playAdpcmFile(song.vocal_path, onSongVocalProgress, &progCtx);
+                    SongStageProgressCtx progCtx = {song.step_start, song.step_count, 1};
+                    audio.playMp3File(song.vocal_path, onSongVocalProgress, &progCtx);
 
                     audio.endSession();
                     audio.setVolume(98);
@@ -337,10 +366,21 @@ static void taskAudio(void *pvParameters) {
                             sendAppEvent(EVT_NUM_STEP, (int8_t)step, portMAX_DELAY);
                             if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                             if (s_abortAudio) break;
+                            // Pausa breve de anticipacion pedagogica antes del total final (active recall)
+                            if (step == numVal && numVal >= 3) {
+                                abortableDelayMs(320);
+                                if (s_abortAudio) break;
+                            }
                             playNumIdx((uint8_t)(step - 1));
                             if (step < numVal && !s_abortAudio) {
                                 abortableDelayMs(70);
                             }
+                        }
+                        if (!s_abortAudio) {
+                            // Cierre celebratorio de cardinalidad: toda la coleccion activa (-2)
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_NUM_STEP, -2, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                         }
                     } else {
                         // 11..30: primero las decenas ("Diez" -> "Veinte" -> "Treinta") y luego las unidades sueltas
@@ -363,10 +403,19 @@ static void taskAudio(void *pvParameters) {
                             sendAppEvent(EVT_NUM_STEP, (int8_t)stepVal, portMAX_DELAY);
                             if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                             if (s_abortAudio) break;
+                            if (u == units && units >= 2) {
+                                abortableDelayMs(320);
+                                if (s_abortAudio) break;
+                            }
                             playNumIdx((uint8_t)(stepVal - 1));
                             if (u < units && !s_abortAudio) {
                                 abortableDelayMs(70);
                             }
+                        }
+                        if (!s_abortAudio) {
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
+                            sendAppEvent(EVT_NUM_STEP, -2, portMAX_DELAY);
+                            if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                         }
                     }
 
@@ -448,8 +497,9 @@ static void taskAudio(void *pvParameters) {
                                 sendAppEvent(EVT_SPELL_LETTER, -2, portMAX_DELAY);
                                 if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                                 if (!s_abortAudio) {
-                                    abortableDelayMs(80);
-                                    audio.playWavFile(namePath);
+                                    // Pausa pedagogica de sintesis: invita al nino a leer/anticipar la palabra completa
+                                    abortableDelayMs(300);
+                                    if (!s_abortAudio) audio.playWavFile(namePath);
                                 }
                                 if (!s_abortAudio) {
                                     if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, 0);
@@ -534,10 +584,13 @@ static void taskAudio(void *pvParameters) {
                             sendAppEvent(EVT_SPELL_LETTER, -2, portMAX_DELAY);
                             if (s_epdReadySem) xSemaphoreTake(s_epdReadySem, pdMS_TO_TICKS(600));
                             if (!s_abortAudio) {
-                                abortableDelayMs(80);
-                                char namePath[32];
-                                snprintf(namePath, sizeof(namePath), "/names/%s.wav", asset.id);
-                                audio.playWavFile(namePath);
+                                // Pausa pedagogica de sintesis: invita al nino a anticipar el nombre completo
+                                abortableDelayMs(300);
+                                if (!s_abortAudio) {
+                                    char namePath[32];
+                                    snprintf(namePath, sizeof(namePath), "/names/%s.wav", asset.id);
+                                    audio.playWavFile(namePath);
+                                }
                             }
 
                             // Limpiar resaltado y repetir el sonido del animal al terminar la palabra
@@ -555,6 +608,7 @@ static void taskAudio(void *pvParameters) {
                     }
                 }
             }
+            s_ledAudioActive = false;
             if (!s_abortAudio) {
                 sendAppEvent(EVT_AUDIO_DONE, -1, portMAX_DELAY);
             }
@@ -577,6 +631,8 @@ static void taskInput(void *pvParameters) {
         bool rawBoot = (digitalRead(PIN_BTN_BOOT) == LOW);
 
         AppEventType evt = btnMgr.update(rawPwr, rawBoot, now);
+        s_ledGestureHolding = btnMgr.isHoldingGesture(now);
+        updateUserLed(now);
         if (evt != EVT_NONE) {
             sendAppEvent(evt);
         }
@@ -605,11 +661,14 @@ static void taskDisplay(void *pvParameters) {
     fsm.setInitialState(s_bootMode, s_bootAnimalIdx, s_bootAbcIdx, s_bootSpellMode, s_bootNumIdx, s_bootSongIdx);
 
     uint32_t lastActivityMs = millis();
-    uint32_t lastAwakeOtaMs = millis();
     uint32_t lastBattCheckMs = millis();
     uint32_t animStartMs = 0;
     bool animTimerSent = false;
     uint8_t abcSlot = 0;
+    uint8_t lastSongStage = 0xFF;
+    int8_t activeSongAct = -1;
+    uint8_t activeActFrameIdx = 0;
+    uint32_t lastSongFrameMs = 0;
 
     while (true) {
         AppEventMsg msg = {EVT_NONE, -1};
@@ -655,11 +714,48 @@ static void taskDisplay(void *pvParameters) {
 
             if (evt == EVT_SONG_STAGE) {
                 if (fsm.getState() == STATE_ANIMATING && fsm.getMode() == MODE_SONGS) {
-                    uint8_t st = (msg.letterIdx < 0) ? 0 : (uint8_t)msg.letterIdx;
-                    if (st > 3) st = 3;
-                    epd.drawSongStage(fsm.getCurrentSong(), st);
-                    epd.drawSongFooter(fsm.getCurrentSong(), static_cast<int8_t>(st));
-                    epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                    uint8_t songIdx = fsm.getCurrentSong();
+                    if (songIdx < SONG_COUNT) {
+                        const SongAsset &song = SONGS[songIdx];
+                        if (song.step_count > 0) {
+                            uint8_t stepIdx = (msg.letterIdx < 0) ? 0 : (uint8_t)msg.letterIdx;
+                            if (stepIdx >= song.step_count) stepIdx = (uint8_t)(song.step_count - 1);
+                            const SongStep &step = SONG_STEPS[song.step_start + stepIdx];
+                            if (song.act_count > 0) {
+                                int8_t wantAct = findSongActForDs(song, s_songProgressDs);
+                                epd.drawSongFooter(songIdx, static_cast<int8_t>(stepIdx));
+                                if (wantAct >= 0 && wantAct != activeSongAct) {
+                                    activeSongAct = wantAct;
+                                    activeActFrameIdx = 0;
+                                    const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)activeSongAct];
+                                    uint8_t firstFrame = (act.frame_seq_len > 0)
+                                                             ? SONG_ACT_FRAMES[act.frame_seq_start]
+                                                             : 0;
+                                    epd.drawSongStage(songIdx, firstFrame);
+                                    lastSongStage = firstFrame;
+                                    if ((act.flags & SONG_ACT_FLAG_FULL_REFRESH) && activeSongAct > 0) {
+                                        epd.displayFull();
+                                    } else {
+                                        // Al entrar al acto tambien cambia la letra: usar parcial normal para texto nitido
+                                        epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                                    }
+                                    lastSongFrameMs = millis();
+                                } else {
+                                    epd.displayPartialWindow(0, 146, EPD_WIDTH, EPD_HEIGHT - 146);
+                                }
+                            } else {
+                                if (step.stage_idx != lastSongStage) {
+                                    epd.drawSongStage(songIdx, step.stage_idx);
+                                    epd.drawSongFooter(songIdx, static_cast<int8_t>(stepIdx));
+                                    epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                                    lastSongStage = step.stage_idx;
+                                } else {
+                                    epd.drawSongFooter(songIdx, static_cast<int8_t>(stepIdx));
+                                    epd.displayPartialWindow(0, 146, EPD_WIDTH, EPD_HEIGHT - 146);
+                                }
+                            }
+                        }
+                    }
                 }
                 continue;
             }
@@ -684,11 +780,18 @@ static void taskDisplay(void *pvParameters) {
                 fsm.getState() == STATE_ANIMATING) {
                 // Cancelar de inmediato el audio/deletreo/cancion en curso
                 s_abortAudio = true;
+                s_ledAudioActive = false;
                 audio.requestAbort();
                 if (s_epdReadySem) xSemaphoreGive(s_epdReadySem);
             }
             if (evt == EVT_NEXT_ANIMAL || evt == EVT_TOGGLE_MODE) {
                 abcSlot = 0;
+                lastSongStage = 0xFF;
+                activeSongAct = -1;
+                activeActFrameIdx = 0;
+                lastSongFrameMs = 0;
+                s_songProgressPct = 0;
+                s_songProgressDs = 0;
             }
 
             StepResult res = fsm.handleEvent(evt);
@@ -704,6 +807,8 @@ static void taskDisplay(void *pvParameters) {
                   itemId, (unsigned)res.displayAction);
 
             if (res.triggerAudio) {
+                // Confirmacion fisica inmediata (<15 ms) con el LED verde antes de abrir audio/MP3
+                s_ledAudioActive = true;
                 AudioCmd cmd = {res.mode, res.animalIndex, fsm.isSpellModeEnabled(), false, abcSlot};
                 xQueueSend(s_audioQueue, &cmd, 0);
                 animStartMs = millis();
@@ -751,6 +856,12 @@ static void taskDisplay(void *pvParameters) {
                         }
                     } else if (res.mode == MODE_SONGS) {
                         // EVT_SONG_STAGE(0) dispara el refresco de parte 0 al iniciar el canto
+                        lastSongStage = 0xFF;
+                        activeSongAct = -1;
+                        activeActFrameIdx = 0;
+                        lastSongFrameMs = 0;
+                        s_songProgressPct = 0;
+                        s_songProgressDs = 0;
                     } else {
                         epd.drawAnimalSpriteOnly(res.animalIndex, true);
                         epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
@@ -767,9 +878,20 @@ static void taskDisplay(void *pvParameters) {
                         epd.drawNumZone2(res.animalIndex, -1);
                         epd.displayPartialWindow(0, 22, EPD_WIDTH, 132);
                     } else if (res.mode == MODE_SONGS) {
+                        lastSongStage = 0xFF;
+                        activeSongAct = -1;
+                        activeActFrameIdx = 0;
+                        lastSongFrameMs = 0;
+                        s_songProgressPct = 0;
+                        s_songProgressDs = 0;
                         epd.drawSongStage(res.animalIndex, 0);
                         epd.drawSongFooter(res.animalIndex, -1);
-                        epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                        if (res.animalIndex < SONG_COUNT && SONGS[res.animalIndex].act_count > 0) {
+                            // Limpiar carga DC acumulada tras canciones con rafagas de actos/ghosting
+                            epd.displayFull();
+                        } else {
+                            epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, EPD_HEIGHT - SONG_STAGE_Y);
+                        }
                     } else {
                         epd.drawAnimalSpriteOnly(res.animalIndex, false);
                         epd.displayPartialWindow(GFX_ZONE2_X, GFX_ZONE2_Y, GFX_ZONE2_W, GFX_ZONE2_H);
@@ -817,6 +939,57 @@ static void taskDisplay(void *pvParameters) {
             }
         }
 
+        // Animacion por actos/frames sincronizados para canciones con SONG_ACTS
+        if (fsm.getState() == STATE_ANIMATING && fsm.getMode() == MODE_SONGS &&
+            uxQueueMessagesWaiting(s_eventQueue) == 0) {
+            uint8_t songIdx = fsm.getCurrentSong();
+            if (songIdx < SONG_COUNT) {
+                const SongAsset &song = SONGS[songIdx];
+                if (song.act_count > 0) {
+                    int8_t wantAct = findSongActForDs(song, s_songProgressDs);
+                    if (wantAct >= 0 && wantAct != activeSongAct) {
+                        activeSongAct = wantAct;
+                        activeActFrameIdx = 0;
+                        const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)activeSongAct];
+                        uint8_t firstFrame = (act.frame_seq_len > 0)
+                                                 ? SONG_ACT_FRAMES[act.frame_seq_start]
+                                                 : 0;
+                        epd.drawSongStage(songIdx, firstFrame);
+                        lastSongStage = firstFrame;
+                        if ((act.flags & SONG_ACT_FLAG_FULL_REFRESH) && activeSongAct > 0) {
+                            epd.displayFull();
+                        } else if (act.flags & SONG_ACT_FLAG_FAST_GHOST) {
+                            epd.displayPartialFast();
+                        } else {
+                            epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, SONG_STAGE_H);
+                        }
+                        lastSongFrameMs = millis();
+                    } else if (activeSongAct >= 0) {
+                        const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)activeSongAct];
+                        bool isOneShot = (act.flags & SONG_ACT_FLAG_ONESHOT) != 0;
+                        bool canAdvance = (act.frame_seq_len > 1) &&
+                                          (!isOneShot || (activeActFrameIdx + 1 < act.frame_seq_len));
+                        if (canAdvance && (millis() - lastSongFrameMs) >= act.frame_interval_ms) {
+                            activeActFrameIdx = isOneShot
+                                                    ? (uint8_t)(activeActFrameIdx + 1)
+                                                    : (uint8_t)((activeActFrameIdx + 1) % act.frame_seq_len);
+                            uint8_t nextFrame = SONG_ACT_FRAMES[act.frame_seq_start + activeActFrameIdx];
+                            if (nextFrame != lastSongStage) {
+                                epd.drawSongStage(songIdx, nextFrame);
+                                if (act.flags & SONG_ACT_FLAG_FAST_GHOST) {
+                                    epd.displayPartialFast();
+                                } else {
+                                    epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, SONG_STAGE_H);
+                                }
+                                lastSongStage = nextFrame;
+                            }
+                            lastSongFrameMs = millis();
+                        }
+                    }
+                }
+            }
+        }
+
         // Control de duracion minima de Frame B (~700 ms)
         if (fsm.getState() == STATE_ANIMATING && !animTimerSent) {
             if ((millis() - animStartMs) >= ANIM_MIN_DURATION_MS) {
@@ -835,14 +1008,6 @@ static void taskDisplay(void *pvParameters) {
                 sendAppEvent(EVT_INACTIVITY_TIMEOUT);
             }
         }
-
-        // Si estuvo encendido durante la primera hora (intervalo=10 min), chequear OTA tambien despierto
-        if (fsm.getState() == STATE_IDLE && (millis() - lastAwakeOtaMs) >= 600000UL) {
-            lastAwakeOtaMs = millis();
-            if (otaGetNextCheckinMinutes() == 10) {
-                otaRunCheckinWindow();
-            }
-        }
     }
 }
 
@@ -850,36 +1015,16 @@ void setup() {
     rtc_gpio_deinit((gpio_num_t)PIN_BTN_BOOT);
     rtc_gpio_deinit((gpio_num_t)PIN_BTN_PWR);
 
-    // 1. Retener energia de bateria/perifericos
+    // 1. Retener energia de bateria/perifericos y configurar LED verde onboard (active LOW)
     pinMode(PIN_MAIN_PWR, OUTPUT);
     digitalWrite(PIN_MAIN_PWR, MAIN_PWR_ON);
+    gpio_reset_pin((gpio_num_t)PIN_USER_LED);
+    pinMode(PIN_USER_LED, OUTPUT);
+    setUserLed(false);
 
     Serial.begin(115200);
     delay(150);
 
-    // Si desperto por timer de check-in OTA, NO tocar pantalla ni audio:
-    // solo chequear si hay update en 1s y volver a dormir con gasto minimo.
-    if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_TIMER) {
-        log_i("=== Wakeup por timer: Check-in OTA silencioso ===");
-        otaRunCheckinWindow();
-
-        pinMode(PIN_EPD_PWR, OUTPUT);
-        pinMode(PIN_AUDIO_PWR, OUTPUT);
-        digitalWrite(PIN_EPD_PWR, EPD_PWR_OFF);
-        digitalWrite(PIN_AUDIO_PWR, AUDIO_PWR_OFF);
-        digitalWrite(PIN_MAIN_PWR, MAIN_PWR_OFF);
-        esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BTN_BOOT, 0);
-        esp_sleep_enable_ext1_wakeup((1ULL << PIN_BTN_PWR), ESP_EXT1_WAKEUP_ANY_LOW);
-        uint16_t nextMin = otaGetNextCheckinMinutes();
-        if (nextMin > 0) {
-            esp_sleep_enable_timer_wakeup((uint64_t)nextMin * 60ULL * 1000000ULL);
-        }
-        esp_deep_sleep_start();
-        return;
-    }
-
-    // Solo reinicia la ventana de 10 min si el compilable (MD5) cambio
-    otaEnsureFirmwareEpoch();
     log_i("=== Libro de Animales Interactivo (ESP32-S3-ePaper-1.54) ===");
 
     // 2. Montar LittleFS (y SD opcional)
@@ -903,8 +1048,21 @@ void setup() {
     if (!epd.begin()) {
         log_e("Fallo inicializando EpdDriver!");
     } else {
-        epd.setBatteryLevel(sampleBatteryLevel());
+        uint8_t battLvl = sampleBatteryLevel();
+        epd.setBatteryLevel(battLvl);
         epd.setSpellMode(s_bootSpellMode);
+        if (battLvl == 0) {
+            // Aviso amigable de bateria baja al despertar (3 destellos LED + icono de carga)
+            for (int b = 0; b < 3; b++) {
+                setUserLed(true);
+                delay(120);
+                setUserLed(false);
+                delay(120);
+            }
+            epd.drawLowBatteryScreen();
+            epd.displayFull();
+            delay(1600);
+        }
         uint8_t idx = (s_bootMode == MODE_ABC)
                           ? s_bootAbcIdx
                           : ((s_bootMode == MODE_NUMBERS)
@@ -919,7 +1077,7 @@ void setup() {
     s_audioQueue = xQueueCreate(4, sizeof(AudioCmd));
     s_epdReadySem = xSemaphoreCreateBinary();
 
-    xTaskCreatePinnedToCore(taskAudio, "task_audio", 6144, nullptr, 2, nullptr, 0);
+    xTaskCreatePinnedToCore(taskAudio, "task_audio", 28672, nullptr, 2, nullptr, 0);
     xTaskCreatePinnedToCore(taskInput, "task_input", 3072, nullptr, 3, nullptr, 1);
     xTaskCreatePinnedToCore(taskDisplay, "task_display", 6144, nullptr, 2, nullptr, 1);
 }

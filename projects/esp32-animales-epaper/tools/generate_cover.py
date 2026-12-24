@@ -9,6 +9,7 @@ Salida:
 
 from __future__ import annotations
 
+import zlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -122,21 +123,30 @@ def main() -> int:
 
     data = pack_1bit(final)
     assert len(data) == 5000
+    comp = zlib.compress(data, level=9)
     hex_lines = []
-    for i in range(0, len(data), 16):
-        hex_lines.append("    " + ", ".join(f"0x{b:02X}" for b in data[i:i + 16]) + ",")
+    for i in range(0, len(comp), 16):
+        hex_lines.append("    " + ", ".join(f"0x{b:02X}" for b in comp[i:i + 16]) + ",")
 
     OUT_HEADER.write_text(
         "#ifndef COVER_GFX_H\n"
         "#define COVER_GFX_H\n\n"
-        "#include <Arduino.h>\n\n"
-        "static const uint8_t gfx_cover[5000] PROGMEM = {\n"
+        "#include <stdint.h>\n"
+        "#ifdef ARDUINO\n"
+        "#include <pgmspace.h>\n"
+        "#else\n"
+        "#ifndef PROGMEM\n"
+        "#define PROGMEM\n"
+        "#endif\n"
+        "#endif\n\n"
+        f"#define GFX_COVER_Z_LEN {len(comp)}U\n\n"
+        f"static const uint8_t gfx_cover_z[{len(comp)}] PROGMEM = {{\n"
         + "\n".join(hex_lines) + "\n"
         "};\n\n"
         "#endif // COVER_GFX_H\n",
         encoding="utf-8",
     )
-    print(f"[OK] Portada generada: {OUT_PREVIEW} y {OUT_HEADER}")
+    print(f"[OK] Portada generada: {OUT_PREVIEW} y {OUT_HEADER} ({len(comp)} B zlib vs 5000 B raw)")
     return 0
 
 

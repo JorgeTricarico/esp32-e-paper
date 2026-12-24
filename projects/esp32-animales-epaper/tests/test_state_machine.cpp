@@ -3,7 +3,6 @@
 
 #include "app_state.h"
 #include "input_manager.h"
-#include "ota_manager.h"
 
 static void test_circular_navigation_and_full_refresh_every_6() {
     AppStateMachine fsm(8, 27);
@@ -327,24 +326,6 @@ static void test_dual_button_manager_chord_and_single() {
     assert(mgr.update(false, false, 17260) == EVT_NONE);
 }
 
-static void test_ota_checkin_schedule() {
-    // Primera hora: 6 ciclos de 10 minutos
-    for (uint16_t q = 0; q < 6; q++) {
-        assert(calcNextCheckinMinutes(q) == 10);
-    }
-    // Luego backoff exponencial con tope 720 min (12 h)
-    assert(calcNextCheckinMinutes(6) == 20);
-    assert(calcNextCheckinMinutes(7) == 40);
-    assert(calcNextCheckinMinutes(8) == 80);
-    assert(calcNextCheckinMinutes(9) == 160);
-    assert(calcNextCheckinMinutes(10) == 320);
-    assert(calcNextCheckinMinutes(11) == 640);
-    assert(calcNextCheckinMinutes(12) == 720);
-    assert(calcNextCheckinMinutes(13) == 720);
-    assert(calcNextCheckinMinutes(14) == 0);
-    assert(calcNextCheckinMinutes(20) == 0);
-}
-
 int main() {
     test_circular_navigation_and_full_refresh_every_6();
     test_animation_spell_toggle_and_next_cancels();
@@ -352,7 +333,6 @@ int main() {
     test_power_off_and_inactivity_sleep();
     test_button_debouncer_short_vs_long();
     test_dual_button_manager_chord_and_single();
-    test_ota_checkin_schedule();
     std::cout << "[OK] Todos los tests C++ de maquina de estados pasaron." << std::endl;
     return 0;
 }

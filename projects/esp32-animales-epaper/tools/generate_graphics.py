@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import sys
+import zlib
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -627,26 +628,35 @@ def normalize_letter_keys(name_upper: str) -> str:
 def main() -> int:
     OUT_HEADER.parent.mkdir(parents=True, exist_ok=True)
 
-    arrays_c: List[str] = []
+    blob = bytearray()
     entries_c: List[str] = []
     preview_screens: List[Tuple[str, Image.Image, Image.Image]] = []
+    raw_total = 0
+
+    def push_z(raw_bytes: bytes) -> Tuple[int, int]:
+        nonlocal raw_total
+        raw_total += len(raw_bytes)
+        comp = zlib.compress(raw_bytes, level=9)
+        off = len(blob)
+        blob.extend(comp)
+        return off, len(comp)
 
     for idx, (animal_id, name_upper, _ono) in enumerate(ANIMALS):
         spr_a = load_sprite(animal_id, frame_b=False)
         spr_b = load_sprite(animal_id, frame_b=True)
         name_bmp, letter_boxes = render_name_bitmap(name_upper)
 
-        arrays_c.append(format_c_array(f"gfx_{animal_id}_a", pack_1bit(spr_a)))
-        arrays_c.append(format_c_array(f"gfx_{animal_id}_b", pack_1bit(spr_b)))
-        arrays_c.append(format_c_array(f"gfx_{animal_id}_name", pack_1bit(name_bmp)))
+        fa_off, fa_len = push_z(pack_1bit(spr_a))
+        fb_off, fb_len = push_z(pack_1bit(spr_b))
+        nm_off, nm_len = push_z(pack_1bit(name_bmp))
 
         lx_vals = [str(b[0]) for b in letter_boxes] + ["0"] * (12 - len(letter_boxes))
         lw_vals = [str(b[1]) for b in letter_boxes] + ["0"] * (12 - len(letter_boxes))
         lkeys = normalize_letter_keys(name_upper)
 
         entries_c.append(
-            f'    {{ "{animal_id}", gfx_{animal_id}_a, gfx_{animal_id}_b, '
-            f'gfx_{animal_id}_name, "/sounds/{animal_id}.wav", '
+            f'    {{ "{animal_id}", {fa_off}, {fa_len}, {fb_off}, {fb_len}, '
+            f'{nm_off}, {nm_len}, "/sounds/{animal_id}.wav", '
             f'{len(letter_boxes)}, {{ {", ".join(lx_vals)} }}, {{ {", ".join(lw_vals)} }}, "{lkeys}" }},'
         )
 
@@ -655,13 +665,15 @@ def main() -> int:
         preview_screens.append((name_upper, scr_a, scr_b))
 
     sleep_img = render_sleep_screen()
-    arrays_c.append(format_c_array("gfx_sleep_screen", pack_1bit(sleep_img)))
+    sleep_off, sleep_len = push_z(pack_1bit(sleep_img))
+    z_array = format_c_array("gfx_animals_z", bytes(blob))
 
     header_content = f"""#ifndef ANIMALS_GFX_H
 #define ANIMALS_GFX_H
 
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_graphics.py
+// Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // NO EDITAR MANUALMENTE - Volver a ejecutar el script ante cambios de sprites.
 // ==============================================================================
 
@@ -685,11 +697,17 @@ def main() -> int:
 #define GFX_ZONE3_H         {ZONE3_H}
 #define GFX_ZONE3_BYTES     ({ZONE3_W} * {ZONE3_H} / 8)
 
+#define GFX_SLEEP_Z_OFF     {sleep_off}U
+#define GFX_SLEEP_Z_LEN     {sleep_len}U
+
 typedef struct {{
     const char* id;
-    const uint8_t* frame_a;      // 168 x 128 px (1-bit)
-    const uint8_t* frame_b;      // 168 x 128 px (1-bit)
-    const uint8_t* name_bitmap;  // 200 x 44 px (1-bit, MAYUSCULAS)
+    uint32_t fa_off;
+    uint16_t fa_len;
+    uint32_t fb_off;
+    uint16_t fb_len;
+    uint32_t name_off;
+    uint16_t name_len;
     const char* audio_path;      // ej. "/sounds/perro.wav"
     uint8_t letter_count;        // Cantidad de letras en el nombre
     uint8_t letter_x[12];        // Posicion X de cada letra en Zona 3
@@ -697,7 +715,7 @@ typedef struct {{
     const char* letter_keys;     // Letras en minuscula ASCII para /letters/<c>.wav
 }} AnimalAsset;
 
-{chr(10).join(arrays_c)}
+{z_array}
 
 static const uint8_t ANIMAL_COUNT = {len(ANIMALS)};
 
@@ -710,7 +728,7 @@ static const AnimalAsset ANIMALS[ANIMAL_COUNT] = {{
     OUT_HEADER.write_text(header_content, encoding="utf-8")
     build_preview_sheet(preview_screens, sleep_img)
 
-    print(f"[OK] Generado: {OUT_HEADER}")
+    print(f"[OK] Generado: {OUT_HEADER} ({len(blob)/1024:.1f} KB zlib vs {raw_total/1024:.1f} KB raw)")
     print(f"[OK] Preview:  {OUT_PREVIEW}")
     return 0
 
