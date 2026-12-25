@@ -29,6 +29,8 @@ SPRITES_DIR = TOOLS_DIR / "sprites"
 
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
+if str(SPRITES_DIR) not in sys.path:
+    sys.path.insert(0, str(SPRITES_DIR))
 
 from abc_sprites._style import BLACK, HEIGHT, WHITE, WIDTH, save_sprite_pair  # noqa: E402
 
@@ -111,6 +113,8 @@ def _render_mono(mod) -> Tuple[Image.Image, Image.Image]:
 
 
 def _render_oveja(mod) -> Tuple[Image.Image, Image.Image]:
+    if hasattr(mod, "render_oveja_frame"):
+        return mod.render_oveja_frame(jumping=False, with_bubble=False).convert("L"), mod.render_oveja_frame(jumping=True, with_bubble=False).convert("L")
     mod.draw_speech_bubble = lambda *a, **k: None
     img_a = Image.new("L", (mod.WIDTH, mod.HEIGHT), 255)
     draw_a = ImageDraw.Draw(img_a)

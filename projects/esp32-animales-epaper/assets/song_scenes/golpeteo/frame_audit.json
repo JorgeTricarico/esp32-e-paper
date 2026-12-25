@@ -1,0 +1,82 @@
+[
+  {
+    "idx": 0,
+    "id": "golpeteo_00",
+    "label": "Golpeteo · punos chocan",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 923,
+    "ink_pct": 7.33
+  },
+  {
+    "idx": 1,
+    "id": "golpeteo_01",
+    "label": "Golpeteo · puno arriba",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 925,
+    "ink_pct": 7.34
+  },
+  {
+    "idx": 2,
+    "id": "golpeteo_02",
+    "label": "Aplauso · palmas juntas",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 937,
+    "ink_pct": 7.45
+  },
+  {
+    "idx": 3,
+    "id": "golpeteo_03",
+    "label": "Aplauso · palmas abiertas",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 923,
+    "ink_pct": 7.28
+  },
+  {
+    "idx": 4,
+    "id": "golpeteo_04",
+    "label": "Puercoespin · quieto",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1057,
+    "ink_pct": 8.86
+  },
+  {
+    "idx": 5,
+    "id": "golpeteo_05",
+    "label": "Puercoespin · salta!",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1084,
+    "ink_pct": 9.28
+  },
+  {
+    "idx": 6,
+    "id": "golpeteo_06",
+    "label": "Afuera/adentro · base",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1126,
+    "ink_pct": 9.71
+  },
+  {
+    "idx": 7,
+    "id": "golpeteo_07",
+    "label": "Afuera/adentro · baila!",
+    "width": 200,
+    "height": 128,
+    "raw_bytes": 3200,
+    "zlib_bytes": 1173,
+    "ink_pct": 10.1
+  }
+]

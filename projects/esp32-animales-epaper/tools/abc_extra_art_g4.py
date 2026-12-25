@@ -93,44 +93,30 @@ def _violin(fb: bool) -> str:
     )
 
 
-def _wombat(fb: bool) -> str:
-    ground = '<path d="M 48 424 Q 256 404 464 424 Q 464 446 256 446 Q 48 446 48 424 Z" fill="#000000"/>'
-    leaf = (
-        '<g transform="translate(424,296)">'
-        '<path d="M 0 0 C 26 -38 66 -28 56 12 C 30 30 6 20 0 0 Z" fill="#000000"/>'
-        '<path d="M 10 -4 Q 32 -12 46 2" fill="none" stroke="#FFFFFF" stroke-width="6"/>'
-        '</g>'
-        + _sparkle(368, 128, 22)
-        if fb else ""
+def _wifi(fb: bool) -> str:
+    # Icono universal WiFi sobre router/emisor con 3 arcos gruesos que se expanden y brillan en Frame B
+    if fb:
+        arcs = (
+            '<path d="M 164 294 A 118 118 0 0 1 348 294" fill="none" stroke="#000000" stroke-width="30"/>'
+            '<path d="M 110 226 A 192 192 0 0 1 402 226" fill="none" stroke="#000000" stroke-width="30"/>'
+            '<path d="M 56 158 A 266 266 0 0 1 456 158" fill="none" stroke="#000000" stroke-width="30"/>'
+            '<circle cx="256" cy="364" r="40" fill="#000000"/>'
+            + _sparkle(84, 304, 28) + _sparkle(428, 304, 28) + _sparkle(256, 56, 26)
+        )
+    else:
+        arcs = (
+            '<path d="M 184 308 A 94 94 0 0 1 328 308" fill="none" stroke="#000000" stroke-width="24"/>'
+            '<path d="M 140 250 A 154 154 0 0 1 372 250" fill="none" stroke="#000000" stroke-width="24"/>'
+            '<path d="M 96 192 A 212 212 0 0 1 416 192" fill="none" stroke="#000000" stroke-width="24"/>'
+            '<circle cx="256" cy="364" r="32" fill="#000000"/>'
+        )
+    base = (
+        '<rect x="132" y="408" width="248" height="44" rx="18" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>'
+        '<circle cx="178" cy="430" r="8" fill="#000000"/>'
+        '<circle cx="212" cy="430" r="8" fill="#000000"/>'
+        '<circle cx="332" cy="430" r="10" fill="#000000"/>'
     )
-    return (
-        ground
-        + f"""
-        <g transform="translate(0,{-14 if fb else 0})">
-          <!-- Cuerpo rechoncho peludo con sombra dorsal -->
-          <ellipse cx="222" cy="294" rx="142" ry="100" fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
-          <path d="M 106 244 C 154 196 256 190 318 226 C 244 226 168 242 106 286 Z" fill="#000000"/>
-          <!-- Pelitos -->
-          <path d="M 148 316 L 166 322 M 192 332 L 210 338 M 242 322 L 260 326 M 132 288 L 148 292"
-                stroke="#000000" stroke-width="9"/>
-          <!-- Patas cortas robustas -->
-          <rect x="122" y="362" width="48" height="58" rx="16" fill="#000000"/>
-          <rect x="248" y="362" width="48" height="58" rx="16" fill="#000000"/>
-          <!-- Orejas redondas -->
-          <circle cx="308" cy="186" r="28" fill="#000000"/>
-          <circle cx="386" cy="186" r="28" fill="#000000"/>
-          <!-- Cabeza grande y adorable -->
-          <ellipse cx="352" cy="262" rx="88" ry="74" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-          <circle cx="328" cy="242" r="12" fill="#000000"/><circle cx="324" cy="237" r="4.5" fill="#FFFFFF"/>
-          <circle cx="384" cy="242" r="12" fill="#000000"/><circle cx="380" cy="237" r="4.5" fill="#FFFFFF"/>
-          <!-- Nariz gigante negra clasica del wombat -->
-          <ellipse cx="364" cy="284" rx="28" ry="20" fill="#000000"/>
-          <ellipse cx="356" cy="278" rx="8" ry="4" fill="#FFFFFF"/>
-          {('<path d="M 346 310 Q 368 332 390 310 Z" fill="#000000"/>'
-            if fb else '<path d="M 348 310 Q 366 322 384 310" fill="none" stroke="#000000" stroke-width="8"/>')}
-        </g>"""
-        + leaf
-    )
+    return base + arcs
 
 
 def _wok(fb: bool) -> str:
@@ -165,98 +151,77 @@ def _wok(fb: bool) -> str:
 
 
 def _xilofonista(fb: bool) -> str:
-    arm_l = "M 206 226 L 96 102" if fb else "M 206 226 L 148 310"
-    arm_r = "M 306 226 L 416 104" if fb else "M 306 226 L 364 310"
-    mal_l = (96, 102) if fb else (148, 310)
-    mal_r = (416, 104) if fb else (364, 310)
-    jump_y = -24 if fb else 0
-    # Teclas BLANCAS escalonadas con contorno negro bien separadas (estilo Slot 0 X-XILOFON)
+    arm_l = "M 196 226 L 86 92" if fb else "M 196 226 L 138 320"
+    arm_r = "M 316 226 L 426 94" if fb else "M 316 226 L 374 320"
+    mal_l = (86, 92) if fb else (138, 320)
+    mal_r = (426, 94) if fb else (374, 320)
+    jump_y = -28 if fb else 0
     bars = ""
     for i in range(5):
         bh = 114 - i * 13
-        bx = 104 + i * 64
+        bx = 96 + i * 66
         by = 344 + (114 - bh) // 2
-        bars += f'<rect x="{bx}" y="{by}" width="46" height="{bh}" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="12"/>'
-        bars += f'<circle cx="{bx+23}" cy="{by+20}" r="5" fill="#000000"/>'
+        bars += f'<rect x="{bx}" y="{by}" width="50" height="{bh}" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="12"/>'
+        bars += f'<circle cx="{bx+25}" cy="{by+20}" r="6" fill="#000000"/>'
     notes = (
-        _note(64, 134, 1.55) + _note(444, 118, 1.55) + _note(162, 62, 1.25)
-        + _sparkle(344, 58, 26) + _sparkle(256, 48, 22)
+        _note(62, 134, 1.75) + _note(446, 118, 1.75) + _note(162, 56, 1.35)
+        + _sparkle(346, 56, 28) + _sparkle(256, 44, 24)
         if fb else ""
     )
     return f"""
     <g>
       {notes}
       <g transform="translate(0,{jump_y})">
-        <circle cx="256" cy="144" r="56" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-        <path d="M 198 142 C 196 76 316 76 314 142 C 294 110 220 110 198 142 Z" fill="#000000"/>
-        <circle cx="236" cy="148" r="9" fill="#000000"/>
-        <circle cx="276" cy="148" r="9" fill="#000000"/>
-        {('<path d="M 232 170 Q 256 196 280 170 Z" fill="#000000"/>'
-          if fb else '<path d="M 234 172 Q 256 188 278 172" fill="none" stroke="#000000" stroke-width="9"/>')}
-        <path d="M 198 326 L 208 206 L 304 206 L 314 326 Z" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-        <rect x="206" y="238" width="100" height="20" fill="#000000"/>
-        <rect x="202" y="282" width="108" height="20" fill="#000000"/>
-        <path d="{arm_l}" stroke="#000000" stroke-width="15"/>
-        <path d="{arm_r}" stroke="#000000" stroke-width="15"/>
-        <circle cx="{mal_l[0]}" cy="{mal_l[1]}" r="20" fill="#000000"/>
-        <circle cx="{mal_r[0]}" cy="{mal_r[1]}" r="20" fill="#000000"/>
+        <circle cx="256" cy="144" r="60" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
+        <path d="M 194 140 C 192 70 320 70 318 140 C 296 108 218 108 194 140 Z" fill="#000000"/>
+        <circle cx="234" cy="148" r="10" fill="#000000"/>
+        <circle cx="278" cy="148" r="10" fill="#000000"/>
+        {('<path d="M 228 172 Q 256 202 284 172 Z" fill="#000000"/>'
+          if fb else '<path d="M 232 174 Q 256 192 280 174" fill="none" stroke="#000000" stroke-width="10"/>')}
+        <path d="M 194 328 L 204 206 L 308 206 L 318 328 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
+        <rect x="202" y="238" width="108" height="22" fill="#000000"/>
+        <rect x="198" y="282" width="116" height="22" fill="#000000"/>
+        <path d="{arm_l}" stroke="#000000" stroke-width="16"/>
+        <path d="{arm_r}" stroke="#000000" stroke-width="16"/>
+        <circle cx="{mal_l[0]}" cy="{mal_l[1]}" r="22" fill="#000000"/>
+        <circle cx="{mal_r[0]}" cy="{mal_r[1]}" r="22" fill="#000000"/>
       </g>
       {bars}
     </g>"""
 
 
-def _xolo(fb: bool) -> str:
-    ground = '<path d="M 52 440 Q 256 420 460 440 Q 460 460 256 460 Q 52 460 52 440 Z" fill="#000000"/>'
-    tail_end = (64, 182) if fb else (72, 238)
-    jaw = (
-        '<path d="M 380 194 L 456 172 L 444 208 Z" fill="#000000"/>'
-        '<path d="M 380 208 L 448 232 L 424 244 Z" fill="#000000"/>'
-        '<path d="M 464 162 L 486 150 M 468 198 L 494 202" stroke="#000000" stroke-width="10"/>'
-        if fb else
-        '<path d="M 374 190 L 448 208 C 454 226 434 240 400 234 L 368 220 Z" fill="#000000"/>'
+def _rayosx(fb: bool) -> str:
+    # Placa radiografica enmarcada en negro con mano y huesitos blancos nitidos!
+    # En Frame B: efecto de flash de rayos X (escala invertida interior + haz escaner + destellos!)
+    bg_plate = "#FFFFFF" if fb else "#000000"
+    fg_bone = "#000000" if fb else "#FFFFFF"
+    plate = (
+        f'<rect x="78" y="54" width="356" height="404" rx="28" fill="{bg_plate}" stroke="#000000" stroke-width="18"/>'
+        f'<rect x="98" y="74" width="316" height="364" rx="18" fill="{bg_plate}" stroke="{fg_bone}" stroke-width="8"/>'
+        # Muñeca y huesos de la mano nitidos
+        f'<rect x="218" y="346" width="30" height="72" rx="12" fill="{fg_bone}"/>'
+        f'<rect x="262" y="346" width="30" height="72" rx="12" fill="{fg_bone}"/>'
+        f'<circle cx="255" cy="316" r="42" fill="{fg_bone}"/>'
+        f'<line x1="214" y1="312" x2="150" y2="256" stroke="{fg_bone}" stroke-width="22" stroke-linecap="round"/>'
+        f'<line x1="226" y1="278" x2="196" y2="154" stroke="{fg_bone}" stroke-width="22" stroke-linecap="round"/>'
+        f'<line x1="254" y1="272" x2="254" y2="118" stroke="{fg_bone}" stroke-width="22" stroke-linecap="round"/>'
+        f'<line x1="282" y1="278" x2="314" y2="148" stroke="{fg_bone}" stroke-width="22" stroke-linecap="round"/>'
+        f'<line x1="296" y1="298" x2="358" y2="206" stroke="{fg_bone}" stroke-width="20" stroke-linecap="round"/>'
+        f'<line x1="176" y1="242" x2="342" y2="242" stroke="{bg_plate}" stroke-width="8"/>'
+        f'<line x1="196" y1="194" x2="322" y2="194" stroke="{bg_plate}" stroke-width="8"/>'
     )
-    # Patas redondeadas y animadas en trote en Frame B
     if fb:
-        legs = (
-            '<line x1="138" y1="316" x2="104" y2="416" stroke="#000000" stroke-width="26"/>'
-            '<line x1="184" y1="316" x2="176" y2="424" stroke="#000000" stroke-width="24"/>'
-            '<line x1="286" y1="316" x2="316" y2="418" stroke="#000000" stroke-width="24"/>'
-            '<line x1="328" y1="306" x2="376" y2="394" stroke="#000000" stroke-width="26"/>'
+        fx = (
+            '<rect x="46" y="218" width="420" height="28" rx="14" fill="#000000" stroke="#FFFFFF" stroke-width="6"/>'
+            '<text x="358" y="146" font-family="Arial Black, Arial" font-size="68" font-weight="900" fill="#000000">X</text>'
+            + _sparkle(48, 124, 30) + _sparkle(464, 124, 30)
+            + _sparkle(48, 344, 26) + _sparkle(464, 344, 26)
         )
     else:
-        legs = (
-            '<line x1="138" y1="316" x2="138" y2="430" stroke="#000000" stroke-width="26"/>'
-            '<line x1="182" y1="316" x2="182" y2="430" stroke="#000000" stroke-width="24"/>'
-            '<line x1="284" y1="316" x2="284" y2="430" stroke="#000000" stroke-width="24"/>'
-            '<line x1="326" y1="316" x2="326" y2="430" stroke="#000000" stroke-width="26"/>'
+        fx = (
+            '<text x="358" y="146" font-family="Arial Black, Arial" font-size="68" font-weight="900" fill="#FFFFFF">X</text>'
         )
-    return (
-        ground
-        + f"""
-        <g transform="translate(0,{-16 if fb else 0})">
-          <path d="M 118 282 Q 72 252 {tail_end[0]} {tail_end[1]}" fill="none" stroke="#000000" stroke-width="18"/>
-          {legs}
-          <!-- Cuerpo amigable y redondeado con brillo y pecho blanco -->
-          <path d="M 110 288 C 118 232 216 218 308 234 L 324 166 L 366 176 L 346 286
-                   C 338 336 276 340 224 334 C 166 328 106 334 110 288 Z"
-                fill="#000000"/>
-          <path d="M 152 264 Q 222 246 292 256" fill="none" stroke="#FFFFFF" stroke-width="12"/>
-          <ellipse cx="332" cy="272" rx="18" ry="30" fill="#FFFFFF"/>
-          <!-- Collar con medallita -->
-          <rect x="306" y="216" width="54" height="16" rx="8" fill="#FFFFFF"/>
-          <circle cx="352" cy="242" r="12" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
-          <!-- Orejas redondeadas simpaticas (menos cuernos) -->
-          <path d="M 316 178 C 296 118 304 82 326 92 C 344 100 350 138 348 164 Z" fill="#000000"/>
-          <path d="M 322 158 C 312 126 318 106 328 112 C 336 118 338 140 338 156 Z" fill="#FFFFFF"/>
-          <path d="M 346 168 C 354 110 374 78 392 92 C 406 104 398 142 384 170 Z" fill="#000000"/>
-          <path d="M 358 154 C 364 126 374 106 382 114 C 388 122 384 142 374 158 Z" fill="#FFFFFF"/>
-          <circle cx="352" cy="190" r="38" fill="#000000"/>
-          <circle cx="362" cy="182" r="13" fill="#FFFFFF"/>
-          <circle cx="365" cy="182" r="6" fill="#000000"/>
-          {jaw}
-        </g>"""
-        + (_sparkle(48, 152, 20) if fb else "")
-    )
+    return plate + fx
 
 
 def _yate(fb: bool) -> str:
@@ -425,10 +390,10 @@ def build_group4() -> Dict[str, Callable[[bool], str]]:
     return {
         "velero": _velero,
         "violin": _violin,
-        "wombat": _wombat,
+        "wifi": _wifi,
         "wok": _wok,
         "xilofonista": _xilofonista,
-        "xolo": _xolo,
+        "rayosx": _rayosx,
         "yate": _yate,
         "yacare": _yacare,
         "zapato": _zapato,

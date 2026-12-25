@@ -152,7 +152,148 @@
       88,
       92
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 680,
+        "frames": [1, 0]
+      },
+      {
+        "cue_pct": 6,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [3, 2]
+      },
+      {
+        "cue_pct": 11,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [4, 5]
+      },
+      {
+        "cue_pct": 16,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 720,
+        "frames": [6, 7]
+      },
+      {
+        "cue_pct": 21,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 680,
+        "frames": [1, 0]
+      },
+      {
+        "cue_pct": 26,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [3, 2]
+      },
+      {
+        "cue_pct": 31,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [4, 5]
+      },
+      {
+        "cue_pct": 35,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 720,
+        "frames": [6, 7]
+      },
+      {
+        "cue_pct": 40,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "frame_interval_ms": 680,
+        "frames": [1, 0]
+      },
+      {
+        "cue_pct": 45,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [3, 2]
+      },
+      {
+        "cue_pct": 50,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [4, 5]
+      },
+      {
+        "cue_pct": 54,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 720,
+        "frames": [6, 7]
+      },
+      {
+        "cue_pct": 59,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 680,
+        "frames": [1, 0]
+      },
+      {
+        "cue_pct": 64,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [3, 2]
+      },
+      {
+        "cue_pct": 69,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [4, 5]
+      },
+      {
+        "cue_pct": 73,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 720,
+        "frames": [6, 7]
+      },
+      {
+        "cue_pct": 78,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "frame_interval_ms": 680,
+        "frames": [1, 0]
+      },
+      {
+        "cue_pct": 83,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 650,
+        "frames": [3, 2]
+      },
+      {
+        "cue_pct": 88,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 750,
+        "frames": [4, 5]
+      },
+      {
+        "cue_pct": 92,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "frame_interval_ms": 720,
+        "frames": [6, 7]
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -169,7 +310,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
-        "stage": 1,
+        "stage": 2,
         "cue_pct": 6
       },
       {
@@ -178,7 +319,7 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
-        "stage": 2,
+        "stage": 4,
         "cue_pct": 11
       },
       {
@@ -187,7 +328,7 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "stage": 3,
+        "stage": 6,
         "cue_pct": 16
       },
       {
@@ -205,7 +346,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
-        "stage": 1,
+        "stage": 2,
         "cue_pct": 26
       },
       {
@@ -214,7 +355,7 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
-        "stage": 2,
+        "stage": 4,
         "cue_pct": 31
       },
       {
@@ -223,7 +364,7 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "stage": 3,
+        "stage": 6,
         "cue_pct": 35
       },
       {
@@ -241,7 +382,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
-        "stage": 1,
+        "stage": 2,
         "cue_pct": 45
       },
       {
@@ -250,7 +391,7 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
-        "stage": 2,
+        "stage": 4,
         "cue_pct": 50
       },
       {
@@ -259,7 +400,7 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "stage": 3,
+        "stage": 6,
         "cue_pct": 54
       },
       {
@@ -277,7 +418,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
-        "stage": 1,
+        "stage": 2,
         "cue_pct": 64
       },
       {
@@ -286,7 +427,7 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
-        "stage": 2,
+        "stage": 4,
         "cue_pct": 69
       },
       {
@@ -295,7 +436,7 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "stage": 3,
+        "stage": 6,
         "cue_pct": 73
       },
       {
@@ -313,7 +454,7 @@
           "LAS DOS MANOS",
           "SUENAN ASÍ"
         ],
-        "stage": 1,
+        "stage": 2,
         "cue_pct": 83
       },
       {
@@ -322,7 +463,7 @@
           "SE PARECE A UN",
           "PUERCOESPÍN"
         ],
-        "stage": 2,
+        "stage": 4,
         "cue_pct": 88
       },
       {
@@ -331,7 +472,7 @@
           "CON LAS MANOS",
           "JUEGO ASÍ"
         ],
-        "stage": 3,
+        "stage": 6,
         "cue_pct": 92
       }
     ]
@@ -715,7 +856,7 @@
         "cue_pct": 0,
         "full_refresh": false,
         "fast_ghost": false,
-        "frame_interval_ms": 1100,
+        "frame_interval_ms": 1400,
         "frames": [
           0,
           1
@@ -725,7 +866,7 @@
         "cue_pct": 7,
         "full_refresh": false,
         "fast_ghost": false,
-        "frame_interval_ms": 650,
+        "frame_interval_ms": 850,
         "frames": [
           2,
           3
@@ -735,7 +876,7 @@
         "cue_pct": 13,
         "full_refresh": false,
         "fast_ghost": true,
-        "frame_interval_ms": 280,
+        "frame_interval_ms": 520,
         "frames": [
           4,
           8,
@@ -747,7 +888,7 @@
         "cue_pct": 20,
         "full_refresh": true,
         "fast_ghost": false,
-        "frame_interval_ms": 750,
+        "frame_interval_ms": 950,
         "frames": [
           6,
           7
@@ -755,27 +896,35 @@
       },
       {
         "cue_pct": 26,
-        "full_refresh": false,
+        "full_refresh": true,
         "fast_ghost": true,
-        "frame_interval_ms": 340,
+        "frame_interval_ms": 600,
         "frames": [
-          3,
           2,
-          3,
-          8
+          3
         ]
       },
       {
         "cue_pct": 32,
-        "full_refresh": false,
-        "fast_ghost": true,
+        "full_refresh": true,
+        "fast_ghost": false,
         "oneshot": true,
-        "frame_interval_ms": 340,
+        "frame_interval_ms": 1400,
         "frames": [
           6,
-          9,
-          9,
+          9
+        ]
+      },
+      {
+        "cue_pct": 36,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": true,
+        "frame_interval_ms": 580,
+        "frames": [
           4,
+          8,
+          5,
           8,
           5
         ]
@@ -785,7 +934,7 @@
         "full_refresh": false,
         "fast_ghost": true,
         "oneshot": true,
-        "frame_interval_ms": 550,
+        "frame_interval_ms": 1850,
         "frames": [
           0,
           10,
@@ -796,11 +945,10 @@
         "cue_pct": 45,
         "full_refresh": false,
         "fast_ghost": false,
-        "frame_interval_ms": 950,
+        "frame_interval_ms": 1400,
         "frames": [
           1,
           0,
-          1,
           1
         ]
       },
@@ -808,7 +956,7 @@
         "cue_pct": 57,
         "full_refresh": true,
         "fast_ghost": true,
-        "frame_interval_ms": 260,
+        "frame_interval_ms": 520,
         "frames": [
           4,
           8,
@@ -820,10 +968,8 @@
         "cue_pct": 76,
         "full_refresh": false,
         "fast_ghost": true,
-        "frame_interval_ms": 300,
+        "frame_interval_ms": 600,
         "frames": [
-          2,
-          3,
           2,
           3
         ]
@@ -832,12 +978,12 @@
         "cue_pct": 88,
         "full_refresh": false,
         "fast_ghost": false,
-        "frame_interval_ms": 600,
+        "frame_interval_ms": 900,
         "frames": [
           4,
+          8,
           5,
-          6,
-          7
+          0
         ]
       }
     ],
@@ -938,7 +1084,7 @@
           "MUCHAS BRUJERÍAS,",
           "¡ABRACADABRA, PUF!"
         ],
-        "stage": 7,
+        "stage": 4,
         "cue_pct": 88
       }
     ]

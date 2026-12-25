@@ -667,6 +667,7 @@ static void taskDisplay(void *pvParameters) {
     uint8_t abcSlot = 0;
     uint8_t lastSongStage = 0xFF;
     int8_t activeSongAct = -1;
+    int8_t lastHandledSongStep = -1;
     uint8_t activeActFrameIdx = 0;
     uint32_t lastSongFrameMs = 0;
 
@@ -721,6 +722,7 @@ static void taskDisplay(void *pvParameters) {
                             uint8_t stepIdx = (msg.letterIdx < 0) ? 0 : (uint8_t)msg.letterIdx;
                             if (stepIdx >= song.step_count) stepIdx = (uint8_t)(song.step_count - 1);
                             const SongStep &step = SONG_STEPS[song.step_start + stepIdx];
+                            lastHandledSongStep = static_cast<int8_t>(stepIdx);
                             if (song.act_count > 0) {
                                 int8_t wantAct = findSongActForDs(song, s_songProgressDs);
                                 epd.drawSongFooter(songIdx, static_cast<int8_t>(stepIdx));
@@ -788,6 +790,7 @@ static void taskDisplay(void *pvParameters) {
                 abcSlot = 0;
                 lastSongStage = 0xFF;
                 activeSongAct = -1;
+                lastHandledSongStep = -1;
                 activeActFrameIdx = 0;
                 lastSongFrameMs = 0;
                 s_songProgressPct = 0;
@@ -858,6 +861,7 @@ static void taskDisplay(void *pvParameters) {
                         // EVT_SONG_STAGE(0) dispara el refresco de parte 0 al iniciar el canto
                         lastSongStage = 0xFF;
                         activeSongAct = -1;
+                        lastHandledSongStep = -1;
                         activeActFrameIdx = 0;
                         lastSongFrameMs = 0;
                         s_songProgressPct = 0;
@@ -880,6 +884,7 @@ static void taskDisplay(void *pvParameters) {
                     } else if (res.mode == MODE_SONGS) {
                         lastSongStage = 0xFF;
                         activeSongAct = -1;
+                        lastHandledSongStep = -1;
                         activeActFrameIdx = 0;
                         lastSongFrameMs = 0;
                         s_songProgressPct = 0;
@@ -948,22 +953,35 @@ static void taskDisplay(void *pvParameters) {
                 if (song.act_count > 0) {
                     int8_t wantAct = findSongActForDs(song, s_songProgressDs);
                     if (wantAct >= 0 && wantAct != activeSongAct) {
-                        activeSongAct = wantAct;
-                        activeActFrameIdx = 0;
-                        const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)activeSongAct];
-                        uint8_t firstFrame = (act.frame_seq_len > 0)
-                                                 ? SONG_ACT_FRAMES[act.frame_seq_start]
-                                                 : 0;
-                        epd.drawSongStage(songIdx, firstFrame);
-                        lastSongStage = firstFrame;
-                        if ((act.flags & SONG_ACT_FLAG_FULL_REFRESH) && activeSongAct > 0) {
-                            epd.displayFull();
-                        } else if (act.flags & SONG_ACT_FLAG_FAST_GHOST) {
-                            epd.displayPartialFast();
-                        } else {
-                            epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, SONG_STAGE_H);
+                        const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)wantAct];
+                        int16_t nextStep = (int16_t)lastHandledSongStep + 1;
+                        bool deferForStep = false;
+                        if (nextStep >= 0 && nextStep < song.step_count) {
+                            uint16_t stepDs = SONG_STEPS[song.step_start + (uint16_t)nextStep].cue_ds;
+                            int32_t diff = (int32_t)stepDs - (int32_t)act.cue_ds;
+                            if (diff >= -2 && diff <= 2 &&
+                                (uint16_t)(s_songProgressDs + 2) >= stepDs &&
+                                s_songProgressDs < (uint16_t)(stepDs + 3)) {
+                                deferForStep = true;
+                            }
                         }
-                        lastSongFrameMs = millis();
+                        if (!deferForStep) {
+                            activeSongAct = wantAct;
+                            activeActFrameIdx = 0;
+                            uint8_t firstFrame = (act.frame_seq_len > 0)
+                                                     ? SONG_ACT_FRAMES[act.frame_seq_start]
+                                                     : 0;
+                            epd.drawSongStage(songIdx, firstFrame);
+                            lastSongStage = firstFrame;
+                            if ((act.flags & SONG_ACT_FLAG_FULL_REFRESH) && activeSongAct > 0) {
+                                epd.displayFull();
+                            } else if (act.flags & SONG_ACT_FLAG_FAST_GHOST) {
+                                epd.displayPartialFast();
+                            } else {
+                                epd.displayPartialWindow(0, SONG_STAGE_Y, EPD_WIDTH, SONG_STAGE_H);
+                            }
+                            lastSongFrameMs = millis();
+                        }
                     } else if (activeSongAct >= 0) {
                         const SongAct &act = SONG_ACTS[song.act_start + (uint8_t)activeSongAct];
                         bool isOneShot = (act.flags & SONG_ACT_FLAG_ONESHOT) != 0;

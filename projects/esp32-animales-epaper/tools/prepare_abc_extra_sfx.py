@@ -47,20 +47,20 @@ BASE_SFX_IDX_BY_ID: Dict[str, int] = {sid: i for i, (sid, _) in enumerate(sfx.AB
 
 EXTRA_SFX_IDS: List[str] = [
     "breeze_leaves",   # 0: arbol, flor
-    "scurry",          # 1: arana, quirquincho
+    "scurry",          # 1: arana
     "crunch",          # 2: banana, frutilla, kiwi, manzana, naranja, sandia, zanahoria
     "dino_roar",       # 3: dinosaurio, yacare
     "dolphin",         # 4: delfin
-    "magic_twinkle",   # 5: estrella, luna, regalo, unicornio
+    "magic_twinkle",   # 5: estrella, kiosco, luna, regalo, unicornio, wifi
     "boing_pop",       # 6: caracol, hongo, ojo
-    "magnet_snap",     # 7: iman
+    "magnet_snap",     # 7: iman, rayosx
     "icy_wind",        # 8: iglu
     "bubbles",         # 9: jabon
-    "paddle_splash",   # 10: kayak
+    "quena_flute",     # 10: quena
     "bear_growl",      # 11: oso
     "ball_bounce",     # 12: pelota
-    "violin",          # 13: violin
-    "sizzle",          # 14: wok, noquis
+    "violin",          # 13: ukelele, violin
+    "sizzle",          # 14: quincho, wok, noquis
     "footsteps",       # 15: zapato
 ]
 
@@ -68,17 +68,13 @@ EXTRA_SFX_IDX_BY_ID: Dict[str, int] = {eid: i for i, eid in enumerate(EXTRA_SFX_
 
 ANIMAL_ALIAS: Dict[str, str] = {
     "nido": "gorrion",
-    "urraca": "benteveo",
-    "xolo": "perro",
 }
 
 BASE_SFX_MAP: Dict[str, str] = {
     "jugo": "taza",
     "nu": "nandu",
-    "quitasol": "isla",
     "raton": "queso",
     "velero": "isla",
-    "wombat": "koala",
     "xilofonista": "xilofono",
     "yate": "barco",
 }
@@ -87,7 +83,6 @@ EXTRA_SFX_MAP: Dict[str, str] = {
     "arbol": "breeze_leaves",
     "flor": "breeze_leaves",
     "arana": "scurry",
-    "quirquincho": "scurry",
     "banana": "crunch",
     "frutilla": "crunch",
     "kiwi": "crunch",
@@ -99,19 +94,24 @@ EXTRA_SFX_MAP: Dict[str, str] = {
     "yacare": "dino_roar",
     "delfin": "dolphin",
     "estrella": "magic_twinkle",
+    "kiosco": "magic_twinkle",
     "luna": "magic_twinkle",
     "regalo": "magic_twinkle",
     "unicornio": "magic_twinkle",
+    "wifi": "magic_twinkle",
     "caracol": "boing_pop",
     "hongo": "boing_pop",
     "ojo": "boing_pop",
     "iman": "magnet_snap",
+    "rayosx": "magnet_snap",
     "iglu": "icy_wind",
     "jabon": "bubbles",
-    "kayak": "paddle_splash",
+    "quena": "quena_flute",
     "oso": "bear_growl",
     "pelota": "ball_bounce",
+    "ukelele": "violin",
     "violin": "violin",
+    "quincho": "sizzle",
     "wok": "sizzle",
     "noquis": "sizzle",
     "zapato": "footsteps",
@@ -383,14 +383,15 @@ def synthesize_extra_sfx(sfx_id: str) -> List[int]:
             _add_sweep(buf, t0, 0.085, f0, f1, amp=0.82, exp_decay=4.0)
         return normalize_and_fade(buf)
 
-    if sfx_id == "paddle_splash":
-        dur = 0.62
+    if sfx_id == "quena_flute":
+        dur = 0.68
         n = int(sr * dur)
         buf = [0.0] * n
-        for t0 in (0.03, 0.30):
-            _add_band_noise(buf, rng, t0, 0.24, fc=1200, bw=1000, amp=0.95, decay_mul=0.55)
-            _add_sweep(buf, t0 + 0.03, 0.14, 340, 740, amp=0.45, exp_decay=4.0)
-            _add_sweep(buf, t0 + 0.08, 0.14, 620, 1180, amp=0.38, exp_decay=4.5)
+        # 3 notas dulces de quena andina (Mi5 -> Sol5 -> La5) con soplo suave y vibrato
+        notes = ((0.02, 0.19, 659.25, 0.72), (0.22, 0.19, 783.99, 0.78), (0.42, 0.24, 880.00, 0.82))
+        for t0, d, freq, amp in notes:
+            _add_tone_burst(buf, t0, d, freq, freq * 1.004, amp=amp, vib_hz=5.8, vib_depth=0.014, warmth=0.22)
+            _add_band_noise(buf, rng, t0, d * 0.85, fc=freq * 1.8, bw=600, amp=0.18, decay_mul=0.9)
         return normalize_and_fade(buf)
 
     if sfx_id == "bear_growl":

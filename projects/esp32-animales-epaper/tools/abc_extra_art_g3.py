@@ -13,52 +13,55 @@ from abc_extra_art_g1 import _note, _sparkle
 
 
 def _nu(fb: bool) -> str:
-    lift = -22 if fb else 0
-    ground = '<path d="M 52 448 Q 256 426 460 448 Q 460 468 256 468 Q 52 468 52 448 Z" fill="#000000"/>'
-    # Patas anatomicas limpias (galope en Frame B, sin bucles doblados raros)
+    lift = -26 if fb else 0
+    ground = '<path d="M 48 450 Q 256 428 464 450 Q 464 470 256 470 Q 48 470 48 450 Z" fill="#000000"/>'
     if fb:
         legs = (
-            '<line x1="126" y1="336" x2="86" y2="414" stroke="#000000" stroke-width="26"/>'
-            '<line x1="168" y1="344" x2="152" y2="418" stroke="#000000" stroke-width="22"/>'
-            '<line x1="274" y1="340" x2="316" y2="410" stroke="#000000" stroke-width="22"/>'
-            '<line x1="316" y1="330" x2="366" y2="394" stroke="#000000" stroke-width="26"/>'
+            '<line x1="126" y1="336" x2="82" y2="412" stroke="#000000" stroke-width="26"/>'
+            '<line x1="170" y1="344" x2="150" y2="420" stroke="#000000" stroke-width="22"/>'
+            '<line x1="274" y1="340" x2="322" y2="408" stroke="#000000" stroke-width="22"/>'
+            '<line x1="316" y1="330" x2="372" y2="392" stroke="#000000" stroke-width="26"/>'
         )
     else:
         legs = (
-            '<line x1="126" y1="340" x2="126" y2="438" stroke="#000000" stroke-width="26"/>'
-            '<line x1="170" y1="344" x2="170" y2="438" stroke="#000000" stroke-width="22"/>'
-            '<line x1="272" y1="344" x2="272" y2="438" stroke="#000000" stroke-width="22"/>'
-            '<line x1="316" y1="336" x2="316" y2="438" stroke="#000000" stroke-width="26"/>'
+            '<line x1="128" y1="340" x2="128" y2="438" stroke="#000000" stroke-width="26"/>'
+            '<line x1="172" y1="344" x2="172" y2="438" stroke="#000000" stroke-width="22"/>'
+            '<line x1="270" y1="344" x2="270" y2="438" stroke="#000000" stroke-width="22"/>'
+            '<line x1="314" y1="336" x2="314" y2="438" stroke="#000000" stroke-width="26"/>'
         )
     body = f"""
     <g transform="translate(0,{lift})">
-      <!-- Cola peluda larga -->
-      <path d="M 102 270 Q 54 {268 if fb else 324} 58 {224 if fb else 378}" fill="none" stroke="#000000" stroke-width="14"/>
-      <ellipse cx="58" cy="{214 if fb else 390}" rx="20" ry="26" fill="#000000"/>
+      <!-- Cola alegre con mechon -->
+      <path d="M 102 276 Q 48 {242 if fb else 324} 58 {194 if fb else 376}" fill="none" stroke="#000000" stroke-width="14"/>
+      <ellipse cx="58" cy="{186 if fb else 388}" rx="22" ry="26" fill="#000000"/>
       {legs}
-      <!-- Cuerpo robusto de ñu (sin rayas verticales tipo cebra; sombra de lomo limpia) -->
-      <path d="M 96 292 C 92 222 166 190 256 200 C 318 206 346 232 346 286
-               C 346 348 296 364 218 364 C 138 364 98 342 96 292 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <path d="M 118 242 C 166 204 264 202 326 232 C 258 232 182 246 118 286 Z" fill="#000000"/>
-      <!-- Crin/melena oscura gruesa en cuello -->
-      <path d="M 232 206 C 258 148 312 138 358 158 L 338 228 L 232 206 Z" fill="#000000"/>
-      <!-- Barba oscura del pecho -->
-      <path d="M 308 272 L 340 344 L 368 290 L 386 336 L 404 274 Z" fill="#000000"/>
-      <!-- Cabeza alargada de ñu + cuernos anchos curvados hacia afuera y arriba -->
-      <path d="M 326 190 C 316 126 352 98 394 114 C 430 128 446 212 438 258
-               C 430 296 364 294 342 260 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <path d="M 358 134 Q 290 122 292 78 Q 294 56 322 70" fill="none" stroke="#000000" stroke-width="20"/>
-      <path d="M 398 134 Q 468 122 466 78 Q 464 56 436 70" fill="none" stroke="#000000" stroke-width="20"/>
-      <ellipse cx="412" cy="248" rx="34" ry="26" fill="#000000"/>
-      <circle cx="400" cy="244" r="6" fill="#FFFFFF"/>
-      <circle cx="424" cy="244" r="6" fill="#FFFFFF"/>
-      <circle cx="378" cy="186" r="12" fill="#000000"/><circle cx="374" cy="182" r="4" fill="#FFFFFF"/>
+      <!-- Cuerpo simpatico de ñu con lomo curvado -->
+      <path d="M 96 292 C 92 216 172 184 260 198 C 322 206 350 234 348 290
+               C 346 352 294 366 216 366 C 138 366 98 342 96 292 Z"
+            fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      <path d="M 118 240 C 166 202 266 200 328 232 C 258 232 184 248 118 286 Z" fill="#000000"/>
+      <!-- Melena y barbita caracteristicas -->
+      <path d="M 226 206 C 252 142 308 134 358 156 L 336 226 Z" fill="#000000"/>
+      <path d="M 310 278 L 338 346 L 368 294 L 388 338 L 404 278 Z" fill="#000000"/>
+      <!-- Cabeza tierna + cuernos curvos bien definidos -->
+      <g transform="translate(382,198) rotate({-8 if fb else 0})">
+        <path d="M -26 -62 Q -96 -74 -92 -120 Q -90 -144 -60 -128" fill="none" stroke="#000000" stroke-width="20"/>
+        <path d="M 18 -62 Q 92 -74 88 -120 Q 86 -144 56 -128" fill="none" stroke="#000000" stroke-width="20"/>
+        <path d="M -58 -6 C -68 -74 -30 -100 14 -84 C 50 -70 66 16 58 62
+                 C 50 100 -18 98 -42 64 Z"
+              fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+        <ellipse cx="32" cy="52" rx="34" ry="26" fill="#000000"/>
+        <circle cx="20" cy="48" r="6" fill="#FFFFFF"/>
+        <circle cx="44" cy="48" r="6" fill="#FFFFFF"/>
+        <circle cx="-4" cy="-12" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="9"/>
+        <circle cx="1" cy="-12" r="9" fill="#000000"/>
+        <circle cx="-3" cy="-16" r="3.5" fill="#FFFFFF"/>
+        {('<path d="M 12 72 Q 32 90 52 72" fill="none" stroke="#FFFFFF" stroke-width="7"/>' if fb else '')}
+      </g>
     </g>"""
     fx = (
-        '<path d="M 48 318 L 92 318 M 40 356 L 80 356" stroke="#000000" stroke-width="11"/>'
-        + _sparkle(456, 174, 20)
+        '<path d="M 46 318 L 96 318 M 36 358 L 86 358 M 398 424 L 444 416" stroke="#000000" stroke-width="12"/>'
+        + _sparkle(456, 152, 24) + _sparkle(136, 118, 20)
         if fb else ""
     )
     return ground + body + fx
@@ -171,122 +174,117 @@ def _pelota(fb: bool) -> str:
     return f'<ellipse cx="256" cy="442" rx="{sh_rx}" ry="20" fill="#000000"/>' + fx + ball
 
 
-def _quirquincho(fb: bool) -> str:
-    ground = '<path d="M 48 416 Q 256 396 464 416 Q 464 438 256 438 Q 48 438 48 416 Z" fill="#000000"/>'
-    if fb:
-        # En Frame B corre alegre levantando polvo con estela de velocidad!
-        return (
-            ground
-            + '<path d="M 54 276 L 110 276 M 42 322 L 98 322 M 64 232 L 122 232" stroke="#000000" stroke-width="12"/>'
-            '<g transform="translate(18,-18) rotate(-8 256 300)">'
-            # Caparazon con bandas negras/blancas
-            '<path d="M 116 322 C 118 196 202 152 288 162 C 350 170 388 228 386 322 Z" fill="#000000"/>'
-            '<path d="M 156 208 Q 186 258 176 322 M 214 166 Q 244 238 232 322 M 274 164 Q 302 238 292 322 M 328 188 Q 348 248 342 322" '
-            'fill="none" stroke="#FFFFFF" stroke-width="18"/>'
-            # Cola y cabeza feliz
-            '<path d="M 116 320 L 66 348" stroke="#000000" stroke-width="18"/>'
-            '<ellipse cx="422" cy="298" rx="46" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>'
-            '<path d="M 382 272 L 368 214 L 408 252 Z" fill="#000000"/>'
-            '<circle cx="426" cy="292" r="9" fill="#000000"/>'
-            '<circle cx="464" cy="300" r="8" fill="#000000"/>'
-            # Patitas corriendo
-            '<rect x="148" y="318" width="28" height="72" rx="10" transform="rotate(28 162 318)" fill="#000000"/>'
-            '<rect x="208" y="318" width="28" height="72" rx="10" transform="rotate(-24 222 318)" fill="#000000"/>'
-            '<rect x="288" y="318" width="28" height="72" rx="10" transform="rotate(26 302 318)" fill="#000000"/>'
-            '<rect x="336" y="318" width="28" height="72" rx="10" transform="rotate(-28 350 318)" fill="#000000"/>'
-            '</g>'
-            '<ellipse cx="102" cy="396" rx="26" ry="12" fill="#FFFFFF" stroke="#000000" stroke-width="9"/>'
-            + _sparkle(426, 168, 22)
-        )
-    return (
-        ground
-        + '<path d="M 104 328 L 54 364" stroke="#000000" stroke-width="18"/>'
-        '<path d="M 108 332 C 110 206 196 164 282 174 C 344 182 380 238 378 332 Z" fill="#000000"/>'
-        '<path d="M 148 218 Q 178 268 168 332 M 206 176 Q 236 248 224 332 M 266 174 Q 294 248 284 332 M 320 198 Q 340 258 334 332" '
-        'fill="none" stroke="#FFFFFF" stroke-width="18"/>'
-        '<ellipse cx="414" cy="316" rx="46" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>'
-        '<path d="M 374 288 L 364 236 L 402 272 Z" fill="#000000"/>'
-        '<circle cx="416" cy="308" r="9" fill="#000000"/>'
-        '<circle cx="456" cy="316" r="8" fill="#000000"/>'
-        '<rect x="148" y="330" width="28" height="72" rx="10" fill="#000000"/>'
-        '<rect x="196" y="330" width="28" height="72" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="12"/>'
-        '<rect x="282" y="330" width="28" height="72" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="12"/>'
-        '<rect x="330" y="330" width="28" height="72" rx="10" fill="#000000"/>'
+def _quena(fb: bool) -> str:
+    rot = -28 if fb else -38
+    lift = -18 if fb else 0
+    # Quena andina tradicional en diagonal con embocadura en U, banda decorativa y agujeros bien nitidos
+    holes = "".join(
+        f'<circle cx="256" cy="{196 + i * 38}" r="12" fill="#000000"/>'
+        for i in range(5)
     )
-
-
-def _quitasol(fb: bool) -> str:
-    tilt = 10 if fb else -4
-    beach = (
-        '<path d="M 42 418 Q 256 382 470 418 L 470 462 L 42 462 Z" fill="#000000"/>'
-        '<path d="M 74 426 Q 160 404 246 426 T 430 426" fill="none" stroke="#FFFFFF" stroke-width="9"/>'
-    )
-    sun = (
-        '<circle cx="414" cy="96" r="34" fill="#000000"/>'
-        + "".join(
-            f'<line x1="{414+math.cos(i*math.pi/4)*46:.0f}" y1="{96+math.sin(i*math.pi/4)*46:.0f}" '
-            f'x2="{414+math.cos(i*math.pi/4)*66:.0f}" y2="{96+math.sin(i*math.pi/4)*66:.0f}" '
-            f'stroke="#000000" stroke-width="9"/>'
-            for i in range(8)
-        )
-        if fb else ""
-    )
-    umb = f"""
-    <g transform="rotate({tilt} 256 410)">
-      <line x1="256" y1="86" x2="256" y2="416" stroke="#000000" stroke-width="18"/>
-      <!-- Cupula playera a rayas negras y blancas -->
-      <path d="M 76 238 C 82 114 164 82 256 82 C 348 82 430 114 436 238
-               Q 392 216 348 238 Q 302 216 256 238 Q 210 216 164 238 Q 120 216 76 238 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <!-- Rayas negras gruesas -->
-      <path d="M 256 82 C 194 94 148 148 140 232 Q 178 218 206 232 C 210 156 230 104 256 82 Z" fill="#000000"/>
-      <path d="M 256 82 C 318 94 364 148 372 232 Q 334 218 306 232 C 302 156 282 104 256 82 Z" fill="#000000"/>
-      <circle cx="256" cy="78" r="14" fill="#000000"/>
+    flute = f"""
+    <g transform="translate(0,{lift}) rotate({rot} 256 266)">
+      <!-- Cuerpo de caña de quena -->
+      <rect x="220" y="64" width="72" height="388" rx="18" fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      <!-- Embocadura superior en U caracteristica de la quena -->
+      <path d="M 234 64 C 234 102 278 102 278 64 Z" fill="#000000"/>
+      <!-- Bandas tejidas andinas decorativas -->
+      <rect x="220" y="132" width="72" height="24" fill="#000000"/>
+      <path d="M 228 144 L 242 136 L 256 144 L 270 136 L 284 144" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+      <rect x="220" y="392" width="72" height="26" fill="#000000"/>
+      <path d="M 228 405 L 242 397 L 256 405 L 270 397 L 284 405" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+      {holes}
+      <!-- Sombra lateral limpia -->
+      <line x1="278" y1="164" x2="278" y2="386" stroke="#000000" stroke-width="6"/>
     </g>"""
-    wind = (
-        '<path d="M 48 142 Q 86 128 112 146 M 38 184 Q 76 172 100 188" fill="none" stroke="#000000" stroke-width="10"/>'
-        if fb else ""
+    # Notas musicales y ondas de sonido grandes en Frame B para >10% de cambio A->B
+    fx = (
+        _note(384, 128, 1.9) + _note(426, 224, 1.65) + _note(112, 168, 1.55)
+        + '<path d="M 92 108 Q 134 86 168 118 M 62 146 Q 112 120 148 156" fill="none" stroke="#000000" stroke-width="12"/>'
+        + _sparkle(368, 336, 26) + _sparkle(136, 366, 24)
+        if fb else
+        '<ellipse cx="272" cy="456" rx="140" ry="14" fill="#000000"/>'
     )
-    return sun + beach + umb + wind
+    return flute + fx
+
+
+def _quincho(fb: bool) -> str:
+    ground = '<path d="M 38 446 L 474 446 L 474 468 L 38 468 Z" fill="#000000"/>'
+    roof_fill = "#FFFFFF" if fb else "#000000"
+    roof_stripe = "#000000" if fb else "#FFFFFF"
+    roof = f"""
+    <g>
+      <rect x="82" y="218" width="28" height="232" fill="#000000"/>
+      <rect x="402" y="218" width="28" height="232" fill="#000000"/>
+      <polygon points="34,232 256,86 478,232" fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      <path d="M 74 232 L 256 112 L 438 232 Z" fill="{roof_fill}"/>
+      <line x1="120" y1="224" x2="256" y2="132" stroke="{roof_stripe}" stroke-width="10"/>
+      <line x1="184" y1="224" x2="256" y2="174" stroke="{roof_stripe}" stroke-width="10"/>
+      <line x1="392" y1="224" x2="256" y2="132" stroke="{roof_stripe}" stroke-width="10"/>
+      <line x1="328" y1="224" x2="256" y2="174" stroke="{roof_stripe}" stroke-width="10"/>
+      <path d="M 34 232 Q 66 258 98 232 Q 130 258 162 232 Q 194 258 226 232 Q 256 258 286 232 Q 318 258 350 232 Q 382 258 414 232 Q 446 258 478 232"
+            fill="none" stroke="#000000" stroke-width="13"/>
+      <rect x="148" y="346" width="216" height="96" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
+      <rect x="160" y="384" width="192" height="46" rx="6" fill="#000000"/>
+      <line x1="172" y1="346" x2="172" y2="384" stroke="#000000" stroke-width="9"/>
+      <line x1="206" y1="346" x2="206" y2="384" stroke="#000000" stroke-width="9"/>
+      <line x1="240" y1="346" x2="240" y2="384" stroke="#000000" stroke-width="9"/>
+      <line x1="274" y1="346" x2="274" y2="384" stroke="#000000" stroke-width="9"/>
+      <line x1="308" y1="346" x2="308" y2="384" stroke="#000000" stroke-width="9"/>
+      <line x1="340" y1="346" x2="340" y2="384" stroke="#000000" stroke-width="9"/>
+      <rect x="334" y="96" width="44" height="72" fill="#FFFFFF" stroke="#000000" stroke-width="13"/>
+    </g>"""
+    fx = (
+        # Nubes grandes de humo del asado + llamas altas en la parrilla + destellos!
+        '<circle cx="356" cy="64" r="30" fill="#000000"/>'
+        '<circle cx="404" cy="48" r="34" fill="#FFFFFF" stroke="#000000" stroke-width="13"/>'
+        '<circle cx="452" cy="52" r="26" fill="#000000"/>'
+        '<circle cx="104" cy="68" r="26" fill="#000000"/>'
+        '<circle cx="152" cy="56" r="20" fill="#FFFFFF" stroke="#000000" stroke-width="11"/>'
+        '<path d="M 184 344 Q 204 268 228 344 Q 256 244 284 344 Q 308 272 330 344 Z" fill="#000000"/>'
+        + _sparkle(256, 258, 28) + _sparkle(144, 294, 22) + _sparkle(368, 294, 22)
+        if fb else
+        '<path d="M 352 78 Q 344 54 364 42" fill="none" stroke="#000000" stroke-width="10"/>'
+    )
+    return ground + roof + fx
 
 
 def _raton(fb: bool) -> str:
-    lift = -26 if fb else 0
-    ground = '<path d="M 60 416 Q 256 398 452 416 Q 452 434 256 434 Q 60 434 60 416 Z" fill="#000000"/>'
+    lift = -34 if fb else 0
+    ground = '<path d="M 52 426 Q 256 406 460 426 Q 460 446 256 446 Q 52 446 52 426 Z" fill="#000000"/>'
     cheese = (
-        # Quesito triangulo sostenido arriba en Frame B!
-        '<g transform="translate(362,158) rotate(-14)">'
-        '<polygon points="0,42 74,42 58,-18" fill="#000000"/>'
-        '<circle cx="44" cy="24" r="9" fill="#FFFFFF"/>'
-        '<circle cx="56" cy="4" r="6" fill="#FFFFFF"/>'
+        '<g transform="translate(364,138) rotate(-14)">'
+        '<polygon points="0,48 84,48 64,-24" fill="#000000"/>'
+        '<circle cx="48" cy="28" r="10" fill="#FFFFFF"/>'
+        '<circle cx="62" cy="4" r="7" fill="#FFFFFF"/>'
         '</g>'
-        + _sparkle(424, 98, 22) + _sparkle(116, 134, 18)
+        + _sparkle(426, 76, 26) + _sparkle(108, 120, 22)
         if fb else ""
     )
     mouse = f"""
     <g transform="translate(0,{lift})">
-      <!-- Cola larga ondulada -->
-      <path d="M 118 342 C 58 342 46 278 96 248 C 122 232 96 196 68 202"
-            fill="none" stroke="#000000" stroke-width="13"/>
-      <!-- Oreja trasera negra -->
-      <circle cx="238" cy="186" r="56" fill="#000000"/>
-      <circle cx="238" cy="188" r="32" fill="#FFFFFF"/>
-      <!-- Cuerpo redondito con lomo oscuro -->
-      <path d="M 110 368 C 102 262 194 218 282 236 C 350 250 388 304 422 332
-               C 430 356 406 382 362 384 L 138 384 C 118 384 110 378 110 368 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <path d="M 134 294 C 166 242 236 228 292 252 C 258 268 214 282 134 294 Z" fill="#000000"/>
-      <!-- Oreja delantera grande -->
-      <circle cx="298" cy="198" r="54" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-      <circle cx="298" cy="200" r="28" fill="#000000"/>
-      <!-- Ojo, nariz negra y bigotes -->
-      <circle cx="348" cy="288" r="14" fill="#000000"/><circle cx="344" cy="283" r="5" fill="#FFFFFF"/>
-      <circle cx="426" cy="340" r="18" fill="#000000"/>
-      <path d="M 382 334 L 462 310 M 384 348 L 468 348 M 380 362 L 456 382"
+      <!-- Colita en espiral graciosa -->
+      <path d="M 118 352 C 52 352 38 280 94 246 C 122 230 96 188 64 198"
+            fill="none" stroke="#000000" stroke-width="14"/>
+      <!-- Orejas grandes estilo cuento -->
+      <circle cx="242" cy="176" r="62" fill="#000000"/>
+      <circle cx="242" cy="178" r="34" fill="#FFFFFF"/>
+      <!-- Cuerpo redondito y tierno -->
+      <path d="M 112 372 C 102 256 196 208 290 232 C 356 248 394 300 428 334
+               C 436 360 410 388 364 390 L 140 390 C 120 390 112 382 112 372 Z"
+            fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      <path d="M 136 292 C 170 238 242 224 298 250 C 262 268 216 284 136 292 Z" fill="#000000"/>
+      <circle cx="304" cy="190" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
+      <circle cx="304" cy="192" r="30" fill="#000000"/>
+      <!-- Ojo grande tierno, nariz y bigotes -->
+      <circle cx="350" cy="288" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="8"/>
+      <circle cx="354" cy="288" r="10" fill="#000000"/>
+      <circle cx="350" cy="283" r="4" fill="#FFFFFF"/>
+      <circle cx="430" cy="340" r="19" fill="#000000"/>
+      <path d="M 384 334 L 468 308 M 386 350 L 474 350 M 382 366 L 460 386"
             stroke="#000000" stroke-width="8"/>
-      <!-- Patitas -->
-      <ellipse cx="182" cy="390" rx="30" ry="16" fill="#000000"/>
-      <ellipse cx="302" cy="390" rx="30" ry="16" fill="#000000"/>
+      <ellipse cx="182" cy="396" rx="32" ry="17" fill="#000000"/>
+      <ellipse cx="304" cy="396" rx="32" ry="17" fill="#000000"/>
     </g>"""
     return ground + mouse + cheese
 
@@ -396,51 +394,46 @@ def _unicornio(fb: bool) -> str:
     )
 
 
-def _urraca(fb: bool) -> str:
-    branch = (
-        '<path d="M 38 358 Q 256 328 474 374" fill="none" stroke="#000000" stroke-width="22"/>'
-        '<path d="M 106 346 C 72 312 52 292 72 280 C 100 294 118 320 106 346 Z" fill="#000000"/>'
-    )
-    lift = -36 if fb else 0
-    wings_b = (
-        # Ambas alas desplegadas en vuelo/salto sobre la rama
-        '<path d="M 222 214 C 122 104 68 88 46 126 C 98 172 146 226 196 258 Z" fill="#000000"/>'
-        '<path d="M 88 128 Q 140 168 188 214" fill="none" stroke="#FFFFFF" stroke-width="12"/>'
-        '<path d="M 296 218 C 356 126 420 112 444 148 C 398 188 352 224 308 248 Z" fill="#000000"/>'
-        '<path d="M 412 152 Q 368 182 326 214" fill="none" stroke="#FFFFFF" stroke-width="11"/>'
-        if fb else ""
-    )
-    bird = f"""
-        <g transform="translate(0,{lift})">
-          {wings_b}
-          <!-- Cola larga elegante negra -->
-          <path d="M 192 282 L 58 432 L 94 446 L 222 308 Z" fill="#000000"/>
-          <!-- Patitas -->
-          <line x1="252" y1="312" x2="246" y2="352" stroke="#000000" stroke-width="12"/>
-          <line x1="286" y1="312" x2="294" y2="352" stroke="#000000" stroke-width="12"/>
-          <!-- Cuerpo contraste blanco y negro caracteristico de urraca -->
-          <ellipse cx="268" cy="248" rx="92" ry="66" transform="rotate(-14 268 248)"
-                   fill="#000000"/>
-          <path d="M 218 278 C 258 312 328 298 348 246 C 318 242 268 246 218 278 Z" fill="#FFFFFF"/>
-          <!-- Ala doblada blanca/negra -->
-          <path d="M 206 238 C 242 212 292 218 308 248 C 272 262 232 258 206 238 Z"
-                fill="#FFFFFF" stroke="#000000" stroke-width="9"/>
-          <!-- Cabeza negra brillante + ojo -->
-          <circle cx="332" cy="176" r="56" fill="#000000"/>
-          <circle cx="348" cy="166" r="13" fill="#FFFFFF"/>
-          <circle cx="351" cy="166" r="7" fill="#000000"/>
-          {('<polygon points="382,158 456,142 384,180" fill="#000000"/>'
-            '<polygon points="384,182 448,202 380,198" fill="#000000"/>'
-            if fb else
-            '<polygon points="384,164 452,180 382,192" fill="#000000"/>')}
-        </g>"""
+def _ukelele(fb: bool) -> str:
+    rot = 16 if fb else 26
+    lift = -18 if fb else 0
+    # Ukelele alegre en diagonal (cuerpo en 8, boca, puente, 4 cuerdas, clavijero con 4 clavijas)
+    uku = f"""
+    <g transform="translate(0,{lift}) rotate({rot} 256 266)">
+      <!-- Clavijero y clavijas -->
+      <rect x="228" y="42" width="56" height="64" rx="12" fill="#000000"/>
+      <circle cx="212" cy="58" r="10" fill="#000000"/>
+      <circle cx="212" cy="88" r="10" fill="#000000"/>
+      <circle cx="300" cy="58" r="10" fill="#000000"/>
+      <circle cx="300" cy="88" r="10" fill="#000000"/>
+      <!-- Mastil con trastes -->
+      <rect x="236" y="102" width="40" height="122" fill="#000000"/>
+      <line x1="238" y1="128" x2="274" y2="128" stroke="#FFFFFF" stroke-width="5"/>
+      <line x1="238" y1="156" x2="274" y2="156" stroke="#FFFFFF" stroke-width="5"/>
+      <line x1="238" y1="184" x2="274" y2="184" stroke="#FFFFFF" stroke-width="5"/>
+      <!-- Caja de madera en 8 redondeada -->
+      <path d="M 256 212 C 176 212 160 278 192 312 C 142 342 136 446 256 446
+               C 376 446 370 342 320 312 C 352 278 336 212 256 212 Z"
+            fill="#FFFFFF" stroke="#000000" stroke-width="18"/>
+      <!-- Boca central y puente -->
+      <circle cx="256" cy="296" r="40" fill="#000000"/>
+      <circle cx="256" cy="296" r="28" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+      <circle cx="256" cy="296" r="20" fill="#000000"/>
+      <rect x="208" y="378" width="96" height="22" rx="8" fill="#000000"/>
+      <!-- 4 cuerdas -->
+      <line x1="242" y1="104" x2="242" y2="380" stroke="#000000" stroke-width="4"/>
+      <line x1="251" y1="104" x2="251" y2="380" stroke="#000000" stroke-width="4"/>
+      <line x1="261" y1="104" x2="261" y2="380" stroke="#000000" stroke-width="4"/>
+      <line x1="270" y1="104" x2="270" y2="380" stroke="#000000" stroke-width="4"/>
+    </g>"""
     fx = (
-        _note(430, 82, 1.55) + _note(332, 58, 1.35) + _sparkle(136, 78, 24)
-        + '<line x1="250" y1="324" x2="244" y2="352" stroke="#000000" stroke-width="11"/>'
-        '<line x1="292" y1="324" x2="298" y2="352" stroke="#000000" stroke-width="11"/>'
-        if fb else ""
+        '<path d="M 96 290 Q 70 250 100 212 M 414 274 Q 442 236 410 198" fill="none" stroke="#000000" stroke-width="13"/>'
+        + _note(96, 134, 1.85) + _note(392, 108, 1.8) + _note(426, 338, 1.55)
+        + _sparkle(136, 382, 26)
+        if fb else
+        '<ellipse cx="256" cy="454" rx="134" ry="14" fill="#000000"/>'
     )
-    return branch + bird + fx
+    return uku + fx
 
 
 def build_group3() -> Dict[str, Callable[[bool], str]]:
@@ -449,11 +442,11 @@ def build_group3() -> Dict[str, Callable[[bool], str]]:
         "oso": _oso,
         "ojo": _ojo,
         "pelota": _pelota,
-        "quirquincho": _quirquincho,
-        "quitasol": _quitasol,
+        "quena": _quena,
+        "quincho": _quincho,
         "raton": _raton,
         "regalo": _regalo,
         "sandia": _sandia,
         "unicornio": _unicornio,
-        "urraca": _urraca,
+        "ukelele": _ukelele,
     }

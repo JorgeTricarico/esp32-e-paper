@@ -664,6 +664,9 @@ def test_songs_assets_and_littlefs_budget():
         elif sid == "tapita":
             assert frame_count == 12, f"tapita debe tener 12 frames (tiene {frame_count})"
             assert act_count >= 10, f"tapita debe tener >=10 actos (tiene {act_count})"
+        elif sid == "golpeteo":
+            assert frame_count == 8, f"golpeteo debe tener 8 frames (tiene {frame_count})"
+            assert act_count >= 20, f"golpeteo debe tener >=20 actos (tiene {act_count})"
 
         for st in range(frame_count):
             foff, flen = frame_rows[frame_start + st]
@@ -738,7 +741,7 @@ def test_songs_assets_and_littlefs_budget():
         low_pct = 100.0 * float(np.sum(spec[freqs < 300])) / max(float(np.sum(spec)), 1e-9)
         assert low_pct < 20.0, f"{sid}_v.mp3 exceso de graves <300Hz: {low_pct:.1f}%"
 
-    assert len(bin_hashes) == 48
+    assert len(bin_hashes) == 52
     epd_cpp = (ROOT_DIR / "src" / "epd_driver.cpp").read_text(encoding="utf-8")
     assert "WF_PARTIAL_FAST_1IN54" in epd_cpp and "displayPartialFast" in epd_cpp
     assert "drawLowBatteryScreen" in epd_cpp

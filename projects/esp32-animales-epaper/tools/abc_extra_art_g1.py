@@ -246,72 +246,75 @@ def _caracol(fb: bool) -> str:
 
 def _dinosaurio(fb: bool) -> str:
     ground = (
-        '<path d="M 48 450 Q 256 428 464 450 Q 464 470 256 470 Q 48 470 48 450 Z" fill="#000000"/>'
-        '<path d="M 80 436 L 68 410 M 418 434 L 430 408 M 436 438 L 452 418" stroke="#000000" stroke-width="9"/>'
+        '<path d="M 42 452 Q 256 432 470 452 Q 470 472 256 472 Q 42 472 42 452 Z" fill="#000000"/>'
+        '<path d="M 76 436 L 62 406 M 424 434 L 438 404 M 442 438 L 460 416" stroke="#000000" stroke-width="10"/>'
     )
-    leg_lift = -34 if fb else 0
-    head_rot = -10 if fb else 0
+    lift = -34 if fb else 0
+    leg_l = 0 if fb else 0
+    leg_r = -28 if fb else 0
+    # Dino brontosaurio/stegosaurio simpatico, mas robusto, con cuello curvo y placas dorsales bien claras
     head = (
-        # Frame B: cabeza tierna conservando ojo blanco grande bien visible y boca abierta con dientes
-        '<path d="M 272 184 C 266 110 302 78 362 84 C 414 90 434 114 426 138 L 352 146 '
-        'L 418 176 C 410 198 358 202 272 184 Z" '
-        'fill="#FFFFFF" stroke="#000000" stroke-width="15"/>'
-        # Interior boca abierta + dientitos
-        '<path d="M 352 146 L 422 138 L 414 176 Z" fill="#000000"/>'
-        '<polygon points="366,144 374,158 382,142" fill="#FFFFFF"/>'
-        '<polygon points="390,141 398,155 406,139" fill="#FFFFFF"/>'
-        '<polygon points="376,162 386,152 394,168" fill="#FFFFFF"/>'
-        # Ojo grande expresivo bien separado de la boca
-        '<circle cx="326" cy="116" r="20" fill="#FFFFFF" stroke="#000000" stroke-width="10"/>'
-        '<circle cx="330" cy="116" r="10" fill="#000000"/>'
-        '<circle cx="327" cy="111" r="4" fill="#FFFFFF"/>'
-        '<circle cx="404" cy="108" r="6" fill="#000000"/>'
+        '<g transform="translate(346,126) rotate(-14)">'
+        '<path d="M -52 28 C -56 -34 -12 -64 44 -54 C 86 -46 106 -22 96 4 L 28 8 L 88 34 '
+        'C 76 58 22 60 -52 28 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>'
+        '<path d="M 28 8 L 94 2 L 82 34 Z" fill="#000000"/>'
+        '<polygon points="40,7 48,20 56,5" fill="#FFFFFF"/>'
+        '<polygon points="64,5 72,18 80,3" fill="#FFFFFF"/>'
+        '<circle cx="2" cy="-24" r="20" fill="#FFFFFF" stroke="#000000" stroke-width="10"/>'
+        '<circle cx="8" cy="-24" r="10" fill="#000000"/>'
+        '<circle cx="4" cy="-29" r="4" fill="#FFFFFF"/>'
+        '<circle cx="72" cy="-30" r="6" fill="#000000"/>'
+        '</g>'
         if fb else
-        '<path d="M 272 182 C 266 116 300 84 358 88 C 414 92 436 126 420 172 '
-        'C 406 206 344 202 272 182 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>'
-        '<circle cx="332" cy="124" r="16" fill="#000000"/>'
-        '<circle cx="327" cy="119" r="5.5" fill="#FFFFFF"/>'
-        '<circle cx="394" cy="120" r="6" fill="#000000"/>'
-        '<path d="M 340 156 Q 382 170 416 144" fill="none" stroke="#000000" stroke-width="10"/>'
+        '<g transform="translate(346,136)">'
+        '<path d="M -50 26 C -54 -34 -10 -62 46 -52 C 92 -42 108 -4 88 32 '
+        'C 72 62 12 58 -50 26 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>'
+        '<circle cx="6" cy="-20" r="18" fill="#FFFFFF" stroke="#000000" stroke-width="9"/>'
+        '<circle cx="11" cy="-20" r="9" fill="#000000"/>'
+        '<circle cx="7" cy="-25" r="3.5" fill="#FFFFFF"/>'
+        '<circle cx="66" cy="-20" r="6" fill="#000000"/>'
+        '<path d="M 14 14 Q 50 28 82 4" fill="none" stroke="#000000" stroke-width="10"/>'
+        '</g>'
     )
-    spikes = (
-        '<polygon points="104,316 126,282 148,312" fill="#000000"/>'
-        '<polygon points="148,298 176,258 202,292" fill="#000000"/>'
-        '<polygon points="204,288 232,244 260,284" fill="#000000"/>'
-        '<polygon points="262,286 286,246 310,280" fill="#000000"/>'
-        '<polygon points="274,226 244,210 278,184" fill="#000000"/>'
-        '<polygon points="278,180 248,162 284,136" fill="#000000"/>'
+    plates = (
+        '<path d="M 116 296 L 138 248 L 166 286 Z" fill="#000000"/>'
+        '<path d="M 168 274 L 198 220 L 228 268 Z" fill="#000000"/>'
+        '<path d="M 228 266 L 260 212 L 288 264 Z" fill="#000000"/>'
+        '<path d="M 284 260 L 306 218 L 326 254 Z" fill="#000000"/>'
+        '<path d="M 294 218 L 258 198 L 298 172 Z" fill="#000000"/>'
     )
     body = f"""
-    <g transform="translate(0,{-26 if fb else 0})">
-      {spikes}
-      <path d="M 54 342 C 94 318 140 296 206 288 C 254 282 282 254 282 176
-               L 348 180 C 350 282 356 364 312 394 L 182 394 C 122 394 84 378 54 342 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <ellipse cx="182" cy="316" rx="22" ry="16" fill="#000000"/>
-      <ellipse cx="236" cy="306" rx="18" ry="13" fill="#000000"/>
-      <ellipse cx="136" cy="336" rx="15" ry="11" fill="#000000"/>
-      <ellipse cx="290" cy="322" rx="19" ry="14" fill="#000000"/>
-      <path d="M 192 372 Q 254 388 318 368" fill="none" stroke="#000000" stroke-width="9"/>
-      <path d="M 218 352 Q 268 364 316 346" fill="none" stroke="#000000" stroke-width="7"/>
-      <g transform="rotate({head_rot} 312 152)">
-        {head}
+    <g transform="translate(0,{lift})">
+      {plates}
+      <!-- Cuerpo robusto con cola alegre -->
+      <path d="M 46 {300 if fb else 334} C 92 288 148 272 214 264 C 266 258 292 232 296 154
+               L 356 158 C 358 258 370 356 322 388 L 178 388 C 118 388 74 368 46 {300 if fb else 334} Z"
+            fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      <!-- Pancita curva y manchitas bonitas -->
+      <path d="M 190 364 Q 254 382 322 360" fill="none" stroke="#000000" stroke-width="10"/>
+      <ellipse cx="186" cy="306" rx="22" ry="16" fill="#000000"/>
+      <ellipse cx="246" cy="296" rx="20" ry="14" fill="#000000"/>
+      <ellipse cx="136" cy="328" rx="16" ry="12" fill="#000000"/>
+      <ellipse cx="298" cy="316" rx="18" ry="14" fill="#000000"/>
+      {head}
+      <g transform="translate(0,{leg_l})">
+        <path d="M 156 368 L 156 440 L 214 440 L 214 376 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
+        <path d="M 176 440 L 176 418 M 196 440 L 196 418" stroke="#000000" stroke-width="9"/>
       </g>
-      <path d="M 164 374 L 164 438 L 216 438 L 216 382 Z" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-      <path d="M 182 438 L 182 420 M 200 438 L 200 420" stroke="#000000" stroke-width="8"/>
-      <g transform="translate(0,{leg_lift})">
-        <path d="M 274 374 L 274 438 L 326 438 L 326 376 Z" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-        <path d="M 292 438 L 292 420 M 310 438 L 310 420" stroke="#000000" stroke-width="8"/>
+      <g transform="translate(0,{leg_r})">
+        <path d="M 272 368 L 272 440 L 330 440 L 330 370 Z" fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
+        <path d="M 292 440 L 292 418 M 312 440 L 312 418" stroke="#000000" stroke-width="9"/>
       </g>
     </g>"""
+    # Hojita tierna flotando cerca en Frame A, rugido + estrellitas + lineas de salto en Frame B
     fx = (
-        '<path d="M 432 84 Q 466 116 436 154 M 458 58 Q 500 112 464 176" '
+        '<path d="M 432 76 Q 470 112 436 154 M 460 50 Q 504 108 468 178" '
         'fill="none" stroke="#000000" stroke-width="14"/>'
-        '<path d="M 118 424 L 84 416 M 126 440 L 82 440 M 346 420 L 392 406 M 348 438 L 398 438" '
+        '<path d="M 96 420 L 56 410 M 108 440 L 58 440 M 356 418 L 404 404 M 360 440 L 414 440" '
         'stroke="#000000" stroke-width="12"/>'
-        '<line x1="186" y1="414" x2="186" y2="444" stroke="#000000" stroke-width="11"/>'
-        + _sparkle(424, 212, 22) + _sparkle(116, 128, 22)
-        if fb else ""
+        + _sparkle(420, 210, 24) + _sparkle(108, 126, 24)
+        if fb else
+        '<path d="M 426 118 C 460 88 486 118 462 146 C 440 160 422 142 426 118 Z" fill="#000000"/>'
     )
     return ground + body + fx
 

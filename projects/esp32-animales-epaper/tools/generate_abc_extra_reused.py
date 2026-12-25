@@ -24,6 +24,8 @@ TOOLS_DIR = Path(__file__).resolve().parent
 ROOT_DIR = TOOLS_DIR.parent
 SPRITES_DIR = TOOLS_DIR / "sprites"
 OUT_DIR = ROOT_DIR / "assets" / "abc_extra_sprites"
+if str(SPRITES_DIR) not in sys.path:
+    sys.path.insert(0, str(SPRITES_DIR))
 
 REUSED_12 = (
     "benteveo",
@@ -367,14 +369,18 @@ def _render_tortuga(mod) -> Tuple[Image.Image, Image.Image]:
 
 def _render_tigre(mod) -> Tuple[Image.Image, Image.Image]:
     fa = mod.draw_frame_a().convert("L")
-    fb = mod.draw_frame_b().convert("L").copy()
-    db = ImageDraw.Draw(fb)
-    db.rectangle((96, 2, 168, 42), fill=255)
-    db.arc((102, 22, 128, 62), start=-55, end=50, fill=0, width=3)
-    db.arc((112, 14, 144, 70), start=-55, end=50, fill=0, width=3)
-    db.line((128, 18, 146, 10), fill=0, width=3)
-    db.line((132, 34, 152, 32), fill=0, width=3)
-    return fa, fb
+    try:
+        fb = mod.draw_frame_b(with_bubble=False).convert("L").copy()
+        return fa, fb
+    except TypeError:
+        fb = mod.draw_frame_b().convert("L").copy()
+        db = ImageDraw.Draw(fb)
+        db.rectangle((96, 2, 168, 42), fill=255)
+        db.arc((102, 22, 128, 62), start=-55, end=50, fill=0, width=3)
+        db.arc((112, 14, 144, 70), start=-55, end=50, fill=0, width=3)
+        db.line((128, 18, 146, 10), fill=0, width=3)
+        db.line((132, 34, 152, 32), fill=0, width=3)
+        return fa, fb
 
 
 RENDERERS: Dict[str, Callable] = {

@@ -1,193 +1,126 @@
-"""Generador de sprites 1-bit (168x128) para la ovejita (Frame A y Frame B)."""
+"""Generador de sprites 1-bit (168x128) para la ovejita rediseñada (Frame A y Frame B)."""
 
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-WIDTH = 168
-HEIGHT = 128
-OUTLINE = 3  # Grosor de trazo limpio (3-4 px)
+from _svg_render import HEIGHT, WIDTH, render_svg_1bit, speech_bubble_svg
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT_DIR / "assets" / "custom_sprites"
+OUT_DIR = Path(__file__).resolve().parents[2] / "assets" / "custom_sprites"
 
 
-def draw_outlined_circles(
-    draw: ImageDraw.ImageDraw,
-    circles: list[tuple[int, int, int]],
-    outline: int = OUTLINE,
-) -> None:
-    """Dibuja una nube de circulos con contorno negro uniforme e interior blanco puro."""
-    for cx, cy, r in circles:
-        draw.ellipse((cx - r - outline, cy - r - outline, cx + r + outline, cy + r + outline), fill=0)
-    for cx, cy, r in circles:
-        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+def draw_speech_bubble(text: str = "¡BEEE!") -> str:
+    return speech_bubble_svg(text, bx0=110, by0=4, bx1=164, by1=27)
 
 
-def draw_leg_standing(draw: ImageDraw.ImageDraw, x: int, y_top: int, y_bot: int, w: int = 8) -> None:
-    """Dibuja una patita recta en reposo con pezuña redondeada."""
-    half = w // 2
-    draw.rectangle((x - half, y_top, x + half, y_bot - half), fill=0)
-    draw.ellipse((x - half - 1, y_bot - w, x + half + 1, y_bot), fill=0)
-
-
-def draw_leg_bent(
-    draw: ImageDraw.ImageDraw,
-    x_hip: int,
-    y_hip: int,
-    dx_knee: int,
-    dy_knee: int,
-    dx_hoof: int,
-    dy_hoof: int,
-    w: int = 8,
-) -> None:
-    """Dibuja una patita flexionada para el saltito."""
-    x_k = x_hip + dx_knee
-    y_k = y_hip + dy_knee
-    x_h = x_k + dx_hoof
-    y_h = y_k + dy_hoof
-    draw.line((x_hip, y_hip, x_k, y_k), fill=0, width=w)
-    draw.line((x_k, y_k, x_h, y_h), fill=0, width=w)
-    r_k = w // 2
-    r_h = w // 2 + 1
-    draw.ellipse((x_k - r_k, y_k - r_k, x_k + r_k, y_k + r_k), fill=0)
-    draw.ellipse((x_h - r_h, y_h - r_h, x_h + r_h, y_h + r_h), fill=0)
-
-
-def draw_sheep(draw: ImageDraw.ImageDraw, dx: int = 0, dy: int = 0, jumping: bool = False) -> None:
-    """Dibuja la ovejita completa con desplazamiento (dx, dy)."""
-    # 1. Las 4 patitas (dibujadas antes de la nube de lana para que la lana caiga encima)
-    if not jumping:
-        # Traseras (ligeramente mas altas para dar profundidad)
-        draw_leg_standing(draw, 39 + dx, 84 + dy, 113 + dy, w=8)
-        draw_leg_standing(draw, 73 + dx, 84 + dy, 113 + dy, w=8)
-        # Delanteras
-        draw_leg_standing(draw, 49 + dx, 86 + dy, 117 + dy, w=8)
-        draw_leg_standing(draw, 83 + dx, 86 + dy, 117 + dy, w=8)
-    else:
-        # Patitas flexionadas en pleno saltito alegre
-        draw_leg_bent(draw, 39 + dx, 82 + dy, -7, 11, -7, 6, w=8)
-        draw_leg_bent(draw, 49 + dx, 84 + dy, -5, 13, -7, 5, w=8)
-        draw_leg_bent(draw, 73 + dx, 82 + dy, 5, 11, -5, 7, w=8)
-        draw_leg_bent(draw, 83 + dx, 84 + dy, 8, 10, -4, 8, w=8)
-
-    # 2. Cuerpo de nube de lana bien definido
-    body_circles = [
-        (25 + dx, 70 + dy, 11),  # Colita esponjosa izquierda
-        (38 + dx, 61 + dy, 15),  # Lomo izquierdo
-        (55 + dx, 56 + dy, 17),  # Lomo centro
-        (73 + dx, 59 + dy, 16),  # Lomo derecho
-        (35 + dx, 76 + dy, 14),  # Panza izquierda
-        (51 + dx, 81 + dy, 16),  # Panza centro
-        (69 + dx, 79 + dy, 15),  # Panza derecha
-        (81 + dx, 71 + dy, 13),  # Pecho derecho
-    ]
-    draw_outlined_circles(draw, body_circles, outline=OUTLINE)
-
-    # Detalles sutiles de rizos de lana en el cuerpo
-    draw.arc((42 + dx, 62 + dy, 58 + dx, 76 + dy), start=20, end=155, fill=0, width=2)
-    draw.arc((59 + dx, 66 + dy, 73 + dx, 79 + dy), start=15, end=145, fill=0, width=2)
-
-    # 3. Orejitas oscuras caidas y amigables (a ambos lados de la cabeza)
-    # Oreja izquierda
-    draw.ellipse((68 + dx, 52 + dy, 85 + dx, 65 + dy), fill=0)
-    # Oreja derecha
-    draw.ellipse((109 + dx, 52 + dy, 126 + dx, 65 + dy), fill=0)
-
-    # 4. Carita oscura amigable con borde blanco fino para separarla de orejas y lana
-    face_box = (78 + dx, 44 + dy, 116 + dx, 82 + dy)
-    draw.ellipse((face_box[0] - 2, face_box[1] - 2, face_box[2] + 2, face_box[3] + 2), fill=255)
-    draw.ellipse(face_box, fill=0)
-
-    # 5. Copete de lana en la frente
-    tuft_circles = [
-        (88 + dx, 43 + dy, 7),
-        (97 + dx, 40 + dy, 8),
-        (106 + dx, 43 + dy, 7),
-    ]
-    draw_outlined_circles(draw, tuft_circles, outline=OUTLINE)
-
-    # 6. Ojos blancos expresivos sobre la carita oscura
-    # Ojo izquierdo
-    draw.ellipse((84 + dx, 52 + dy, 95 + dx, 64 + dy), fill=255)
-    draw.ellipse((88 + dx, 56 + dy, 94 + dx, 62 + dy), fill=0)
-    draw.ellipse((89 + dx, 57 + dy, 91 + dx, 59 + dy), fill=255)
-
-    # Ojo derecho
-    draw.ellipse((99 + dx, 52 + dy, 110 + dx, 64 + dy), fill=255)
-    draw.ellipse((103 + dx, 56 + dy, 109 + dx, 62 + dy), fill=0)
-    draw.ellipse((104 + dx, 57 + dy, 106 + dx, 59 + dy), fill=255)
-
-    # 7. Naricita y boquita
-    draw.line((94 + dx, 68 + dy, 97 + dx, 70 + dy, 100 + dx, 68 + dy), fill=255, width=2)
-    if not jumping:
-        # Sonrisa dulce
-        draw.arc((90 + dx, 67 + dy, 104 + dx, 76 + dy), start=15, end=165, fill=255, width=2)
-    else:
-        # Boquita abierta balando
-        draw.ellipse((92 + dx, 70 + dy, 102 + dx, 78 + dy), fill=255)
-        draw.ellipse((94 + dx, 72 + dy, 100 + dx, 76 + dy), fill=0)
-
-    # 8. Marquitas sutiles en el suelo debajo de la oveja saltando
+def _sheep_svg(jumping: bool, with_bubble: bool) -> str:
+    dy = -10 if jumping else 0
+    grass = (
+        '<path d="M 18 119 Q 84 114 150 119" fill="none" stroke="#000000" stroke-width="3.2"/>'
+        '<path d="M 30 118 L 26 109 M 34 118 L 36 107 M 126 118 L 122 109 M 132 118 L 136 108" '
+        'stroke="#000000" stroke-width="2.6"/>'
+    )
     if jumping:
-        draw.line((32 + dx, 118, 46 + dx, 118), fill=0, width=2)
-        draw.line((56 + dx, 120, 68 + dx, 120), fill=0, width=2)
-        draw.line((78 + dx, 118, 90 + dx, 118), fill=0, width=2)
+        legs = (
+            '<path d="M 46 86 L 34 102 L 26 98" fill="none" stroke="#000000" stroke-width="8"/>'
+            '<path d="M 60 90 L 48 106 L 40 104" fill="none" stroke="#000000" stroke-width="8"/>'
+            '<path d="M 88 90 L 98 104 L 88 109" fill="none" stroke="#000000" stroke-width="8"/>'
+            '<path d="M 102 86 L 114 99 L 106 106" fill="none" stroke="#000000" stroke-width="8"/>'
+            # Pezuñas redondeadas
+            '<circle cx="26" cy="98" r="4.2" fill="#000000"/>'
+            '<circle cx="40" cy="104" r="4.2" fill="#000000"/>'
+            '<circle cx="88" cy="109" r="4.2" fill="#000000"/>'
+            '<circle cx="106" cy="106" r="4.2" fill="#000000"/>'
+        )
+    else:
+        legs = (
+            '<rect x="44" y="84" width="9" height="30" rx="4" fill="#000000"/>'
+            '<rect x="59" y="86" width="9" height="32" rx="4" fill="#000000"/>'
+            '<rect x="85" y="86" width="9" height="32" rx="4" fill="#000000"/>'
+            '<rect x="99" y="84" width="9" height="30" rx="4" fill="#000000"/>'
+            '<line x1="48.5" y1="112" x2="48.5" y2="115" stroke="#FFFFFF" stroke-width="1.6"/>'
+            '<line x1="63.5" y1="115" x2="63.5" y2="118" stroke="#FFFFFF" stroke-width="1.6"/>'
+            '<line x1="89.5" y1="115" x2="89.5" y2="118" stroke="#FFFFFF" stroke-width="1.6"/>'
+            '<line x1="103.5" y1="112" x2="103.5" y2="115" stroke="#FFFFFF" stroke-width="1.6"/>'
+        )
+
+    # Nube de lana esponjosa con rizos de cuento
+    wool_circles = [
+        (30, 66, 11), (42, 54, 15), (59, 46, 17), (78, 49, 16), (94, 58, 15),
+        (38, 76, 14), (55, 82, 16), (74, 83, 16), (91, 77, 15), (67, 65, 22),
+    ]
+    wool_outer = "".join(f'<circle cx="{x}" cy="{y}" r="{r+3.5}" fill="#000000"/>' for x, y, r in wool_circles)
+    wool_inner = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFFFFF"/>' for x, y, r in wool_circles)
+    wool_curls = (
+        '<path d="M 42 58 Q 48 52 55 59 M 61 54 Q 68 48 74 56 M 47 74 Q 54 69 60 76 '
+        'M 68 72 Q 75 67 82 74 M 52 63 Q 58 60 63 65" fill="none" stroke="#000000" stroke-width="2.4"/>'
+    )
+
+    # Cabeza amigable mirando a la derecha con flequillo de lana y orejitas suaves
+    ear_tilt = -18 if jumping else 8
+    mouth = (
+        '<ellipse cx="115" cy="70" rx="5.5" ry="4.5" fill="#FFFFFF"/>'
+        '<ellipse cx="115" cy="71" rx="3.2" ry="2.6" fill="#000000"/>'
+        if jumping
+        else '<path d="M 109 68 Q 115 73 121 68" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>'
+    )
+    head = f"""
+    <g transform="translate(0,{dy})">
+      <g transform="rotate({ear_tilt} 96 54)">
+        <ellipse cx="88" cy="56" rx="13" ry="6.5" transform="rotate(-18 88 56)" fill="#000000"/>
+        <ellipse cx="88" cy="56" rx="7" ry="2.5" transform="rotate(-18 88 56)" fill="#FFFFFF"/>
+      </g>
+      <g transform="rotate({-ear_tilt} 132 54)">
+        <ellipse cx="137" cy="56" rx="13" ry="6.5" transform="rotate(18 137 56)" fill="#000000"/>
+        <ellipse cx="137" cy="56" rx="7" ry="2.5" transform="rotate(18 137 56)" fill="#FFFFFF"/>
+      </g>
+      <!-- Carita negra con borde blanco limpio -->
+      <ellipse cx="115" cy="58" rx="22" ry="20" fill="#FFFFFF"/>
+      <ellipse cx="115" cy="58" rx="19" ry="17" fill="#000000"/>
+      <!-- Flequillo de lana esponjoso arriba -->
+      <circle cx="105" cy="42" r="9.5" fill="#000000"/><circle cx="115" cy="39" r="10.5" fill="#000000"/><circle cx="125" cy="42" r="9.5" fill="#000000"/>
+      <circle cx="105" cy="42" r="6.5" fill="#FFFFFF"/><circle cx="115" cy="39" r="7.5" fill="#FFFFFF"/><circle cx="125" cy="42" r="6.5" fill="#FFFFFF"/>
+      <!-- Ojos grandes expresivos -->
+      <ellipse cx="107.5" cy="54" rx="5.5" ry="6.2" fill="#FFFFFF"/>
+      <circle cx="109" cy="55" r="3.1" fill="#000000"/>
+      <circle cx="107.8" cy="53.4" r="1.2" fill="#FFFFFF"/>
+      <ellipse cx="122.5" cy="54" rx="5.5" ry="6.2" fill="#FFFFFF"/>
+      <circle cx="124" cy="55" r="3.1" fill="#000000"/>
+      <circle cx="122.8" cy="53.4" r="1.2" fill="#FFFFFF"/>
+      <!-- Nariz corazoncito blanca -->
+      <polygon points="112,62 118,62 115,65.5" fill="#FFFFFF"/>
+      {mouth}
+    </g>"""
+
+    fx = (
+        '<path d="M 30 34 L 22 26 M 38 28 L 36 18 M 142 36 L 152 30 M 145 48 L 157 46" '
+        'stroke="#000000" stroke-width="2.6"/>'
+        '<path d="M 48 112 Q 70 116 92 112" fill="none" stroke="#000000" stroke-width="2.2" stroke-dasharray="6 5"/>'
+        if jumping and not with_bubble
+        else (
+            '<path d="M 48 112 Q 70 116 92 112" fill="none" stroke="#000000" stroke-width="2.2" stroke-dasharray="6 5"/>'
+            if jumping
+            else ""
+        )
+    )
+    bubble = draw_speech_bubble("¡BEEE!") if (jumping and with_bubble) else ""
+    return f'{grass}<g transform="translate(0,{dy})">{legs}{wool_outer}{wool_inner}{wool_curls}</g>{head}{fx}{bubble}'
 
 
-def draw_speech_bubble(draw: ImageDraw.ImageDraw, text: str = "¡BEEE!") -> None:
-    """Dibuja la burbuja de dialogo arriba a la derecha con trazo grueso."""
-    bx0, by0, bx1, by1 = 112, 4, 165, 29
-    pointer_outer = [(121, 27), (115, 38), (130, 27)]
-    pointer_inner = [(123, 25), (118, 34), (128, 25)]
-
-    draw.rounded_rectangle((bx0, by0, bx1, by1), radius=9, fill=255, outline=0, width=OUTLINE)
-    draw.polygon(pointer_outer, fill=0)
-    draw.rounded_rectangle((bx0 + OUTLINE, by0 + OUTLINE, bx1 - OUTLINE, by1 - OUTLINE), radius=6, fill=255)
-    draw.polygon(pointer_inner, fill=255)
-
-    font = None
-    for font_path in ("C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/calibrib.ttf"):
-        if Path(font_path).exists():
-            font = ImageFont.truetype(font_path, 12)
-            break
-    if font is None:
-        font = ImageFont.load_default()
-
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    tx = bx0 + (bx1 - bx0 - tw) // 2 - bbox[0]
-    ty = by0 + (by1 - by0 - th) // 2 - bbox[1]
-    draw.text((tx, ty), text, fill=0, font=font)
+def render_oveja_frame(jumping: bool = False, with_bubble: bool = True) -> Image.Image:
+    return render_svg_1bit(_sheep_svg(jumping=jumping, with_bubble=with_bubble))
 
 
 def to_pure_bw(img: Image.Image) -> Image.Image:
-    """Convierte a blanco (255) y negro (0) puro con umbral >127, sin grises."""
-    gray = img.convert("L")
-    return gray.point(lambda p: 255 if p > 127 else 0, mode="L")
+    return img.convert("L").point(lambda p: 255 if p > 127 else 0, mode="L")
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Frame A: reposo amigable (centrada en el lienzo)
-    img_a = Image.new("L", (WIDTH, HEIGHT), 255)
-    draw_a = ImageDraw.Draw(img_a)
-    draw_sheep(draw_a, dx=0, dy=0, jumping=False)
-    img_a = to_pure_bw(img_a)
-    path_a = OUT_DIR / "oveja_a.png"
-    img_a.save(path_a)
-
-    # Frame B: misma base + saltito + boquita balando + burbuja "¡BEEE!" sin solaparse
-    img_b = Image.new("L", (WIDTH, HEIGHT), 255)
-    draw_b = ImageDraw.Draw(img_b)
-    draw_sheep(draw_b, dx=0, dy=-6, jumping=True)
-    draw_speech_bubble(draw_b, "¡BEEE!")
-    img_b = to_pure_bw(img_b)
-    path_b = OUT_DIR / "oveja_b.png"
-    img_b.save(path_b)
-
-    print(f"Generados: {path_a} y {path_b}")
+    img_a = render_oveja_frame(jumping=False, with_bubble=False)
+    img_b = render_oveja_frame(jumping=True, with_bubble=True)
+    img_a.save(OUT_DIR / "oveja_a.png")
+    img_b.save(OUT_DIR / "oveja_b.png")
+    print(f"Generados: {OUT_DIR / 'oveja_a.png'} y {OUT_DIR / 'oveja_b.png'}")
 
 
 if __name__ == "__main__":

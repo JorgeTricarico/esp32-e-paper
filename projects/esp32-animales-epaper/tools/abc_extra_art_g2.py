@@ -186,60 +186,62 @@ def _kiwi(fb: bool) -> str:
     )
 
 
-def _kayak(fb: bool) -> str:
-    lean = 16 if fb else -8
-    paddle_ang = 32 if fb else -16
-    boat_tx = -18 if fb else 0
-    boat_rot = -10 if fb else 0
-    waves = (
-        '<path d="M 30 338 Q 86 288 142 338 T 254 338 T 366 338 T 482 338 L 482 444 L 30 444 Z" fill="#000000"/>'
-        if fb else
-        '<path d="M 30 356 Q 86 318 142 356 T 254 356 T 366 356 T 482 356 L 482 444 L 30 444 Z" fill="#000000"/>'
-    ) + (
-        '<path d="M 48 380 Q 112 346 176 380 T 304 380 T 432 380" fill="none" stroke="#FFFFFF" stroke-width="11"/>'
-        '<path d="M 74 416 Q 160 392 246 416 T 418 416" fill="none" stroke="#FFFFFF" stroke-width="8"/>'
-    )
-    kayak = f"""
-    <g transform="translate(0,{boat_tx}) rotate({boat_rot} 256 300)">
-      <!-- Remero alegre -->
-      <g transform="rotate({lean} 256 260)">
-        <circle cx="256" cy="146" r="40" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
-        <!-- Gorra/visera oscura -->
-        <path d="M 218 136 C 222 104 290 104 294 136 Z" fill="#000000"/>
-        <line x1="286" y1="136" x2="318" y2="138" stroke="#000000" stroke-width="12"/>
-        <circle cx="244" cy="152" r="6" fill="#000000"/>
-        <circle cx="272" cy="152" r="6" fill="#000000"/>
-        <path d="M 244 170 Q 258 182 272 170" fill="none" stroke="#000000" stroke-width="7"/>
-        <!-- Torso con chaleco salvavidas rayado -->
-        <path d="M 216 268 L 222 192 L 290 192 L 296 268 Z" fill="#000000"/>
-        <line x1="226" y1="220" x2="286" y2="220" stroke="#FFFFFF" stroke-width="10"/>
-        <line x1="226" y1="246" x2="286" y2="246" stroke="#FFFFFF" stroke-width="10"/>
-        <!-- Remo doble inclinado -->
-        <g transform="translate(256,226) rotate({paddle_ang})">
-          <line x1="-166" y1="0" x2="166" y2="0" stroke="#000000" stroke-width="12"/>
-          <ellipse cx="-164" cy="0" rx="34" ry="18" fill="#000000"/>
-          <ellipse cx="164" cy="0" rx="34" ry="18" fill="#000000"/>
-          <line x1="-178" y1="-4" x2="-148" y2="-4" stroke="#FFFFFF" stroke-width="6"/>
-        </g>
-      </g>
-      <!-- Casco deportivo del kayak -->
-      <path d="M 38 264 Q 108 256 178 268 L 334 268 Q 404 256 474 264
-               C 446 334 374 358 256 358 C 138 358 66 334 38 264 Z"
-            fill="#FFFFFF" stroke="#000000" stroke-width="15"/>
-      <path d="M 74 302 Q 256 324 438 302" fill="none" stroke="#000000" stroke-width="16"/>
-      <ellipse cx="256" cy="268" rx="64" ry="12" fill="#000000"/>
+def _kiosco(fb: bool) -> str:
+    ground = '<path d="M 38 450 L 474 450 L 474 470 L 38 470 Z" fill="#000000"/>'
+    # Kiosco argentino clasico: toldo a rayas, ventanilla grande, mostrador, caramelos/alfajores y cartel KIOSCO
+    awning_y = -18 if fb else 0
+    if fb:
+        stripes = (
+            '<polygon points="86,118 108,118 84,192 56,192" fill="#000000"/>'
+            '<polygon points="164,118 228,118 228,192 152,192" fill="#000000"/>'
+            '<polygon points="284,118 348,118 360,192 284,192" fill="#000000"/>'
+            '<polygon points="404,118 426,118 456,192 428,192" fill="#000000"/>'
+        )
+    else:
+        stripes = (
+            '<polygon points="108,118 164,118 152,192 84,192" fill="#000000"/>'
+            '<polygon points="228,118 284,118 284,192 228,192" fill="#000000"/>'
+            '<polygon points="348,118 404,118 428,192 360,192" fill="#000000"/>'
+        )
+    awning = f"""
+    <g transform="translate(0,{awning_y})">
+      <polygon points="56,192 456,192 426,118 86,118" fill="#FFFFFF" stroke="#000000" stroke-width="16"/>
+      {stripes}
+      <path d="M 56 192 Q 86 226 116 192 Q 146 226 176 192 Q 206 226 236 192 Q 266 226 296 192 Q 326 226 356 192 Q 386 226 416 192 Q 446 226 456 192"
+            fill="none" stroke="#000000" stroke-width="14"/>
     </g>"""
+    body = (
+        '<rect x="86" y="196" width="340" height="252" fill="#FFFFFF" stroke="#000000" stroke-width="16"/>'
+        '<rect x="122" y="226" width="268" height="122" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="13"/>'
+        '<circle cx="170" cy="264" r="18" fill="#000000"/>'
+        '<line x1="170" y1="282" x2="170" y2="340" stroke="#000000" stroke-width="8"/>'
+        '<rect x="214" y="286" width="54" height="54" rx="8" fill="#000000"/>'
+        '<rect x="226" y="298" width="30" height="16" fill="#FFFFFF"/>'
+        '<circle cx="316" cy="272" r="20" fill="#FFFFFF" stroke="#000000" stroke-width="11"/>'
+        '<line x1="316" y1="292" x2="316" y2="340" stroke="#000000" stroke-width="8"/>'
+        '<circle cx="358" cy="296" r="14" fill="#000000"/>'
+        '<line x1="358" y1="310" x2="358" y2="340" stroke="#000000" stroke-width="7"/>'
+        '<rect x="64" y="344" width="384" height="28" rx="8" fill="#000000"/>'
+        '<rect x="108" y="384" width="296" height="48" rx="8" fill="#000000"/>'
+        '<line x1="136" y1="408" x2="376" y2="408" stroke="#FFFFFF" stroke-width="10"/>'
+    )
+    sign_y = -18 if fb else 0
+    sign = (
+        f'<g transform="translate(0,{sign_y})">'
+        '<rect x="150" y="60" width="212" height="58" rx="14" fill="#000000"/>'
+        '<text x="256" y="102" text-anchor="middle" font-family="Arial Black, Arial" font-size="38" font-weight="900" fill="#FFFFFF">KIOSCO</text>'
+        '</g>'
+    )
     fx = (
-        '<circle cx="88" cy="196" r="18" fill="#000000"/>'
-        '<circle cx="58" cy="238" r="14" fill="#000000"/>'
-        '<circle cx="428" cy="184" r="18" fill="#000000"/>'
-        '<circle cx="458" cy="232" r="14" fill="#000000"/>'
-        '<path d="M 38 188 L 78 168 M 474 166 L 434 152" stroke="#000000" stroke-width="12"/>'
-        '<path d="M 358 318 Q 412 276 438 322" fill="none" stroke="#000000" stroke-width="12"/>'
-        + _sparkle(122, 102, 28) + _sparkle(406, 98, 24)
+        '<path d="M 38 112 Q 86 64 134 112 M 378 112 Q 426 64 474 112" fill="none" stroke="#000000" stroke-width="14"/>'
+        + _sparkle(56, 62, 30) + _sparkle(456, 62, 30)
+        + _sparkle(458, 268, 26) + _sparkle(54, 268, 26)
+        + '<circle cx="256" cy="252" r="28" fill="#000000"/><circle cx="256" cy="252" r="12" fill="#FFFFFF"/>'
+        '<rect x="128" y="384" width="256" height="48" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="10"/>'
+        '<text x="256" y="420" text-anchor="middle" font-family="Arial Black, Arial" font-size="32" font-weight="900" fill="#000000">ABIERTO</text>'
         if fb else ""
     )
-    return kayak + waves + fx
+    return ground + body + awning + sign + fx
 
 
 def _luna(fb: bool) -> str:
@@ -443,7 +445,7 @@ def build_group2() -> Dict[str, Callable[[bool], str]]:
         "jugo": _jugo,
         "jabon": _jabon,
         "kiwi": _kiwi,
-        "kayak": _kayak,
+        "kiosco": _kiosco,
         "luna": _luna,
         "manzana": _manzana,
         "naranja": _naranja,
