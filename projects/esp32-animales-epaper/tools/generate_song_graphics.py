@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generador automatizado de graficos 1-bit para el Modo 4: Canciones (8 canciones).
+Generador automatizado de graficos 1-bit para el Modo 4: Canciones (9 canciones).
 Convierte las ilustraciones progresivas 4x8 de assets/song_scenes/<id>_<0..3>.png
 (1280x820 -> 200x128 1-bit) y renderiza banners de titulo (200x52) + bloques de
 letra sincronizados en 4 partes (4 x 200x52 = 5200 B en data/songs/<id>_l.bin).
@@ -63,6 +63,7 @@ SONGS_CONFIG: List[Tuple[str, str]] = [
     ("tapita", "BRUJITA TAPITA"),
     ("sol", "SOL SOLECITO"),
     ("luna_cansada", "LUNA CANSADA"),
+    ("ben10", "BEN 10"),
 ]
 
 # Canciones archivadas (no se flashean ni se eliminan sus archivos fuente/preview)

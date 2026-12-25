@@ -64,7 +64,7 @@ struct StepResult {
 class AppStateMachine {
 public:
     explicit AppStateMachine(uint8_t totalAnimals = 24, uint8_t totalAbc = 27,
-                             uint8_t totalNums = 30, uint8_t totalSongs = 8);
+                             uint8_t totalNums = 30, uint8_t totalSongs = 9);
 
     AppState getState() const { return state; }
     AppMode getMode() const { return mode; }

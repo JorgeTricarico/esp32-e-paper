@@ -158,140 +158,200 @@
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 680,
-        "frames": [1, 0]
+        "frames": [
+          1,
+          0
+        ]
       },
       {
         "cue_pct": 6,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 650,
-        "frames": [3, 2]
+        "frames": [
+          3,
+          2
+        ]
       },
       {
         "cue_pct": 11,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 750,
-        "frames": [4, 5]
+        "frames": [
+          4,
+          5
+        ]
       },
       {
         "cue_pct": 16,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 720,
-        "frames": [6, 7]
+        "frames": [
+          6,
+          7
+        ]
       },
       {
         "cue_pct": 21,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 680,
-        "frames": [1, 0]
+        "frames": [
+          1,
+          0
+        ]
       },
       {
         "cue_pct": 26,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 650,
-        "frames": [3, 2]
+        "frames": [
+          3,
+          2
+        ]
       },
       {
         "cue_pct": 31,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 750,
-        "frames": [4, 5]
+        "frames": [
+          4,
+          5
+        ]
       },
       {
         "cue_pct": 35,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 720,
-        "frames": [6, 7]
+        "frames": [
+          6,
+          7
+        ]
       },
       {
         "cue_pct": 40,
         "full_refresh": true,
         "fast_ghost": false,
         "frame_interval_ms": 680,
-        "frames": [1, 0]
+        "frames": [
+          1,
+          0
+        ]
       },
       {
         "cue_pct": 45,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 650,
-        "frames": [3, 2]
+        "frames": [
+          3,
+          2
+        ]
       },
       {
         "cue_pct": 50,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 750,
-        "frames": [4, 5]
+        "frames": [
+          4,
+          5
+        ]
       },
       {
         "cue_pct": 54,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 720,
-        "frames": [6, 7]
+        "frames": [
+          6,
+          7
+        ]
       },
       {
         "cue_pct": 59,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 680,
-        "frames": [1, 0]
+        "frames": [
+          1,
+          0
+        ]
       },
       {
         "cue_pct": 64,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 650,
-        "frames": [3, 2]
+        "frames": [
+          3,
+          2
+        ]
       },
       {
         "cue_pct": 69,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 750,
-        "frames": [4, 5]
+        "frames": [
+          4,
+          5
+        ]
       },
       {
         "cue_pct": 73,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 720,
-        "frames": [6, 7]
+        "frames": [
+          6,
+          7
+        ]
       },
       {
         "cue_pct": 78,
         "full_refresh": true,
         "fast_ghost": false,
         "frame_interval_ms": 680,
-        "frames": [1, 0]
+        "frames": [
+          1,
+          0
+        ]
       },
       {
         "cue_pct": 83,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 650,
-        "frames": [3, 2]
+        "frames": [
+          3,
+          2
+        ]
       },
       {
         "cue_pct": 88,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 750,
-        "frames": [4, 5]
+        "frames": [
+          4,
+          5
+        ]
       },
       {
         "cue_pct": 92,
         "full_refresh": false,
         "fast_ghost": false,
         "frame_interval_ms": 720,
-        "frames": [6, 7]
+        "frames": [
+          6,
+          7
+        ]
       }
     ],
     "parts": [
@@ -1602,6 +1662,233 @@
           "¡PARA INVITARTE A BAILAR!"
         ],
         "stage": 11,
+        "cue_pct": 89
+      }
+    ]
+  },
+  {
+    "id": "ben10",
+    "title": "BEN 10",
+    "subtitle": "HORA DE SER HÉROE",
+    "duration_sec": 55.3,
+    "mp3_bytes": 221184,
+    "rms": 3571,
+    "peak": 21862,
+    "low_pct": 10.34,
+    "cue_pct": [
+      0,
+      8,
+      15,
+      28,
+      35,
+      41,
+      54,
+      60,
+      66,
+      78,
+      89
+    ],
+    "acts": [
+      {
+        "cue_sec": 0.0,
+        "cue_pct": 0,
+        "backdrop_group": "ben_reloj",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 850,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 8.5,
+        "cue_pct": 15,
+        "backdrop_group": "ben_reloj",
+        "frames": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": true
+      },
+      {
+        "cue_sec": 15.5,
+        "cue_pct": 28,
+        "backdrop_group": "cuatro_brazos",
+        "frames": [
+          3,
+          4
+        ],
+        "frame_interval_ms": 750,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 22.7,
+        "cue_pct": 41,
+        "backdrop_group": "xlr8_pista",
+        "frames": [
+          5,
+          6
+        ],
+        "frame_interval_ms": 540,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 36.7,
+        "cue_pct": 66,
+        "backdrop_group": "fuego_chispas",
+        "frames": [
+          7,
+          8
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 49.0,
+        "cue_pct": 89,
+        "backdrop_group": "ben_reloj",
+        "frames": [
+          0,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2
+        ],
+        "frame_interval_ms": 550,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": true
+      }
+    ],
+    "parts": [
+      {
+        "lines": [
+          "DEL ESPACIO LE LLEGÓ",
+          "ALGO MUY ESPECIAL"
+        ],
+        "stage": 0,
+        "cue_sec": 0.0,
+        "cue_pct": 0
+      },
+      {
+        "lines": [
+          "Y LO ATRAPÓ Y TODOS",
+          "SUS SECRETOS",
+          "ÉL SABRÁ."
+        ],
+        "stage": 1,
+        "cue_sec": 4.7,
+        "cue_pct": 8
+      },
+      {
+        "lines": [
+          "CON SUPERPODERES",
+          "ÉL CAMBIÓ Y AHORA",
+          "¡ES BEN 10!"
+        ],
+        "stage": 2,
+        "cue_sec": 8.5,
+        "cue_pct": 15
+      },
+      {
+        "lines": [
+          "Y SI LO VES,",
+          "PREPÁRATE PUES",
+          "TE SORPRENDERÁ"
+        ],
+        "stage": 3,
+        "cue_sec": 15.5,
+        "cue_pct": 28
+      },
+      {
+        "lines": [
+          "EN EXTRATERRESTRE",
+          "ÉL SE CONVERTIRÁ"
+        ],
+        "stage": 4,
+        "cue_sec": 19.2,
+        "cue_pct": 35
+      },
+      {
+        "lines": [
+          "Y EN UN SEGUNDO",
+          "SU FORMA CAMBIARÁ,",
+          "¡ES BEN 10!"
+        ],
+        "stage": 5,
+        "cue_sec": 22.7,
+        "cue_pct": 41
+      },
+      {
+        "lines": [
+          "Y CUALQUIER CASO",
+          "RESOLVERÁ"
+        ],
+        "stage": 6,
+        "cue_sec": 29.7,
+        "cue_pct": 54
+      },
+      {
+        "lines": [
+          "VENCE AL MAL",
+          "EN CUALQUIER LUGAR"
+        ],
+        "stage": 5,
+        "cue_sec": 33.1,
+        "cue_pct": 60
+      },
+      {
+        "lines": [
+          "EL MIEDO NUNCA",
+          "LO DETENDRÁ Y DE LOS",
+          "RUFIANES NOS SALVARÁ"
+        ],
+        "stage": 7,
+        "cue_sec": 36.7,
+        "cue_pct": 66
+      },
+      {
+        "lines": [
+          "¡BEN 10!",
+          "¡BEN 10!"
+        ],
+        "stage": 8,
+        "cue_sec": 43.4,
+        "cue_pct": 78
+      },
+      {
+        "lines": [
+          "¡HORA DE SER HÉROE!",
+          "¡BRILLA EL RELOJ!",
+          "¡ES BEN 10!"
+        ],
+        "stage": 2,
+        "cue_sec": 49.0,
         "cue_pct": 89
       }
     ]

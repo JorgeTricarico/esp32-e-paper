@@ -44,7 +44,7 @@ EXPECTED_ABC_NEW_NAMES = [
 
 EXPECTED_SONGS = [
     "lechuza", "golpeteo", "boton", "cucu",
-    "barquito", "tapita", "sol", "luna_cansada",
+    "barquito", "tapita", "sol", "luna_cansada", "ben10",
 ]
 
 
@@ -574,7 +574,7 @@ def test_songs_assets_and_littlefs_budget():
     assert gsg.SONG_LYRIC_W % 8 == 0
 
     gfx_header = (ROOT_DIR / "src" / "assets" / "songs_gfx.h").read_text(encoding="utf-8")
-    assert "#define SONG_COUNT             8" in gfx_header
+    assert "#define SONG_COUNT             9" in gfx_header
     m_frm = re.search(r"#define SONG_TOTAL_FRAMES\s+(\d+)", gfx_header)
     assert m_frm is not None, "Falta SONG_TOTAL_FRAMES en songs_gfx.h"
     total_frames_declared = int(m_frm.group(1))
@@ -667,6 +667,9 @@ def test_songs_assets_and_littlefs_budget():
         elif sid == "golpeteo":
             assert frame_count == 8, f"golpeteo debe tener 8 frames (tiene {frame_count})"
             assert act_count >= 20, f"golpeteo debe tener >=20 actos (tiene {act_count})"
+        elif sid == "ben10":
+            assert frame_count == 9, f"ben10 debe tener 9 frames (tiene {frame_count})"
+            assert act_count >= 5, f"ben10 debe tener >=5 actos (tiene {act_count})"
 
         for st in range(frame_count):
             foff, flen = frame_rows[frame_start + st]
@@ -726,7 +729,7 @@ def test_songs_assets_and_littlefs_budget():
         sr, sc, dec = _decode_mp3_pcm_16k(mp3_path)
         assert sr == 16000
         dur = sc / float(sr)
-        assert 65.0 <= dur <= 275.0, f"{sid}_v.mp3 duracion fuera de rango: {dur:.2f}s"
+        assert 50.0 <= dur <= 275.0, f"{sid}_v.mp3 duracion fuera de rango: {dur:.2f}s"
         arr = np.array(dec, dtype=np.float64)
         peak = int(np.max(np.abs(arr)))
         rms = float(np.sqrt(np.mean(arr * arr)))
@@ -741,7 +744,7 @@ def test_songs_assets_and_littlefs_budget():
         low_pct = 100.0 * float(np.sum(spec[freqs < 300])) / max(float(np.sum(spec)), 1e-9)
         assert low_pct < 20.0, f"{sid}_v.mp3 exceso de graves <300Hz: {low_pct:.1f}%"
 
-    assert len(bin_hashes) == 52
+    assert len(bin_hashes) == 61
     epd_cpp = (ROOT_DIR / "src" / "epd_driver.cpp").read_text(encoding="utf-8")
     assert "WF_PARTIAL_FAST_1IN54" in epd_cpp and "displayPartialFast" in epd_cpp
     assert "drawLowBatteryScreen" in epd_cpp

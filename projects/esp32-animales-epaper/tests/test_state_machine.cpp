@@ -182,8 +182,8 @@ static void test_abc_mode_toggle_independent_indices_and_27_wrap() {
     assert(fsm.getState() == STATE_IDLE);
     assert(fsm.getMode() == MODE_SONGS);
 
-    // Navegar las 8 canciones en circulo (0..7 -> 0) y probar Play + Stop con BOOT
-    for (int i = 1; i <= 7; i++) {
+    // Navegar las 9 canciones en circulo (0..8 -> 0) y probar Play + Stop con BOOT
+    for (int i = 1; i <= 8; i++) {
         StepResult step = fsm.handleEvent(EVT_NEXT_ANIMAL);
         assert(step.mode == MODE_SONGS);
         assert(step.animalIndex == (uint8_t)i);
