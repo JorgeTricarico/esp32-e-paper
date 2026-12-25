@@ -435,6 +435,9 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"[REUSED-12] Generando 12 pares A/B limpios (sin burbuja) en {OUT_DIR}...", flush=True)
     for aid in REUSED_12:
+        if list((ROOT_DIR / "assets" / "custom_sprites_src").glob(f"{aid}_sheet.*")):
+            print(f"  [SKIP] {aid:10s} (usa hoja ilustrada en assets/custom_sprites_src/)")
+            continue
         mod = _load_mod(aid)
         raw_a, raw_b = RENDERERS[aid](mod)
         fa, fb = fit_union_128(raw_a, raw_b)

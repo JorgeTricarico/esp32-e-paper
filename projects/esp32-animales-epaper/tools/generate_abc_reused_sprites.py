@@ -228,6 +228,10 @@ def fit_pair_with_union_bbox(
 def main() -> int:
     print(f"Generando {len(REUSED_ANIMALS)} pares sin burbuja en assets/abc_sprites/ ...")
     for animal_id in REUSED_ANIMALS:
+        src_sheet_candidates = list((ROOT_DIR / "assets" / "custom_sprites_src").glob(f"{animal_id}_sheet.*"))
+        if src_sheet_candidates:
+            print(f"  [SKIP] {animal_id:8s} (usa hoja ilustrada en assets/custom_sprites_src/)")
+            continue
         mod = _load_sprite_module(animal_id)
         raw_a, raw_b = RENDERERS[animal_id](mod)
         out_a, out_b, m = fit_pair_with_union_bbox(raw_a, raw_b)

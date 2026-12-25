@@ -105,3 +105,27 @@ Cuando se incorporen nuevas ilustraciones generadas o dibujadas para cualquier c
    - `pytest -v tests/test_assets_and_firmware.py`
    - `pio run`
    - `python tools/flash.py --both`
+
+---
+
+## 6. Protocolo Obligatorio de Ilustraciones de Animales/Personajes y Gate de Calidad
+
+Todo personaje nuevo o rediseñado en `MODE_ANIMALS` y `MODE_ABC` sigue un estándar estricto para garantizar estética de **libro infantil publicado** (como *Elefante*, *Golpeteo* y *La Brujita Tapita*):
+
+1. **Sin primitivas geométricas para seres vivos:** prohibido construir animales, personas o monstruos con `<ellipse>`/`<rect>`/`<polygon>` manuales en SVG o PIL. Las primitivas quedan reservadas solo para UI (pila, flechas, barras, puntos, burbujas).
+2. **Hoja maestra 2-paneles (`assets/custom_sprites_src/<id>_sheet.(png|jpg)`):**
+   - Proporción **16:9**, fondo **100% blanco puro (`#FFFFFF`)**, tinta negra limpia y expresiva.
+   - **Izquierda (Frame A):** pose de reposo simpática. **Derecha (Frame B):** pose de acción/sonido con amplio aire blanco arriba a la derecha.
+   - Mismo personaje y misma escala en ambos lados; **sin recuadros, sin línea divisoria, sin texto ni burbujas**.
+3. **Conversión determinista (`tools/build_storybook_animals.py`):**
+   - Detecta automáticamente el valle blanco central (40%–60%) y recorta cada panel por bounding box de tinta.
+   - Aplica `UnsharpMask(1.0, 145, 3)`, normalización `white_min=236`, `black_pt=128`, `gamma=1.60` y tramado **Atkinson** clásico.
+   - Exporta `168×128` con burbuja de onomatopeya vectorizada *solo* en Frame B (`assets/custom_sprites/<id>_{a,b}.png`) y `128×128` sin burbuja para ABC (`assets/abc_sprites/` o `assets/abc_extra_sprites/`).
+   - `generate_abc_reused_sprites.py` y `generate_abc_extra_reused.py` respetan automáticamente cualquier `<id>_sheet.*` existente para no pisarlo jamás.
+4. **Criterios de aceptación / rechazo (Gate Visual):**
+   - Inspeccionar con `read_file` la hoja original y los renders 1-bit (`tools/preview_storybook_6.png`, `tools/preview_sheet.png`, `tools/preview_abc_*.png`).
+   - Rechazar y revertir si hay anatomía rígida/artificial, texto espurio, ruido en el fondo blanco, recorte de extremidades, burbuja tapando la cara, `diff_AB < 7.5%` (en ABC Extra) o encogimiento relativo (`hb/ha < 0.92` o `wb/wa < 0.92` en Slot 0).
+   - **Contingencia HTTP 503:** si `image-generator` no tiene capacidad, no improvisar SVGs; mantener el sprite previo y entregar al usuario el prompt exacto listo para generar externamente.
+5. **Gate Auditivo (`tools/update_audio_pack.py`):**
+   - Todo sonido de animal o SFX reemplazado debe masterizarse a PCM **16 kHz, 16-bit, Mono** (`highpass=f=180..220`, compresión suave, `fade-in 12 ms`, `fade-out 65 ms`, normalizado a `-1 dBFS`, `peak > 10000`, `RMS >= 2400`).
+   - Es obligatorio **escucharlo con `read_file`** antes de inyectarlo en `data/audio_pack.bin` (`APK1`/`ADP1`) con `python tools/update_audio_pack.py <id>=<ruta.wav>`.
