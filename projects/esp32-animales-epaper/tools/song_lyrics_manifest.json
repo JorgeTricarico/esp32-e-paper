@@ -10,10 +10,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 2.8,
     "duration_sec": 88.55,
-    "mp3_bytes": 443160,
-    "rms": 3787,
-    "peak": 22713,
-    "low_pct": 0.35,
+    "mp3_bytes": 354528,
+    "rms": 3597,
+    "peak": 23331,
+    "low_pct": 0.36,
     "cue_pct": [
       0,
       11,
@@ -126,10 +126,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 1.5,
     "duration_sec": 121.45,
-    "mp3_bytes": 607680,
-    "rms": 3541,
-    "peak": 21929,
-    "low_pct": 0.42,
+    "mp3_bytes": 486144,
+    "rms": 3367,
+    "peak": 23673,
+    "low_pct": 0.43,
     "cue_pct": [
       0,
       6,
@@ -548,10 +548,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 1.2,
     "duration_sec": 77.15,
-    "mp3_bytes": 386280,
-    "rms": 3382,
-    "peak": 23170,
-    "low_pct": 0.41,
+    "mp3_bytes": 309024,
+    "rms": 3208,
+    "peak": 23205,
+    "low_pct": 0.42,
     "cue_pct": [
       0,
       6,
@@ -565,7 +565,162 @@
       81,
       89
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "cue_sec": 0.0,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 750,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 6,
+        "cue_sec": 4.6,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 15,
+        "cue_sec": 11.6,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 740,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 26,
+        "cue_sec": 20.1,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 36,
+        "cue_sec": 27.8,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 750,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 43,
+        "cue_sec": 33.2,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 53,
+        "cue_sec": 40.9,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 740,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 62,
+        "cue_sec": 47.8,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 73,
+        "cue_sec": 56.3,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 750,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 81,
+        "cue_sec": 62.5,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 89,
+        "cue_sec": 68.7,
+        "backdrop_group": "boton_escena",
+        "frames": [
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          7
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": true
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -574,7 +729,8 @@
           "QUE ENCONTRÓ MARTÍN"
         ],
         "stage": 0,
-        "cue_pct": 0
+        "cue_pct": 0,
+        "cue_sec": 0.0
       },
       {
         "lines": [
@@ -582,8 +738,9 @@
           "¡AY QUÉ CHIQUITÍN,",
           "TIN, TIN!"
         ],
-        "stage": 1,
-        "cue_pct": 6
+        "stage": 2,
+        "cue_pct": 6,
+        "cue_sec": 4.6
       },
       {
         "lines": [
@@ -591,8 +748,9 @@
           "QUE ENCONTRÓ MARTÍN",
           "DEBAJO DE UN BOTÓN"
         ],
-        "stage": 2,
-        "cue_pct": 15
+        "stage": 4,
+        "cue_pct": 15,
+        "cue_sec": 11.6
       },
       {
         "lines": [
@@ -600,8 +758,9 @@
           "EL RATÓN MARTÍN?",
           "¿EN SU CASA? ¡NO!"
         ],
-        "stage": 3,
-        "cue_pct": 26
+        "stage": 6,
+        "cue_pct": 26,
+        "cue_sec": 20.1
       },
       {
         "lines": [
@@ -610,7 +769,8 @@
           "QUE ENCONTRÓ MARTÍN"
         ],
         "stage": 0,
-        "cue_pct": 36
+        "cue_pct": 36,
+        "cue_sec": 27.8
       },
       {
         "lines": [
@@ -618,8 +778,9 @@
           "¡AY QUÉ CHIQUITÍN,",
           "TIN, TIN!"
         ],
-        "stage": 1,
-        "cue_pct": 43
+        "stage": 2,
+        "cue_pct": 43,
+        "cue_sec": 33.2
       },
       {
         "lines": [
@@ -627,16 +788,18 @@
           "QUE ENCONTRÓ MARTÍN",
           "DEBAJO DE UN BOTÓN"
         ],
-        "stage": 2,
-        "cue_pct": 53
+        "stage": 4,
+        "cue_pct": 53,
+        "cue_sec": 40.9
       },
       {
         "lines": [
           "¿DÓNDE ESTABA EL RATÓN?",
           "¡DEBAJO DE UN BOTÓN!"
         ],
-        "stage": 3,
-        "cue_pct": 62
+        "stage": 6,
+        "cue_pct": 62,
+        "cue_sec": 47.8
       },
       {
         "lines": [
@@ -645,7 +808,8 @@
           "QUE ENCONTRÓ MARTÍN"
         ],
         "stage": 0,
-        "cue_pct": 73
+        "cue_pct": 73,
+        "cue_sec": 56.3
       },
       {
         "lines": [
@@ -653,8 +817,9 @@
           "¡AY QUÉ CHIQUITÍN,",
           "TIN, TIN!"
         ],
-        "stage": 1,
-        "cue_pct": 81
+        "stage": 2,
+        "cue_pct": 81,
+        "cue_sec": 62.5
       },
       {
         "lines": [
@@ -662,8 +827,9 @@
           "QUE ENCONTRÓ MARTÍN",
           "¡DEBAJO DE UN BOTÓN!"
         ],
-        "stage": 3,
-        "cue_pct": 89
+        "stage": 6,
+        "cue_pct": 89,
+        "cue_sec": 68.7
       }
     ]
   },
@@ -682,9 +848,9 @@
     "crossfade_sec": 1.5,
     "fade_out_sec": 2.5,
     "duration_sec": 76.75,
-    "mp3_bytes": 384120,
-    "rms": 2994,
-    "peak": 23170,
+    "mp3_bytes": 307296,
+    "rms": 2842,
+    "peak": 22385,
     "low_pct": 0.01,
     "cue_pct": [
       0,
@@ -696,7 +862,122 @@
       69,
       84
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "cue_sec": 0.0,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 8,
+        "cue_sec": 6.1,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 16,
+        "cue_sec": 12.3,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 32,
+        "cue_sec": 24.6,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 860,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 49,
+        "cue_sec": 37.6,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 61,
+        "cue_sec": 46.8,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 69,
+        "cue_sec": 53.0,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 84,
+        "cue_sec": 64.5,
+        "backdrop_group": "cucu_estanque",
+        "frames": [
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7
+        ],
+        "frame_interval_ms": 880,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": true
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -704,15 +985,17 @@
           "CUCÚ, DEBAJO DEL AGUA"
         ],
         "stage": 0,
-        "cue_pct": 0
+        "cue_pct": 0,
+        "cue_sec": 0.0
       },
       {
         "lines": [
           "CUCÚ, PASÓ UN CABALLERO",
           "DE CAPA Y SOMBRERO"
         ],
-        "stage": 1,
-        "cue_pct": 8
+        "stage": 2,
+        "cue_pct": 8,
+        "cue_sec": 6.1
       },
       {
         "lines": [
@@ -720,8 +1003,9 @@
           "PASÓ UN MARINERO",
           "VENDIENDO FLOREROS"
         ],
-        "stage": 2,
-        "cue_pct": 16
+        "stage": 4,
+        "cue_pct": 16,
+        "cue_sec": 12.3
       },
       {
         "lines": [
@@ -729,8 +1013,9 @@
           "Y NO SE LO DIERON,",
           "SE PUSO A LLORAR"
         ],
-        "stage": 3,
-        "cue_pct": 32
+        "stage": 6,
+        "cue_pct": 32,
+        "cue_sec": 24.6
       },
       {
         "lines": [
@@ -738,15 +1023,17 @@
           "CUCÚ, DEBAJO DEL AGUA"
         ],
         "stage": 0,
-        "cue_pct": 49
+        "cue_pct": 49,
+        "cue_sec": 37.6
       },
       {
         "lines": [
           "CUCÚ, PASÓ UN CABALLERO",
           "DE CAPA Y SOMBRERO"
         ],
-        "stage": 1,
-        "cue_pct": 61
+        "stage": 2,
+        "cue_pct": 61,
+        "cue_sec": 46.8
       },
       {
         "lines": [
@@ -754,8 +1041,9 @@
           "PASÓ UN MARINERO",
           "VENDIENDO FLOREROS"
         ],
-        "stage": 2,
-        "cue_pct": 69
+        "stage": 4,
+        "cue_pct": 69,
+        "cue_sec": 53.0
       },
       {
         "lines": [
@@ -763,8 +1051,9 @@
           "Y NO SE LO DIERON,",
           "SE PUSO A LLORAR"
         ],
-        "stage": 3,
-        "cue_pct": 84
+        "stage": 6,
+        "cue_pct": 84,
+        "cue_sec": 64.5
       }
     ]
   },
@@ -779,10 +1068,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 1.0,
     "duration_sec": 107.25,
-    "mp3_bytes": 536760,
-    "rms": 3584,
-    "peak": 20061,
-    "low_pct": 0.35,
+    "mp3_bytes": 429408,
+    "rms": 3409,
+    "peak": 21109,
+    "low_pct": 0.34,
     "cue_pct": [
       0,
       7,
@@ -894,10 +1183,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 1.2,
     "duration_sec": 128.25,
-    "mp3_bytes": 641700,
-    "rms": 3034,
-    "peak": 23170,
-    "low_pct": 0.94,
+    "mp3_bytes": 513360,
+    "rms": 2886,
+    "peak": 23531,
+    "low_pct": 0.96,
     "cue_pct": [
       0,
       7,
@@ -1164,10 +1453,10 @@
     "crossfade_sec": 1.5,
     "fade_out_sec": 1.0,
     "duration_sec": 91.55,
-    "mp3_bytes": 458280,
-    "rms": 3622,
-    "peak": 23170,
-    "low_pct": 0.06,
+    "mp3_bytes": 366624,
+    "rms": 3442,
+    "peak": 22299,
+    "low_pct": 0.05,
     "cue_pct": [
       0,
       9,
@@ -1285,10 +1574,10 @@
     "crossfade_sec": 0.0,
     "fade_out_sec": 2.2,
     "duration_sec": 249.55,
-    "mp3_bytes": 1248120,
-    "rms": 3798,
-    "peak": 22408,
-    "low_pct": 2.73,
+    "mp3_bytes": 998496,
+    "rms": 3609,
+    "peak": 22449,
+    "low_pct": 2.39,
     "cue_pct": [
       0,
       6,

@@ -1,0 +1,201 @@
+{
+  "song_id": "boton",
+  "panel": "Waveshare ESP32-S3-ePaper-1.54 V2 (SSD1681 200x200, canvas 200x128)",
+  "pipeline": {
+    "black_cut": 105.0,
+    "white_cut": 240.0,
+    "gamma": 1.45,
+    "dither": "Atkinson",
+    "margin_px": 4
+  },
+  "frame_count": 8,
+  "total_zlib_bytes": 12310,
+  "max_zlib_bytes": 1850,
+  "all_pass_4096": true,
+  "frames": [
+    {
+      "index": 0,
+      "file": "boton_00.bin",
+      "preview_png": "boton_00_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Boton + raton asoma",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1196,
+      "ink_pct": 12.15,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 1,
+      "file": "boton_01.bin",
+      "preview_png": "boton_01_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Raton sale olfateando",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1212,
+      "ink_pct": 12.32,
+      "delta_pct": 3.41,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 2,
+      "file": "boton_02.bin",
+      "preview_png": "boton_02_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Raton + queso",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1354,
+      "ink_pct": 13.73,
+      "delta_pct": 5.33,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 3,
+      "file": "boton_03.bin",
+      "preview_png": "boton_03_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Raton come queso",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1378,
+      "ink_pct": 14.14,
+      "delta_pct": 3.91,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 4,
+      "file": "boton_04.bin",
+      "preview_png": "boton_04_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Martin mira al raton",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1745,
+      "ink_pct": 18.56,
+      "delta_pct": 9.02,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 5,
+      "file": "boton_05.bin",
+      "preview_png": "boton_05_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Martin rie, raton salta",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1782,
+      "ink_pct": 18.77,
+      "delta_pct": 5.68,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 6,
+      "file": "boton_06.bin",
+      "preview_png": "boton_06_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Musica y queso",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1793,
+      "ink_pct": 19.06,
+      "delta_pct": 5.88,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 7,
+      "file": "boton_07.bin",
+      "preview_png": "boton_07_1bit.png",
+      "backdrop_group": "boton_escena",
+      "description": "Fiesta y baile final",
+      "union_bbox": [
+        91,
+        96,
+        1189,
+        762
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1850,
+      "ink_pct": 19.21,
+      "delta_pct": 6.84,
+      "border_black_px": 0,
+      "pass_4096": true
+    }
+  ]
+}

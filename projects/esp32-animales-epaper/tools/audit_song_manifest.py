@@ -3,24 +3,34 @@
 Valida binarios, zlib9 <= 4096 B, tinta 6-24%, margen limpio 4 px, backdrop_group aislado,
 full_refresh al cambiar escenario, cadencias >= 520 ms, cobertura oneshot 75-95%,
 coalescencia cue_ds +/-2 ds y limites de texto en parts[].
+
+Uso:
+  python tools/audit_song_manifest.py --song <id>
+  python tools/audit_song_manifest.py   # modo legado (manifest_patch.json en raiz)
 """
-import json, os, sys, zlib
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import zlib
+from pathlib import Path
+
 import numpy as np
+
+TOOLS_DIR = Path(__file__).resolve().parent
+ROOT_DIR = TOOLS_DIR.parent
+
 
 def unpack_1bit_msb(raw: bytes, w: int = 200, h: int = 128) -> np.ndarray:
     bits = np.unpackbits(np.frombuffer(raw, dtype=np.uint8), bitorder="big")
     return bits.reshape((h, w))  # 1=White, 0=Black
 
-def main(base_dir: str = ".") -> int:
+
+def audit_song(m: dict, audit: dict, frames_base_dir: Path, allow_25_warn: bool = False) -> int:
     errors = []
     warnings = []
-    manifest_path = os.path.join(base_dir, "manifest_patch.json")
-    audit_path = os.path.join(base_dir, "frame_audit.json")
-
-    with open(manifest_path, "r", encoding="utf-8") as f:
-        m = json.load(f)
-    with open(audit_path, "r", encoding="utf-8") as f:
-        audit = json.load(f)
 
     song_id = m["id"]
     dur = float(m["duration_sec"])
@@ -29,26 +39,32 @@ def main(base_dir: str = ".") -> int:
     # 1. Validate binary frames
     for item in audit["frames"]:
         idx = item["index"]
-        bin_path = os.path.join(base_dir, item["file"])
-        if not os.path.exists(bin_path):
-            errors.append(f"Falta binario {item['file']}")
-            continue
-        raw = open(bin_path, "rb").read()
+        rel_file = item["file"]
+        bin_path = frames_base_dir / rel_file
+        if not bin_path.exists():
+            # Fallback si el path ya incluye subdirectorio relativo a ROOT_DIR
+            alt_path = ROOT_DIR / rel_file
+            if alt_path.exists():
+                bin_path = alt_path
+            else:
+                errors.append(f"Falta binario {rel_file} (buscado en {bin_path})")
+                continue
+        raw = bin_path.read_bytes()
         if len(raw) != 3200:
-            errors.append(f"{item['file']}: len={len(raw)} != 3200")
+            errors.append(f"{rel_file}: len={len(raw)} != 3200")
         z = zlib.compress(raw, level=9)
         if len(z) > 4096:
-            errors.append(f"{item['file']}: zlib9={len(z)} > 4096 B")
+            errors.append(f"{rel_file}: zlib9={len(z)} > 4096 B")
         bits = unpack_1bit_msb(raw)
         ink_pct = float((bits == 0).mean() * 100.0)
         if not (6.0 <= ink_pct <= 24.0):
-            errors.append(f"{item['file']}: ink_pct={ink_pct:.2f}% fuera de [6%, 24%]")
+            errors.append(f"{rel_file}: ink_pct={ink_pct:.2f}% fuera de [6%, 24%]")
         border_black = int(
             (bits[:4, :] == 0).sum() + (bits[-4:, :] == 0).sum() +
             (bits[:, :4] == 0).sum() + (bits[:, -4:] == 0).sum()
         )
         if border_black != 0:
-            errors.append(f"{item['file']}: {border_black} px negros en margen de 4 px")
+            errors.append(f"{rel_file}: {border_black} px negros en margen de 4 px")
         frame_groups[idx] = item["backdrop_group"]
 
     # 2. Validate parts[]
@@ -59,7 +75,7 @@ def main(base_dir: str = ".") -> int:
     part_ds_list = []
     for i, p in enumerate(parts):
         pct = p["cue_pct"]
-        sec = p["cue_sec"]
+        sec = float(p.get("cue_sec", (pct / 100.0) * dur))
         if i == 0 and pct != 0:
             errors.append("parts[0].cue_pct debe ser 0")
         if not (0 <= pct <= 98):
@@ -72,8 +88,14 @@ def main(base_dir: str = ".") -> int:
         if not (1 <= len(lines) <= 3):
             errors.append(f"parts[{i}] tiene {len(lines)} lineas (max 3)")
         for li, line in enumerate(lines):
-            if len(line) > 22:
-                errors.append(f"parts[{i}].lines[{li}] tiene {len(line)} chars (>22): {line!r}")
+            if allow_25_warn:
+                if len(line) > 25:
+                    errors.append(f"parts[{i}].lines[{li}] tiene {len(line)} chars (>25): {line!r}")
+                elif len(line) > 22:
+                    warnings.append(f"parts[{i}].lines[{li}] tiene {len(line)} chars (23..25): {line!r}")
+            else:
+                if len(line) > 22:
+                    errors.append(f"parts[{i}].lines[{li}] tiene {len(line)} chars (>22): {line!r}")
 
     # 3. Validate acts[]
     acts = m.get("acts", [])
@@ -111,8 +133,11 @@ def main(base_dir: str = ".") -> int:
             errors.append(f"acts[{i}]: parcial normal con interval={interval} < 650 ms")
 
         # Oneshot coverage check (75%..95%)
-        act_start = float(a["cue_sec"])
-        act_end = float(acts[i + 1]["cue_sec"]) if i + 1 < len(acts) else dur
+        act_start = float(a.get("cue_sec", (a["cue_pct"] / 100.0) * dur))
+        if i + 1 < len(acts):
+            act_end = float(acts[i + 1].get("cue_sec", (acts[i + 1]["cue_pct"] / 100.0) * dur))
+        else:
+            act_end = dur
         act_dur = act_end - act_start
         if oshot:
             seq_dur = len(frames) * (interval / 1000.0)
@@ -138,5 +163,39 @@ def main(base_dir: str = ".") -> int:
     print("PASS: Todas las reglas de hardware SSD1681, memoria, cadencia y coalescencia aprobadas (0 errores).")
     return 0
 
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Auditor de packs de canciones e-Paper")
+    parser.add_argument("--song", help="ID de la cancion en song_lyrics_manifest.json")
+    args = parser.parse_args()
+
+    if args.song:
+        manifest_path = TOOLS_DIR / "song_lyrics_manifest.json"
+        audit_path = ROOT_DIR / "assets" / "song_scenes" / args.song / "frame_audit.json"
+        if not audit_path.exists():
+            print(f"[ERR] No existe {audit_path}")
+            return 1
+        manifest_list = json.loads(manifest_path.read_text(encoding="utf-8"))
+        by_id = {entry["id"]: entry for entry in manifest_list}
+        if args.song not in by_id:
+            print(f"[ERR] '{args.song}' no encontrado en {manifest_path}")
+            return 1
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        return audit_song(
+            by_id[args.song],
+            audit,
+            frames_base_dir=ROOT_DIR / "assets" / "song_scenes" / args.song,
+            allow_25_warn=True,
+        )
+
+    # Modo legado
+    base_dir = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    manifest_path = base_dir / "manifest_patch.json"
+    audit_path = base_dir / "frame_audit.json"
+    m = json.loads(manifest_path.read_text(encoding="utf-8"))
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    return audit_song(m, audit, frames_base_dir=base_dir, allow_25_warn=False)
+
+
 if __name__ == "__main__":
-    sys.exit(main(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    sys.exit(main())

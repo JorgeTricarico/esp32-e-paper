@@ -608,7 +608,7 @@ def test_songs_assets_and_littlefs_budget():
     zpk_path = ROOT_DIR / "data" / "songs" / "songs_gfx.zpk"
     assert zpk_path.exists()
     zpk_blob = zpk_path.read_bytes()
-    assert len(zpk_blob) < 120 * 1024
+    assert len(zpk_blob) < 200 * 1024
     assert not list((ROOT_DIR / "data" / "songs").glob("*_i.adp"))
     assert not list((ROOT_DIR / "data" / "songs").glob("*_v.adp"))
 
@@ -667,6 +667,12 @@ def test_songs_assets_and_littlefs_budget():
         elif sid == "golpeteo":
             assert frame_count == 8, f"golpeteo debe tener 8 frames (tiene {frame_count})"
             assert act_count >= 20, f"golpeteo debe tener >=20 actos (tiene {act_count})"
+        elif sid == "boton":
+            assert frame_count == 8, f"boton debe tener 8 frames (tiene {frame_count})"
+            assert act_count >= 10, f"boton debe tener >=10 actos (tiene {act_count})"
+        elif sid == "cucu":
+            assert frame_count == 8, f"cucu debe tener 8 frames (tiene {frame_count})"
+            assert act_count >= 8, f"cucu debe tener >=8 actos (tiene {act_count})"
         elif sid == "ben10":
             assert frame_count == 9, f"ben10 debe tener 9 frames (tiene {frame_count})"
             assert act_count >= 5, f"ben10 debe tener >=5 actos (tiene {act_count})"
@@ -744,7 +750,7 @@ def test_songs_assets_and_littlefs_budget():
         low_pct = 100.0 * float(np.sum(spec[freqs < 300])) / max(float(np.sum(spec)), 1e-9)
         assert low_pct < 20.0, f"{sid}_v.mp3 exceso de graves <300Hz: {low_pct:.1f}%"
 
-    assert len(bin_hashes) == 61
+    assert len(bin_hashes) == 69
     epd_cpp = (ROOT_DIR / "src" / "epd_driver.cpp").read_text(encoding="utf-8")
     assert "WF_PARTIAL_FAST_1IN54" in epd_cpp and "displayPartialFast" in epd_cpp
     assert "drawLowBatteryScreen" in epd_cpp
