@@ -1,0 +1,201 @@
+{
+  "song_id": "lechuza",
+  "panel": "Waveshare ESP32-S3-ePaper-1.54 V2 (SSD1681 200x200, canvas 200x128)",
+  "pipeline": {
+    "black_cut": 105.0,
+    "white_cut": 240.0,
+    "gamma": 1.45,
+    "dither": "Atkinson",
+    "margin_px": 4
+  },
+  "frame_count": 8,
+  "total_zlib_bytes": 8241,
+  "max_zlib_bytes": 1116,
+  "all_pass_4096": true,
+  "frames": [
+    {
+      "index": 0,
+      "file": "lechuza_00.bin",
+      "preview_png": "lechuza_00_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Lechuza en la rama",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1001,
+      "ink_pct": 7.29,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 1,
+      "file": "lechuza_01.bin",
+      "preview_png": "lechuza_01_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Lechuza hace shhh",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1024,
+      "ink_pct": 7.65,
+      "delta_pct": 1.59,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 2,
+      "file": "lechuza_02.bin",
+      "preview_png": "lechuza_02_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Llegan conejo y ardilla",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1116,
+      "ink_pct": 8.79,
+      "delta_pct": 2.48,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 3,
+      "file": "lechuza_03.bin",
+      "preview_png": "lechuza_03_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Todos hacen shhh",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1114,
+      "ink_pct": 8.78,
+      "delta_pct": 0.88,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 4,
+      "file": "lechuza_04.bin",
+      "preview_png": "lechuza_04_1bit.png",
+      "backdrop_group": "lechuza_vuelo",
+      "description": "Lechuza vuela en calma",
+      "union_bbox": [
+        101,
+        108,
+        1147,
+        784
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 924,
+      "ink_pct": 7.11,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 5,
+      "file": "lechuza_05.bin",
+      "preview_png": "lechuza_05_1bit.png",
+      "backdrop_group": "lechuza_vuelo",
+      "description": "Planeo alto en silencio",
+      "union_bbox": [
+        101,
+        108,
+        1147,
+        784
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 864,
+      "ink_pct": 6.38,
+      "delta_pct": 5.31,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 6,
+      "file": "lechuza_06.bin",
+      "preview_png": "lechuza_06_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Bostezo y suenito",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1099,
+      "ink_pct": 8.48,
+      "delta_pct": 2.66,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 7,
+      "file": "lechuza_07.bin",
+      "preview_png": "lechuza_07_1bit.png",
+      "backdrop_group": "lechuza_rama",
+      "description": "Todos dormiditos",
+      "union_bbox": [
+        60,
+        108,
+        1153,
+        723
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1099,
+      "ink_pct": 8.51,
+      "delta_pct": 2.79,
+      "border_black_px": 0,
+      "pass_4096": true
+    }
+  ]
+}

@@ -26,7 +26,149 @@
       74,
       83
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "cue_sec": 0.0,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 11,
+        "cue_sec": 9.7,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 20,
+        "cue_sec": 17.7,
+        "backdrop_group": "lechuza_vuelo",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 29,
+        "cue_sec": 25.7,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 38,
+        "cue_sec": 33.6,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 47,
+        "cue_sec": 41.6,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 56,
+        "cue_sec": 49.6,
+        "backdrop_group": "lechuza_vuelo",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 65,
+        "cue_sec": 57.6,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 800,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 74,
+        "cue_sec": 65.5,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 950,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 83,
+        "cue_sec": 73.5,
+        "backdrop_group": "lechuza_rama",
+        "frames": [
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          7
+        ],
+        "frame_interval_ms": 1000,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": true
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -34,7 +176,8 @@
           "HACE SHHH, HACE SHHH"
         ],
         "stage": 0,
-        "cue_pct": 0
+        "cue_pct": 0,
+        "cue_sec": 0.0
       },
       {
         "lines": [
@@ -42,16 +185,18 @@
           "COMO LA LECHUZA,",
           "QUE HACE SHHH"
         ],
-        "stage": 1,
-        "cue_pct": 11
+        "stage": 2,
+        "cue_pct": 11,
+        "cue_sec": 9.7
       },
       {
         "lines": [
           "LA LECHUZA, LA LECHUZA,",
           "HACE SHHH, HACE SHHH"
         ],
-        "stage": 2,
-        "cue_pct": 20
+        "stage": 4,
+        "cue_pct": 20,
+        "cue_sec": 17.7
       },
       {
         "lines": [
@@ -59,8 +204,9 @@
           "COMO LA LECHUZA,",
           "QUE HACE SHHH"
         ],
-        "stage": 3,
-        "cue_pct": 29
+        "stage": 2,
+        "cue_pct": 29,
+        "cue_sec": 25.7
       },
       {
         "lines": [
@@ -68,7 +214,8 @@
           "HACE SHHH, HACE SHHH"
         ],
         "stage": 0,
-        "cue_pct": 38
+        "cue_pct": 38,
+        "cue_sec": 33.6
       },
       {
         "lines": [
@@ -76,16 +223,18 @@
           "COMO LA LECHUZA,",
           "QUE HACE SHHH"
         ],
-        "stage": 1,
-        "cue_pct": 47
+        "stage": 2,
+        "cue_pct": 47,
+        "cue_sec": 41.6
       },
       {
         "lines": [
           "LA LECHUZA, LA LECHUZA,",
           "HACE SHHH, HACE SHHH"
         ],
-        "stage": 2,
-        "cue_pct": 56
+        "stage": 4,
+        "cue_pct": 56,
+        "cue_sec": 49.6
       },
       {
         "lines": [
@@ -93,16 +242,18 @@
           "COMO LA LECHUZA,",
           "QUE HACE SHHH"
         ],
-        "stage": 3,
-        "cue_pct": 65
+        "stage": 2,
+        "cue_pct": 65,
+        "cue_sec": 57.6
       },
       {
         "lines": [
           "LA LECHUZA, LA LECHUZA,",
           "HACE SHHH, HACE SHHH"
         ],
-        "stage": 2,
-        "cue_pct": 74
+        "stage": 6,
+        "cue_pct": 74,
+        "cue_sec": 65.5
       },
       {
         "lines": [
@@ -110,8 +261,9 @@
           "COMO LA LECHUZA,",
           "¡SHHH, SHHH!"
         ],
-        "stage": 3,
-        "cue_pct": 83
+        "stage": 6,
+        "cue_pct": 83,
+        "cue_sec": 73.5
       }
     ]
   },

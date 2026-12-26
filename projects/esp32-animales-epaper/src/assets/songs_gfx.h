@@ -3,7 +3,7 @@
 
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_song_graphics.py
-// Modo 4: Canciones infantiles (9 canciones, 69 frames, 119 pasos, 68 actos)
+// Modo 4: Canciones infantiles (9 canciones, 73 frames, 119 pasos, 78 actos)
 // Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // ==============================================================================
 
@@ -17,10 +17,10 @@
 #endif
 
 #define SONG_COUNT             9
-#define SONG_TOTAL_FRAMES      69
+#define SONG_TOTAL_FRAMES      73
 #define SONG_TOTAL_STEPS       119
-#define SONG_TOTAL_ACTS        68
-#define SONG_TOTAL_ACT_FRAMES  201
+#define SONG_TOTAL_ACTS        78
+#define SONG_TOTAL_ACT_FRAMES  232
 #define SONG_STAGE_W           200
 #define SONG_STAGE_H           128
 #define SONG_STAGE_Y           18
@@ -287,296 +287,312 @@ const uint8_t gfx_songs_z[3350] PROGMEM = {
 };
 
 static const SongFrame SONG_FRAMES[SONG_TOTAL_FRAMES] = {
-    { 0U, 997U }, // lechuza f0
-    { 997U, 1088U }, // lechuza f1
-    { 2085U, 1133U }, // lechuza f2
-    { 3218U, 1233U }, // lechuza f3
-    { 8045U, 923U }, // golpeteo f0
-    { 8968U, 925U }, // golpeteo f1
-    { 9893U, 937U }, // golpeteo f2
-    { 10830U, 923U }, // golpeteo f3
-    { 11753U, 1057U }, // golpeteo f4
-    { 12810U, 1084U }, // golpeteo f5
-    { 13894U, 1126U }, // golpeteo f6
-    { 15020U, 1173U }, // golpeteo f7
-    { 22978U, 1196U }, // boton f0
-    { 24174U, 1212U }, // boton f1
-    { 25386U, 1354U }, // boton f2
-    { 26740U, 1378U }, // boton f3
-    { 28118U, 1745U }, // boton f4
-    { 29863U, 1782U }, // boton f5
-    { 31645U, 1793U }, // boton f6
-    { 33438U, 1850U }, // boton f7
-    { 39347U, 1274U }, // cucu f0
-    { 40621U, 1327U }, // cucu f1
-    { 41948U, 1388U }, // cucu f2
-    { 43336U, 1410U }, // cucu f3
-    { 44746U, 1496U }, // cucu f4
-    { 46242U, 1520U }, // cucu f5
-    { 47762U, 1512U }, // cucu f6
-    { 49274U, 1520U }, // cucu f7
-    { 54320U, 641U }, // barquito f0
-    { 54961U, 688U }, // barquito f1
-    { 55649U, 754U }, // barquito f2
-    { 56403U, 879U }, // barquito f3
-    { 60988U, 1654U }, // tapita f0
-    { 62642U, 1663U }, // tapita f1
-    { 64305U, 1750U }, // tapita f2
-    { 66055U, 1705U }, // tapita f3
-    { 67760U, 1886U }, // tapita f4
-    { 69646U, 1874U }, // tapita f5
-    { 71520U, 1531U }, // tapita f6
-    { 73051U, 1465U }, // tapita f7
-    { 74516U, 1928U }, // tapita f8
-    { 76444U, 1334U }, // tapita f9
-    { 77778U, 1538U }, // tapita f10
-    { 79316U, 1117U }, // tapita f11
-    { 84585U, 768U }, // sol f0
-    { 85353U, 856U }, // sol f1
-    { 86209U, 947U }, // sol f2
-    { 87156U, 1054U }, // sol f3
-    { 91834U, 440U }, // luna_cansada f0
-    { 92274U, 446U }, // luna_cansada f1
-    { 92720U, 444U }, // luna_cansada f2
-    { 93164U, 1033U }, // luna_cansada f3
-    { 94197U, 962U }, // luna_cansada f4
-    { 95159U, 1214U }, // luna_cansada f5
-    { 96373U, 1198U }, // luna_cansada f6
-    { 97571U, 1229U }, // luna_cansada f7
-    { 98800U, 1215U }, // luna_cansada f8
-    { 100015U, 1014U }, // luna_cansada f9
-    { 101029U, 1025U }, // luna_cansada f10
-    { 102054U, 1013U }, // luna_cansada f11
-    { 113516U, 670U }, // ben10 f0
-    { 114186U, 663U }, // ben10 f1
-    { 114849U, 970U }, // ben10 f2
-    { 115819U, 1220U }, // ben10 f3
-    { 117039U, 1239U }, // ben10 f4
-    { 118278U, 1226U }, // ben10 f5
-    { 119504U, 1207U }, // ben10 f6
-    { 120711U, 990U }, // ben10 f7
-    { 121701U, 977U }, // ben10 f8
+    { 0U, 1001U }, // lechuza f0
+    { 1001U, 1024U }, // lechuza f1
+    { 2025U, 1116U }, // lechuza f2
+    { 3141U, 1114U }, // lechuza f3
+    { 4255U, 924U }, // lechuza f4
+    { 5179U, 864U }, // lechuza f5
+    { 6043U, 1099U }, // lechuza f6
+    { 7142U, 1099U }, // lechuza f7
+    { 11835U, 923U }, // golpeteo f0
+    { 12758U, 925U }, // golpeteo f1
+    { 13683U, 937U }, // golpeteo f2
+    { 14620U, 923U }, // golpeteo f3
+    { 15543U, 1057U }, // golpeteo f4
+    { 16600U, 1084U }, // golpeteo f5
+    { 17684U, 1126U }, // golpeteo f6
+    { 18810U, 1173U }, // golpeteo f7
+    { 26768U, 1196U }, // boton f0
+    { 27964U, 1212U }, // boton f1
+    { 29176U, 1354U }, // boton f2
+    { 30530U, 1378U }, // boton f3
+    { 31908U, 1745U }, // boton f4
+    { 33653U, 1782U }, // boton f5
+    { 35435U, 1793U }, // boton f6
+    { 37228U, 1850U }, // boton f7
+    { 43137U, 1274U }, // cucu f0
+    { 44411U, 1327U }, // cucu f1
+    { 45738U, 1388U }, // cucu f2
+    { 47126U, 1410U }, // cucu f3
+    { 48536U, 1496U }, // cucu f4
+    { 50032U, 1520U }, // cucu f5
+    { 51552U, 1512U }, // cucu f6
+    { 53064U, 1520U }, // cucu f7
+    { 58110U, 641U }, // barquito f0
+    { 58751U, 688U }, // barquito f1
+    { 59439U, 754U }, // barquito f2
+    { 60193U, 879U }, // barquito f3
+    { 64778U, 1654U }, // tapita f0
+    { 66432U, 1663U }, // tapita f1
+    { 68095U, 1750U }, // tapita f2
+    { 69845U, 1705U }, // tapita f3
+    { 71550U, 1886U }, // tapita f4
+    { 73436U, 1874U }, // tapita f5
+    { 75310U, 1531U }, // tapita f6
+    { 76841U, 1465U }, // tapita f7
+    { 78306U, 1928U }, // tapita f8
+    { 80234U, 1334U }, // tapita f9
+    { 81568U, 1538U }, // tapita f10
+    { 83106U, 1117U }, // tapita f11
+    { 88375U, 768U }, // sol f0
+    { 89143U, 856U }, // sol f1
+    { 89999U, 947U }, // sol f2
+    { 90946U, 1054U }, // sol f3
+    { 95624U, 440U }, // luna_cansada f0
+    { 96064U, 446U }, // luna_cansada f1
+    { 96510U, 444U }, // luna_cansada f2
+    { 96954U, 1033U }, // luna_cansada f3
+    { 97987U, 962U }, // luna_cansada f4
+    { 98949U, 1214U }, // luna_cansada f5
+    { 100163U, 1198U }, // luna_cansada f6
+    { 101361U, 1229U }, // luna_cansada f7
+    { 102590U, 1215U }, // luna_cansada f8
+    { 103805U, 1014U }, // luna_cansada f9
+    { 104819U, 1025U }, // luna_cansada f10
+    { 105844U, 1013U }, // luna_cansada f11
+    { 117306U, 670U }, // ben10 f0
+    { 117976U, 663U }, // ben10 f1
+    { 118639U, 970U }, // ben10 f2
+    { 119609U, 1220U }, // ben10 f3
+    { 120829U, 1239U }, // ben10 f4
+    { 122068U, 1226U }, // ben10 f5
+    { 123294U, 1207U }, // ben10 f6
+    { 124501U, 990U }, // ben10 f7
+    { 125491U, 977U }, // ben10 f8
 };
 
 static const SongStep SONG_STEPS[SONG_TOTAL_STEPS] = {
-    { 4451U, 392U, 0U, 0U, 0U }, // lechuza p0
-    { 4843U, 329U, 1U, 11U, 97U }, // lechuza p1
-    { 5172U, 392U, 2U, 20U, 177U }, // lechuza p2
-    { 5564U, 330U, 3U, 29U, 257U }, // lechuza p3
-    { 5894U, 392U, 0U, 38U, 336U }, // lechuza p4
-    { 6286U, 330U, 1U, 47U, 416U }, // lechuza p5
-    { 6616U, 391U, 2U, 56U, 496U }, // lechuza p6
-    { 7007U, 330U, 3U, 65U, 576U }, // lechuza p7
-    { 7337U, 391U, 2U, 74U, 655U }, // lechuza p8
-    { 7728U, 317U, 3U, 83U, 735U }, // lechuza p9
-    { 16193U, 343U, 0U, 0U, 0U }, // golpeteo p0
-    { 16536U, 336U, 2U, 6U, 73U }, // golpeteo p1
-    { 16872U, 340U, 4U, 11U, 134U }, // golpeteo p2
-    { 17212U, 340U, 6U, 16U, 194U }, // golpeteo p3
-    { 17552U, 341U, 0U, 21U, 255U }, // golpeteo p4
-    { 17893U, 336U, 2U, 26U, 316U }, // golpeteo p5
-    { 18229U, 340U, 4U, 31U, 376U }, // golpeteo p6
-    { 18569U, 342U, 6U, 35U, 425U }, // golpeteo p7
-    { 18911U, 342U, 0U, 40U, 486U }, // golpeteo p8
-    { 19253U, 336U, 2U, 45U, 547U }, // golpeteo p9
-    { 19589U, 340U, 4U, 50U, 607U }, // golpeteo p10
-    { 19929U, 341U, 6U, 54U, 656U }, // golpeteo p11
-    { 20270U, 342U, 0U, 59U, 717U }, // golpeteo p12
-    { 20612U, 335U, 2U, 64U, 777U }, // golpeteo p13
-    { 20947U, 339U, 4U, 69U, 838U }, // golpeteo p14
-    { 21286U, 342U, 6U, 73U, 887U }, // golpeteo p15
-    { 21628U, 342U, 0U, 78U, 947U }, // golpeteo p16
-    { 21970U, 335U, 2U, 83U, 1008U }, // golpeteo p17
-    { 22305U, 338U, 4U, 88U, 1069U }, // golpeteo p18
-    { 22643U, 335U, 6U, 92U, 1117U }, // golpeteo p19
-    { 35288U, 353U, 0U, 0U, 0U }, // boton p0
-    { 35641U, 302U, 2U, 6U, 46U }, // boton p1
-    { 35943U, 435U, 4U, 15U, 116U }, // boton p2
-    { 36378U, 384U, 6U, 26U, 201U }, // boton p3
-    { 36762U, 353U, 0U, 36U, 278U }, // boton p4
-    { 37115U, 302U, 2U, 43U, 332U }, // boton p5
-    { 37417U, 435U, 4U, 53U, 409U }, // boton p6
-    { 37852U, 403U, 6U, 62U, 478U }, // boton p7
-    { 38255U, 353U, 0U, 73U, 563U }, // boton p8
-    { 38608U, 304U, 2U, 81U, 625U }, // boton p9
-    { 38912U, 435U, 6U, 89U, 687U }, // boton p10
-    { 50794U, 484U, 0U, 0U, 0U }, // cucu p0
-    { 51278U, 444U, 2U, 8U, 61U }, // cucu p1
-    { 51722U, 424U, 4U, 16U, 123U }, // cucu p2
-    { 52146U, 427U, 6U, 32U, 246U }, // cucu p3
-    { 52573U, 475U, 0U, 49U, 376U }, // cucu p4
-    { 53048U, 436U, 2U, 61U, 468U }, // cucu p5
-    { 53484U, 418U, 4U, 69U, 530U }, // cucu p6
-    { 53902U, 418U, 6U, 84U, 645U }, // cucu p7
-    { 57282U, 319U, 0U, 0U, 0U }, // barquito p0
-    { 57601U, 352U, 1U, 7U, 75U }, // barquito p1
-    { 57953U, 408U, 2U, 11U, 118U }, // barquito p2
-    { 58361U, 357U, 1U, 23U, 247U }, // barquito p3
-    { 58718U, 415U, 3U, 28U, 300U }, // barquito p4
-    { 59133U, 319U, 0U, 49U, 526U }, // barquito p5
-    { 59452U, 352U, 1U, 59U, 633U }, // barquito p6
-    { 59804U, 408U, 2U, 63U, 676U }, // barquito p7
-    { 60212U, 355U, 1U, 76U, 815U }, // barquito p8
-    { 60567U, 421U, 3U, 80U, 858U }, // barquito p9
-    { 80433U, 368U, 0U, 0U, 0U }, // tapita p0
-    { 80801U, 364U, 2U, 7U, 90U }, // tapita p1
-    { 81165U, 375U, 4U, 13U, 167U }, // tapita p2
-    { 81540U, 364U, 6U, 20U, 256U }, // tapita p3
-    { 81904U, 388U, 3U, 26U, 333U }, // tapita p4
-    { 82292U, 409U, 9U, 32U, 410U }, // tapita p5
-    { 82701U, 380U, 10U, 39U, 500U }, // tapita p6
-    { 83081U, 414U, 1U, 45U, 577U }, // tapita p7
-    { 83495U, 322U, 8U, 57U, 731U }, // tapita p8
-    { 83817U, 399U, 2U, 76U, 975U }, // tapita p9
-    { 84216U, 369U, 4U, 88U, 1129U }, // tapita p10
-    { 88210U, 388U, 0U, 0U, 0U }, // sol p0
-    { 88598U, 294U, 1U, 9U, 82U }, // sol p1
-    { 88892U, 398U, 2U, 19U, 174U }, // sol p2
-    { 89290U, 387U, 3U, 28U, 256U }, // sol p3
-    { 89677U, 387U, 0U, 42U, 385U }, // sol p4
-    { 90064U, 295U, 1U, 51U, 467U }, // sol p5
-    { 90359U, 397U, 2U, 61U, 558U }, // sol p6
-    { 90756U, 388U, 0U, 70U, 641U }, // sol p7
-    { 91144U, 294U, 1U, 80U, 732U }, // sol p8
-    { 91438U, 396U, 3U, 89U, 815U }, // sol p9
-    { 103067U, 302U, 0U, 0U, 0U }, // luna_cansada p0
-    { 103369U, 409U, 0U, 6U, 150U }, // luna_cansada p1
-    { 103778U, 341U, 1U, 9U, 225U }, // luna_cansada p2
-    { 104119U, 375U, 2U, 12U, 299U }, // luna_cansada p3
-    { 104494U, 362U, 0U, 15U, 374U }, // luna_cansada p4
-    { 104856U, 356U, 3U, 18U, 449U }, // luna_cansada p5
-    { 105212U, 369U, 4U, 21U, 524U }, // luna_cansada p6
-    { 105581U, 347U, 5U, 23U, 574U }, // luna_cansada p7
-    { 105928U, 421U, 7U, 26U, 649U }, // luna_cansada p8
-    { 106349U, 362U, 2U, 29U, 724U }, // luna_cansada p9
-    { 106711U, 407U, 1U, 32U, 799U }, // luna_cansada p10
-    { 107118U, 400U, 0U, 34U, 848U }, // luna_cansada p11
-    { 107518U, 331U, 2U, 37U, 923U }, // luna_cansada p12
-    { 107849U, 356U, 3U, 40U, 998U }, // luna_cansada p13
-    { 108205U, 370U, 4U, 43U, 1073U }, // luna_cansada p14
-    { 108575U, 345U, 5U, 45U, 1123U }, // luna_cansada p15
-    { 108920U, 421U, 7U, 48U, 1198U }, // luna_cansada p16
-    { 109341U, 321U, 11U, 51U, 1273U }, // luna_cansada p17
-    { 109662U, 384U, 9U, 64U, 1597U }, // luna_cansada p18
-    { 110046U, 441U, 10U, 67U, 1672U }, // luna_cansada p19
-    { 110487U, 350U, 9U, 69U, 1722U }, // luna_cansada p20
-    { 110837U, 427U, 11U, 72U, 1797U }, // luna_cansada p21
-    { 111264U, 356U, 3U, 75U, 1872U }, // luna_cansada p22
-    { 111620U, 369U, 4U, 78U, 1946U }, // luna_cansada p23
-    { 111989U, 342U, 5U, 80U, 1996U }, // luna_cansada p24
-    { 112331U, 418U, 7U, 83U, 2071U }, // luna_cansada p25
-    { 112749U, 342U, 9U, 86U, 2146U }, // luna_cansada p26
-    { 113091U, 425U, 11U, 89U, 2221U }, // luna_cansada p27
-    { 122678U, 366U, 0U, 0U, 0U }, // ben10 p0
-    { 123044U, 316U, 1U, 8U, 47U }, // ben10 p1
-    { 123360U, 333U, 2U, 15U, 85U }, // ben10 p2
-    { 123693U, 313U, 3U, 28U, 155U }, // ben10 p3
-    { 124006U, 358U, 4U, 35U, 192U }, // ben10 p4
-    { 124364U, 335U, 5U, 41U, 227U }, // ben10 p5
-    { 124699U, 319U, 6U, 54U, 297U }, // ben10 p6
-    { 125018U, 337U, 5U, 60U, 331U }, // ben10 p7
-    { 125355U, 383U, 7U, 66U, 367U }, // ben10 p8
-    { 125738U, 103U, 8U, 78U, 434U }, // ben10 p9
-    { 125841U, 321U, 2U, 89U, 490U }, // ben10 p10
+    { 8241U, 392U, 0U, 0U, 0U }, // lechuza p0
+    { 8633U, 329U, 2U, 11U, 97U }, // lechuza p1
+    { 8962U, 392U, 4U, 20U, 177U }, // lechuza p2
+    { 9354U, 330U, 2U, 29U, 257U }, // lechuza p3
+    { 9684U, 392U, 0U, 38U, 336U }, // lechuza p4
+    { 10076U, 330U, 2U, 47U, 416U }, // lechuza p5
+    { 10406U, 391U, 4U, 56U, 496U }, // lechuza p6
+    { 10797U, 330U, 2U, 65U, 576U }, // lechuza p7
+    { 11127U, 391U, 6U, 74U, 655U }, // lechuza p8
+    { 11518U, 317U, 6U, 83U, 735U }, // lechuza p9
+    { 19983U, 343U, 0U, 0U, 0U }, // golpeteo p0
+    { 20326U, 336U, 2U, 6U, 73U }, // golpeteo p1
+    { 20662U, 340U, 4U, 11U, 134U }, // golpeteo p2
+    { 21002U, 340U, 6U, 16U, 194U }, // golpeteo p3
+    { 21342U, 341U, 0U, 21U, 255U }, // golpeteo p4
+    { 21683U, 336U, 2U, 26U, 316U }, // golpeteo p5
+    { 22019U, 340U, 4U, 31U, 376U }, // golpeteo p6
+    { 22359U, 342U, 6U, 35U, 425U }, // golpeteo p7
+    { 22701U, 342U, 0U, 40U, 486U }, // golpeteo p8
+    { 23043U, 336U, 2U, 45U, 547U }, // golpeteo p9
+    { 23379U, 340U, 4U, 50U, 607U }, // golpeteo p10
+    { 23719U, 341U, 6U, 54U, 656U }, // golpeteo p11
+    { 24060U, 342U, 0U, 59U, 717U }, // golpeteo p12
+    { 24402U, 335U, 2U, 64U, 777U }, // golpeteo p13
+    { 24737U, 339U, 4U, 69U, 838U }, // golpeteo p14
+    { 25076U, 342U, 6U, 73U, 887U }, // golpeteo p15
+    { 25418U, 342U, 0U, 78U, 947U }, // golpeteo p16
+    { 25760U, 335U, 2U, 83U, 1008U }, // golpeteo p17
+    { 26095U, 338U, 4U, 88U, 1069U }, // golpeteo p18
+    { 26433U, 335U, 6U, 92U, 1117U }, // golpeteo p19
+    { 39078U, 353U, 0U, 0U, 0U }, // boton p0
+    { 39431U, 302U, 2U, 6U, 46U }, // boton p1
+    { 39733U, 435U, 4U, 15U, 116U }, // boton p2
+    { 40168U, 384U, 6U, 26U, 201U }, // boton p3
+    { 40552U, 353U, 0U, 36U, 278U }, // boton p4
+    { 40905U, 302U, 2U, 43U, 332U }, // boton p5
+    { 41207U, 435U, 4U, 53U, 409U }, // boton p6
+    { 41642U, 403U, 6U, 62U, 478U }, // boton p7
+    { 42045U, 353U, 0U, 73U, 563U }, // boton p8
+    { 42398U, 304U, 2U, 81U, 625U }, // boton p9
+    { 42702U, 435U, 6U, 89U, 687U }, // boton p10
+    { 54584U, 484U, 0U, 0U, 0U }, // cucu p0
+    { 55068U, 444U, 2U, 8U, 61U }, // cucu p1
+    { 55512U, 424U, 4U, 16U, 123U }, // cucu p2
+    { 55936U, 427U, 6U, 32U, 246U }, // cucu p3
+    { 56363U, 475U, 0U, 49U, 376U }, // cucu p4
+    { 56838U, 436U, 2U, 61U, 468U }, // cucu p5
+    { 57274U, 418U, 4U, 69U, 530U }, // cucu p6
+    { 57692U, 418U, 6U, 84U, 645U }, // cucu p7
+    { 61072U, 319U, 0U, 0U, 0U }, // barquito p0
+    { 61391U, 352U, 1U, 7U, 75U }, // barquito p1
+    { 61743U, 408U, 2U, 11U, 118U }, // barquito p2
+    { 62151U, 357U, 1U, 23U, 247U }, // barquito p3
+    { 62508U, 415U, 3U, 28U, 300U }, // barquito p4
+    { 62923U, 319U, 0U, 49U, 526U }, // barquito p5
+    { 63242U, 352U, 1U, 59U, 633U }, // barquito p6
+    { 63594U, 408U, 2U, 63U, 676U }, // barquito p7
+    { 64002U, 355U, 1U, 76U, 815U }, // barquito p8
+    { 64357U, 421U, 3U, 80U, 858U }, // barquito p9
+    { 84223U, 368U, 0U, 0U, 0U }, // tapita p0
+    { 84591U, 364U, 2U, 7U, 90U }, // tapita p1
+    { 84955U, 375U, 4U, 13U, 167U }, // tapita p2
+    { 85330U, 364U, 6U, 20U, 256U }, // tapita p3
+    { 85694U, 388U, 3U, 26U, 333U }, // tapita p4
+    { 86082U, 409U, 9U, 32U, 410U }, // tapita p5
+    { 86491U, 380U, 10U, 39U, 500U }, // tapita p6
+    { 86871U, 414U, 1U, 45U, 577U }, // tapita p7
+    { 87285U, 322U, 8U, 57U, 731U }, // tapita p8
+    { 87607U, 399U, 2U, 76U, 975U }, // tapita p9
+    { 88006U, 369U, 4U, 88U, 1129U }, // tapita p10
+    { 92000U, 388U, 0U, 0U, 0U }, // sol p0
+    { 92388U, 294U, 1U, 9U, 82U }, // sol p1
+    { 92682U, 398U, 2U, 19U, 174U }, // sol p2
+    { 93080U, 387U, 3U, 28U, 256U }, // sol p3
+    { 93467U, 387U, 0U, 42U, 385U }, // sol p4
+    { 93854U, 295U, 1U, 51U, 467U }, // sol p5
+    { 94149U, 397U, 2U, 61U, 558U }, // sol p6
+    { 94546U, 388U, 0U, 70U, 641U }, // sol p7
+    { 94934U, 294U, 1U, 80U, 732U }, // sol p8
+    { 95228U, 396U, 3U, 89U, 815U }, // sol p9
+    { 106857U, 302U, 0U, 0U, 0U }, // luna_cansada p0
+    { 107159U, 409U, 0U, 6U, 150U }, // luna_cansada p1
+    { 107568U, 341U, 1U, 9U, 225U }, // luna_cansada p2
+    { 107909U, 375U, 2U, 12U, 299U }, // luna_cansada p3
+    { 108284U, 362U, 0U, 15U, 374U }, // luna_cansada p4
+    { 108646U, 356U, 3U, 18U, 449U }, // luna_cansada p5
+    { 109002U, 369U, 4U, 21U, 524U }, // luna_cansada p6
+    { 109371U, 347U, 5U, 23U, 574U }, // luna_cansada p7
+    { 109718U, 421U, 7U, 26U, 649U }, // luna_cansada p8
+    { 110139U, 362U, 2U, 29U, 724U }, // luna_cansada p9
+    { 110501U, 407U, 1U, 32U, 799U }, // luna_cansada p10
+    { 110908U, 400U, 0U, 34U, 848U }, // luna_cansada p11
+    { 111308U, 331U, 2U, 37U, 923U }, // luna_cansada p12
+    { 111639U, 356U, 3U, 40U, 998U }, // luna_cansada p13
+    { 111995U, 370U, 4U, 43U, 1073U }, // luna_cansada p14
+    { 112365U, 345U, 5U, 45U, 1123U }, // luna_cansada p15
+    { 112710U, 421U, 7U, 48U, 1198U }, // luna_cansada p16
+    { 113131U, 321U, 11U, 51U, 1273U }, // luna_cansada p17
+    { 113452U, 384U, 9U, 64U, 1597U }, // luna_cansada p18
+    { 113836U, 441U, 10U, 67U, 1672U }, // luna_cansada p19
+    { 114277U, 350U, 9U, 69U, 1722U }, // luna_cansada p20
+    { 114627U, 427U, 11U, 72U, 1797U }, // luna_cansada p21
+    { 115054U, 356U, 3U, 75U, 1872U }, // luna_cansada p22
+    { 115410U, 369U, 4U, 78U, 1946U }, // luna_cansada p23
+    { 115779U, 342U, 5U, 80U, 1996U }, // luna_cansada p24
+    { 116121U, 418U, 7U, 83U, 2071U }, // luna_cansada p25
+    { 116539U, 342U, 9U, 86U, 2146U }, // luna_cansada p26
+    { 116881U, 425U, 11U, 89U, 2221U }, // luna_cansada p27
+    { 126468U, 366U, 0U, 0U, 0U }, // ben10 p0
+    { 126834U, 316U, 1U, 8U, 47U }, // ben10 p1
+    { 127150U, 333U, 2U, 15U, 85U }, // ben10 p2
+    { 127483U, 313U, 3U, 28U, 155U }, // ben10 p3
+    { 127796U, 358U, 4U, 35U, 192U }, // ben10 p4
+    { 128154U, 335U, 5U, 41U, 227U }, // ben10 p5
+    { 128489U, 319U, 6U, 54U, 297U }, // ben10 p6
+    { 128808U, 337U, 5U, 60U, 331U }, // ben10 p7
+    { 129145U, 383U, 7U, 66U, 367U }, // ben10 p8
+    { 129528U, 103U, 8U, 78U, 434U }, // ben10 p9
+    { 129631U, 321U, 2U, 89U, 490U }, // ben10 p10
 };
 
 static const uint8_t SONG_ACT_FRAMES[SONG_TOTAL_ACT_FRAMES] = {
-    1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U,
-    1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U,
-    1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U, 0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U,
-    0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 0U, 1U, 2U, 3U, 6U, 7U, 6U, 7U,
-    6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 7U, 0U, 1U, 2U, 3U, 4U, 5U, 6U,
-    7U, 0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 6U,
-    7U, 6U, 7U, 0U, 1U, 2U, 3U, 4U, 8U, 5U, 8U, 6U, 7U, 2U, 3U, 6U,
-    9U, 4U, 8U, 5U, 8U, 5U, 0U, 10U, 11U, 1U, 0U, 1U, 4U, 8U, 5U, 8U,
-    2U, 3U, 4U, 8U, 5U, 0U, 0U, 1U, 0U, 2U, 3U, 4U, 5U, 6U, 7U, 8U,
-    2U, 1U, 0U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U, 10U, 9U, 10U,
-    9U, 11U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U, 9U, 0U, 1U, 1U, 2U,
-    1U, 2U, 1U, 2U, 1U, 2U, 1U, 2U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 0U,
-    1U, 2U, 1U, 2U, 1U, 2U, 1U, 2U, 2U,
+    0U, 1U, 2U, 3U, 4U, 5U, 2U, 3U, 0U, 1U, 2U, 3U, 4U, 5U, 2U, 3U,
+    6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 7U, 1U,
+    0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U,
+    0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U, 0U, 3U, 2U, 4U, 5U, 6U, 7U, 1U,
+    0U, 3U, 2U, 4U, 5U, 6U, 7U, 0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 0U,
+    1U, 2U, 3U, 4U, 5U, 6U, 7U, 0U, 1U, 2U, 3U, 6U, 7U, 6U, 7U, 6U,
+    7U, 6U, 7U, 6U, 7U, 6U, 7U, 7U, 0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U,
+    0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U, 6U, 7U,
+    6U, 7U, 0U, 1U, 2U, 3U, 4U, 8U, 5U, 8U, 6U, 7U, 2U, 3U, 6U, 9U,
+    4U, 8U, 5U, 8U, 5U, 0U, 10U, 11U, 1U, 0U, 1U, 4U, 8U, 5U, 8U, 2U,
+    3U, 4U, 8U, 5U, 0U, 0U, 1U, 0U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 2U,
+    1U, 0U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U, 10U, 9U, 10U, 9U,
+    11U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U, 9U, 0U, 1U, 1U, 2U, 1U,
+    2U, 1U, 2U, 1U, 2U, 1U, 2U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 0U, 1U,
+    2U, 1U, 2U, 1U, 2U, 1U, 2U, 2U,
 };
 
 static const SongAct SONG_ACTS[SONG_TOTAL_ACTS] = {
-    { 0U, 0U, 0U, 680U, 0U, 2U }, // golpeteo a0
-    { 73U, 6U, 0U, 650U, 2U, 2U }, // golpeteo a1
-    { 134U, 11U, 0U, 750U, 4U, 2U }, // golpeteo a2
-    { 194U, 16U, 0U, 720U, 6U, 2U }, // golpeteo a3
-    { 255U, 21U, 0U, 680U, 8U, 2U }, // golpeteo a4
-    { 316U, 26U, 0U, 650U, 10U, 2U }, // golpeteo a5
-    { 376U, 31U, 0U, 750U, 12U, 2U }, // golpeteo a6
-    { 425U, 35U, 0U, 720U, 14U, 2U }, // golpeteo a7
-    { 486U, 40U, 1U, 680U, 16U, 2U }, // golpeteo a8
-    { 547U, 45U, 0U, 650U, 18U, 2U }, // golpeteo a9
-    { 607U, 50U, 0U, 750U, 20U, 2U }, // golpeteo a10
-    { 656U, 54U, 0U, 720U, 22U, 2U }, // golpeteo a11
-    { 717U, 59U, 0U, 680U, 24U, 2U }, // golpeteo a12
-    { 777U, 64U, 0U, 650U, 26U, 2U }, // golpeteo a13
-    { 838U, 69U, 0U, 750U, 28U, 2U }, // golpeteo a14
-    { 887U, 73U, 0U, 720U, 30U, 2U }, // golpeteo a15
-    { 947U, 78U, 1U, 680U, 32U, 2U }, // golpeteo a16
-    { 1008U, 83U, 0U, 650U, 34U, 2U }, // golpeteo a17
-    { 1069U, 88U, 0U, 750U, 36U, 2U }, // golpeteo a18
-    { 1117U, 92U, 0U, 720U, 38U, 2U }, // golpeteo a19
-    { 0U, 0U, 0U, 750U, 40U, 2U }, // boton a0
-    { 46U, 6U, 0U, 700U, 42U, 2U }, // boton a1
-    { 116U, 15U, 0U, 740U, 44U, 2U }, // boton a2
-    { 201U, 26U, 2U, 560U, 46U, 2U }, // boton a3
-    { 278U, 36U, 1U, 750U, 48U, 2U }, // boton a4
-    { 332U, 43U, 0U, 700U, 50U, 2U }, // boton a5
-    { 409U, 53U, 0U, 740U, 52U, 2U }, // boton a6
-    { 478U, 62U, 2U, 560U, 54U, 2U }, // boton a7
-    { 563U, 73U, 1U, 750U, 56U, 2U }, // boton a8
-    { 625U, 81U, 0U, 700U, 58U, 2U }, // boton a9
-    { 687U, 89U, 6U, 560U, 60U, 13U }, // boton a10
-    { 0U, 0U, 0U, 720U, 73U, 2U }, // cucu a0
-    { 61U, 8U, 0U, 700U, 75U, 2U }, // cucu a1
-    { 123U, 16U, 0U, 720U, 77U, 2U }, // cucu a2
-    { 246U, 32U, 0U, 860U, 79U, 2U }, // cucu a3
-    { 376U, 49U, 1U, 720U, 81U, 2U }, // cucu a4
-    { 468U, 61U, 0U, 700U, 83U, 2U }, // cucu a5
-    { 530U, 69U, 0U, 720U, 85U, 2U }, // cucu a6
-    { 645U, 84U, 4U, 880U, 87U, 12U }, // cucu a7
-    { 0U, 0U, 0U, 1400U, 99U, 2U }, // tapita a0
-    { 90U, 7U, 0U, 850U, 101U, 2U }, // tapita a1
-    { 167U, 13U, 2U, 520U, 103U, 4U }, // tapita a2
-    { 256U, 20U, 1U, 950U, 107U, 2U }, // tapita a3
-    { 333U, 26U, 3U, 600U, 109U, 2U }, // tapita a4
-    { 410U, 32U, 5U, 1400U, 111U, 2U }, // tapita a5
-    { 462U, 36U, 7U, 580U, 113U, 5U }, // tapita a6
-    { 500U, 39U, 6U, 1850U, 118U, 3U }, // tapita a7
-    { 577U, 45U, 0U, 1400U, 121U, 3U }, // tapita a8
-    { 731U, 57U, 3U, 520U, 124U, 4U }, // tapita a9
-    { 975U, 76U, 2U, 600U, 128U, 2U }, // tapita a10
-    { 1129U, 88U, 0U, 900U, 130U, 4U }, // tapita a11
-    { 0U, 0U, 0U, 2000U, 134U, 4U }, // luna_cansada a0
-    { 449U, 18U, 0U, 1100U, 138U, 2U }, // luna_cansada a1
-    { 574U, 23U, 0U, 680U, 140U, 4U }, // luna_cansada a2
-    { 724U, 29U, 1U, 2100U, 144U, 4U }, // luna_cansada a3
-    { 998U, 40U, 0U, 1050U, 148U, 2U }, // luna_cansada a4
-    { 1123U, 45U, 0U, 650U, 150U, 4U }, // luna_cansada a5
-    { 1273U, 51U, 1U, 1800U, 154U, 4U }, // luna_cansada a6
-    { 1597U, 64U, 0U, 1900U, 158U, 4U }, // luna_cansada a7
-    { 1872U, 75U, 0U, 1000U, 162U, 2U }, // luna_cansada a8
-    { 1996U, 80U, 0U, 650U, 164U, 4U }, // luna_cansada a9
-    { 2146U, 86U, 1U, 1500U, 168U, 4U }, // luna_cansada a10
-    { 0U, 0U, 1U, 850U, 172U, 2U }, // ben10 a0
-    { 85U, 15U, 6U, 560U, 174U, 11U }, // ben10 a1
-    { 155U, 28U, 1U, 750U, 185U, 2U }, // ben10 a2
-    { 227U, 41U, 3U, 540U, 187U, 2U }, // ben10 a3
-    { 367U, 66U, 1U, 720U, 189U, 2U }, // ben10 a4
-    { 490U, 89U, 7U, 550U, 191U, 10U }, // ben10 a5
+    { 0U, 0U, 0U, 780U, 0U, 2U }, // lechuza a0
+    { 97U, 11U, 0U, 780U, 2U, 2U }, // lechuza a1
+    { 177U, 20U, 3U, 560U, 4U, 2U }, // lechuza a2
+    { 257U, 29U, 1U, 780U, 6U, 2U }, // lechuza a3
+    { 336U, 38U, 0U, 780U, 8U, 2U }, // lechuza a4
+    { 416U, 47U, 0U, 780U, 10U, 2U }, // lechuza a5
+    { 496U, 56U, 3U, 560U, 12U, 2U }, // lechuza a6
+    { 576U, 65U, 1U, 800U, 14U, 2U }, // lechuza a7
+    { 655U, 74U, 0U, 950U, 16U, 2U }, // lechuza a8
+    { 735U, 83U, 4U, 1000U, 18U, 13U }, // lechuza a9
+    { 0U, 0U, 0U, 680U, 31U, 2U }, // golpeteo a0
+    { 73U, 6U, 0U, 650U, 33U, 2U }, // golpeteo a1
+    { 134U, 11U, 0U, 750U, 35U, 2U }, // golpeteo a2
+    { 194U, 16U, 0U, 720U, 37U, 2U }, // golpeteo a3
+    { 255U, 21U, 0U, 680U, 39U, 2U }, // golpeteo a4
+    { 316U, 26U, 0U, 650U, 41U, 2U }, // golpeteo a5
+    { 376U, 31U, 0U, 750U, 43U, 2U }, // golpeteo a6
+    { 425U, 35U, 0U, 720U, 45U, 2U }, // golpeteo a7
+    { 486U, 40U, 1U, 680U, 47U, 2U }, // golpeteo a8
+    { 547U, 45U, 0U, 650U, 49U, 2U }, // golpeteo a9
+    { 607U, 50U, 0U, 750U, 51U, 2U }, // golpeteo a10
+    { 656U, 54U, 0U, 720U, 53U, 2U }, // golpeteo a11
+    { 717U, 59U, 0U, 680U, 55U, 2U }, // golpeteo a12
+    { 777U, 64U, 0U, 650U, 57U, 2U }, // golpeteo a13
+    { 838U, 69U, 0U, 750U, 59U, 2U }, // golpeteo a14
+    { 887U, 73U, 0U, 720U, 61U, 2U }, // golpeteo a15
+    { 947U, 78U, 1U, 680U, 63U, 2U }, // golpeteo a16
+    { 1008U, 83U, 0U, 650U, 65U, 2U }, // golpeteo a17
+    { 1069U, 88U, 0U, 750U, 67U, 2U }, // golpeteo a18
+    { 1117U, 92U, 0U, 720U, 69U, 2U }, // golpeteo a19
+    { 0U, 0U, 0U, 750U, 71U, 2U }, // boton a0
+    { 46U, 6U, 0U, 700U, 73U, 2U }, // boton a1
+    { 116U, 15U, 0U, 740U, 75U, 2U }, // boton a2
+    { 201U, 26U, 2U, 560U, 77U, 2U }, // boton a3
+    { 278U, 36U, 1U, 750U, 79U, 2U }, // boton a4
+    { 332U, 43U, 0U, 700U, 81U, 2U }, // boton a5
+    { 409U, 53U, 0U, 740U, 83U, 2U }, // boton a6
+    { 478U, 62U, 2U, 560U, 85U, 2U }, // boton a7
+    { 563U, 73U, 1U, 750U, 87U, 2U }, // boton a8
+    { 625U, 81U, 0U, 700U, 89U, 2U }, // boton a9
+    { 687U, 89U, 6U, 560U, 91U, 13U }, // boton a10
+    { 0U, 0U, 0U, 720U, 104U, 2U }, // cucu a0
+    { 61U, 8U, 0U, 700U, 106U, 2U }, // cucu a1
+    { 123U, 16U, 0U, 720U, 108U, 2U }, // cucu a2
+    { 246U, 32U, 0U, 860U, 110U, 2U }, // cucu a3
+    { 376U, 49U, 1U, 720U, 112U, 2U }, // cucu a4
+    { 468U, 61U, 0U, 700U, 114U, 2U }, // cucu a5
+    { 530U, 69U, 0U, 720U, 116U, 2U }, // cucu a6
+    { 645U, 84U, 4U, 880U, 118U, 12U }, // cucu a7
+    { 0U, 0U, 0U, 1400U, 130U, 2U }, // tapita a0
+    { 90U, 7U, 0U, 850U, 132U, 2U }, // tapita a1
+    { 167U, 13U, 2U, 520U, 134U, 4U }, // tapita a2
+    { 256U, 20U, 1U, 950U, 138U, 2U }, // tapita a3
+    { 333U, 26U, 3U, 600U, 140U, 2U }, // tapita a4
+    { 410U, 32U, 5U, 1400U, 142U, 2U }, // tapita a5
+    { 462U, 36U, 7U, 580U, 144U, 5U }, // tapita a6
+    { 500U, 39U, 6U, 1850U, 149U, 3U }, // tapita a7
+    { 577U, 45U, 0U, 1400U, 152U, 3U }, // tapita a8
+    { 731U, 57U, 3U, 520U, 155U, 4U }, // tapita a9
+    { 975U, 76U, 2U, 600U, 159U, 2U }, // tapita a10
+    { 1129U, 88U, 0U, 900U, 161U, 4U }, // tapita a11
+    { 0U, 0U, 0U, 2000U, 165U, 4U }, // luna_cansada a0
+    { 449U, 18U, 0U, 1100U, 169U, 2U }, // luna_cansada a1
+    { 574U, 23U, 0U, 680U, 171U, 4U }, // luna_cansada a2
+    { 724U, 29U, 1U, 2100U, 175U, 4U }, // luna_cansada a3
+    { 998U, 40U, 0U, 1050U, 179U, 2U }, // luna_cansada a4
+    { 1123U, 45U, 0U, 650U, 181U, 4U }, // luna_cansada a5
+    { 1273U, 51U, 1U, 1800U, 185U, 4U }, // luna_cansada a6
+    { 1597U, 64U, 0U, 1900U, 189U, 4U }, // luna_cansada a7
+    { 1872U, 75U, 0U, 1000U, 193U, 2U }, // luna_cansada a8
+    { 1996U, 80U, 0U, 650U, 195U, 4U }, // luna_cansada a9
+    { 2146U, 86U, 1U, 1500U, 199U, 4U }, // luna_cansada a10
+    { 0U, 0U, 1U, 850U, 203U, 2U }, // ben10 a0
+    { 85U, 15U, 6U, 560U, 205U, 11U }, // ben10 a1
+    { 155U, 28U, 1U, 750U, 216U, 2U }, // ben10 a2
+    { 227U, 41U, 3U, 540U, 218U, 2U }, // ben10 a3
+    { 367U, 66U, 1U, 720U, 220U, 2U }, // ben10 a4
+    { 490U, 89U, 7U, 550U, 222U, 10U }, // ben10 a5
 };
 
 static const SongAsset SONGS[SONG_COUNT] = {
-    { "lechuza", 738, 277, "/songs/lechuza_v.mp3", 0U, 4U, 0U, 10U, 0U, 0U },
-    { "golpeteo", 1015, 246, "/songs/golpeteo_v.mp3", 4U, 8U, 10U, 20U, 0U, 20U },
-    { "boton", 1261, 344, "/songs/boton_v.mp3", 12U, 8U, 30U, 11U, 20U, 11U },
-    { "cucu", 1605, 314, "/songs/cucu_v.mp3", 20U, 8U, 41U, 8U, 31U, 8U },
-    { "barquito", 1919, 277, "/songs/barquito_v.mp3", 28U, 4U, 49U, 10U, 39U, 0U },
-    { "tapita", 2196, 302, "/songs/tapita_v.mp3", 32U, 12U, 59U, 11U, 39U, 12U },
-    { "sol", 2498, 295, "/songs/sol_v.mp3", 44U, 4U, 70U, 10U, 51U, 0U },
-    { "luna_cansada", 2793, 326, "/songs/luna_cansada_v.mp3", 48U, 12U, 80U, 28U, 51U, 11U },
-    { "ben10", 3119, 231, "/songs/ben10_v.mp3", 60U, 9U, 108U, 11U, 62U, 6U },
+    { "lechuza", 738, 277, "/songs/lechuza_v.mp3", 0U, 8U, 0U, 10U, 0U, 10U },
+    { "golpeteo", 1015, 246, "/songs/golpeteo_v.mp3", 8U, 8U, 10U, 20U, 10U, 20U },
+    { "boton", 1261, 344, "/songs/boton_v.mp3", 16U, 8U, 30U, 11U, 30U, 11U },
+    { "cucu", 1605, 314, "/songs/cucu_v.mp3", 24U, 8U, 41U, 8U, 41U, 8U },
+    { "barquito", 1919, 277, "/songs/barquito_v.mp3", 32U, 4U, 49U, 10U, 49U, 0U },
+    { "tapita", 2196, 302, "/songs/tapita_v.mp3", 36U, 12U, 59U, 11U, 49U, 12U },
+    { "sol", 2498, 295, "/songs/sol_v.mp3", 48U, 4U, 70U, 10U, 61U, 0U },
+    { "luna_cansada", 2793, 326, "/songs/luna_cansada_v.mp3", 52U, 12U, 80U, 28U, 61U, 11U },
+    { "ben10", 3119, 231, "/songs/ben10_v.mp3", 64U, 9U, 108U, 11U, 72U, 6U },
 };
 
 #endif // SONGS_GFX_H
