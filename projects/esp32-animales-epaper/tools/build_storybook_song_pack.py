@@ -132,9 +132,9 @@ SONG_PACKS: Dict[str, SongPackConfig] = {
     "sol": SongPackConfig(
         song_id="sol",
         title="SOL SOLECITO",
-        black_cut=105.0,
-        white_cut=240.0,
-        gamma=1.45,
+        black_cut=145.0,
+        white_cut=242.0,
+        gamma=1.85,
         frames=[
             FrameSpec(0, "sol_manana", "Sol sobre casita y arbol"),
             FrameSpec(1, "sol_manana", "Sol guina + mariposa", align_to=0, align_region=(0.05, 0.45, 0.42, 0.88)),

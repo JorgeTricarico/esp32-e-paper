@@ -1236,7 +1236,161 @@
       76,
       80
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "cue_sec": 0.0,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 7,
+        "cue_sec": 7.5,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 11,
+        "cue_sec": 11.8,
+        "backdrop_group": "barquito_ballena",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 760,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 23,
+        "cue_sec": 24.7,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 28,
+        "cue_sec": 30.0,
+        "backdrop_group": "barquito_fiesta",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 49,
+        "cue_sec": 52.6,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 59,
+        "cue_sec": 63.3,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": false,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 63,
+        "cue_sec": 67.6,
+        "backdrop_group": "barquito_ballena",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 760,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 76,
+        "cue_sec": 81.5,
+        "backdrop_group": "barquito_mar",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 80,
+        "cue_sec": 85.8,
+        "backdrop_group": "barquito_fiesta",
+        "frames": [
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          7
+        ],
+        "frame_interval_ms": 720,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": true
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -1244,15 +1398,17 @@
           "UN BARCO CHIQUITO"
         ],
         "stage": 0,
-        "cue_pct": 0
+        "cue_pct": 0,
+        "cue_sec": 0.0
       },
       {
         "lines": [
           "QUE NO PODÍA,",
           "NO PODÍA NAVEGAR"
         ],
-        "stage": 1,
-        "cue_pct": 7
+        "stage": 2,
+        "cue_pct": 7,
+        "cue_sec": 7.5
       },
       {
         "lines": [
@@ -1260,16 +1416,18 @@
           "CUATRO, CINCO, SEIS,",
           "SIETE SEMANAS"
         ],
-        "stage": 2,
-        "cue_pct": 11
+        "stage": 4,
+        "cue_pct": 11,
+        "cue_sec": 11.8
       },
       {
         "lines": [
           "Y EL BARQUITO",
           "QUE NO PODÍA NAVEGAR"
         ],
-        "stage": 1,
-        "cue_pct": 23
+        "stage": 2,
+        "cue_pct": 23,
+        "cue_sec": 24.7
       },
       {
         "lines": [
@@ -1277,8 +1435,9 @@
           "NO LES PARECE LARGA,",
           "LA VOLVEREMOS A EMPEZAR"
         ],
-        "stage": 3,
-        "cue_pct": 28
+        "stage": 6,
+        "cue_pct": 28,
+        "cue_sec": 30.0
       },
       {
         "lines": [
@@ -1286,15 +1445,17 @@
           "UN BARCO CHIQUITO"
         ],
         "stage": 0,
-        "cue_pct": 49
+        "cue_pct": 49,
+        "cue_sec": 52.6
       },
       {
         "lines": [
           "QUE NO PODÍA,",
           "NO PODÍA NAVEGAR"
         ],
-        "stage": 1,
-        "cue_pct": 59
+        "stage": 2,
+        "cue_pct": 59,
+        "cue_sec": 63.3
       },
       {
         "lines": [
@@ -1302,16 +1463,18 @@
           "CUATRO, CINCO, SEIS,",
           "SIETE SEMANAS"
         ],
-        "stage": 2,
-        "cue_pct": 63
+        "stage": 4,
+        "cue_pct": 63,
+        "cue_sec": 67.6
       },
       {
         "lines": [
           "Y EL BARQUITO",
           "QUE NO PODÍA NAVEGAR"
         ],
-        "stage": 1,
-        "cue_pct": 76
+        "stage": 2,
+        "cue_pct": 76,
+        "cue_sec": 81.5
       },
       {
         "lines": [
@@ -1319,8 +1482,9 @@
           "NO LES PARECE LARGA,",
           "¡LA VOLVEREMOS A EMPEZAR!"
         ],
-        "stage": 3,
-        "cue_pct": 80
+        "stage": 6,
+        "cue_pct": 80,
+        "cue_sec": 85.8
       }
     ]
   },
@@ -1621,7 +1785,151 @@
       80,
       89
     ],
-    "acts": [],
+    "acts": [
+      {
+        "cue_pct": 0,
+        "cue_sec": 0.0,
+        "backdrop_group": "sol_manana",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 9,
+        "cue_sec": 8.2,
+        "backdrop_group": "sol_luna",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 19,
+        "cue_sec": 17.4,
+        "backdrop_group": "sol_caracol",
+        "frames": [
+          4,
+          5
+        ],
+        "frame_interval_ms": 760,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 28,
+        "cue_sec": 25.6,
+        "backdrop_group": "sol_manana",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 42,
+        "cue_sec": 38.5,
+        "backdrop_group": "sol_manana",
+        "frames": [
+          1,
+          0
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": false,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 51,
+        "cue_sec": 46.7,
+        "backdrop_group": "sol_luna",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 61,
+        "cue_sec": 55.8,
+        "backdrop_group": "sol_pinocho",
+        "frames": [
+          6,
+          7
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 70,
+        "cue_sec": 64.1,
+        "backdrop_group": "sol_manana",
+        "frames": [
+          0,
+          1
+        ],
+        "frame_interval_ms": 780,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 80,
+        "cue_sec": 73.2,
+        "backdrop_group": "sol_luna",
+        "frames": [
+          2,
+          3
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_pct": 89,
+        "cue_sec": 81.5,
+        "backdrop_group": "sol_pinocho",
+        "frames": [
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          6,
+          7,
+          7
+        ],
+        "frame_interval_ms": 560,
+        "full_refresh": true,
+        "fast_ghost": true,
+        "oneshot": true
+      }
+    ],
     "parts": [
       {
         "lines": [
@@ -1630,7 +1938,8 @@
           "POR TODA LA SEMANA"
         ],
         "stage": 0,
-        "cue_pct": 0
+        "cue_pct": 0,
+        "cue_sec": 0.0
       },
       {
         "lines": [
@@ -1638,8 +1947,9 @@
           "CASCABELERA,",
           "CINCO POLLITOS"
         ],
-        "stage": 1,
-        "cue_pct": 9
+        "stage": 2,
+        "cue_pct": 9,
+        "cue_sec": 8.2
       },
       {
         "lines": [
@@ -1647,17 +1957,9 @@
           "A LA UNA SALE EL SOL,",
           "PINOCHO TOCA TAMBOR"
         ],
-        "stage": 2,
-        "cue_pct": 19
-      },
-      {
-        "lines": [
-          "SOL, SOLECITO,",
-          "CALIÉNTAME UN POQUITO",
-          "POR TODA LA SEMANA"
-        ],
-        "stage": 3,
-        "cue_pct": 28
+        "stage": 4,
+        "cue_pct": 19,
+        "cue_sec": 17.4
       },
       {
         "lines": [
@@ -1666,25 +1968,8 @@
           "POR TODA LA SEMANA"
         ],
         "stage": 0,
-        "cue_pct": 42
-      },
-      {
-        "lines": [
-          "LUNA LUNERA,",
-          "CASCABELERA,",
-          "CINCO POLLITOS"
-        ],
-        "stage": 1,
-        "cue_pct": 51
-      },
-      {
-        "lines": [
-          "CARACOL, CARACOL,",
-          "A LA UNA SALE EL SOL,",
-          "PINOCHO TOCA TAMBOR"
-        ],
-        "stage": 2,
-        "cue_pct": 61
+        "cue_pct": 28,
+        "cue_sec": 25.6
       },
       {
         "lines": [
@@ -1693,7 +1978,8 @@
           "POR TODA LA SEMANA"
         ],
         "stage": 0,
-        "cue_pct": 70
+        "cue_pct": 42,
+        "cue_sec": 38.5
       },
       {
         "lines": [
@@ -1701,8 +1987,39 @@
           "CASCABELERA,",
           "CINCO POLLITOS"
         ],
-        "stage": 1,
-        "cue_pct": 80
+        "stage": 2,
+        "cue_pct": 51,
+        "cue_sec": 46.7
+      },
+      {
+        "lines": [
+          "CARACOL, CARACOL,",
+          "A LA UNA SALE EL SOL,",
+          "PINOCHO TOCA TAMBOR"
+        ],
+        "stage": 6,
+        "cue_pct": 61,
+        "cue_sec": 55.8
+      },
+      {
+        "lines": [
+          "SOL, SOLECITO,",
+          "CALIÉNTAME UN POQUITO",
+          "POR TODA LA SEMANA"
+        ],
+        "stage": 0,
+        "cue_pct": 70,
+        "cue_sec": 64.1
+      },
+      {
+        "lines": [
+          "LUNA LUNERA,",
+          "CASCABELERA,",
+          "CINCO POLLITOS"
+        ],
+        "stage": 2,
+        "cue_pct": 80,
+        "cue_sec": 73.2
       },
       {
         "lines": [
@@ -1710,8 +2027,9 @@
           "PINOCHO TOCA TAMBOR,",
           "¡CUCHARA Y TENEDOR!"
         ],
-        "stage": 3,
-        "cue_pct": 89
+        "stage": 6,
+        "cue_pct": 89,
+        "cue_sec": 81.5
       }
     ]
   },

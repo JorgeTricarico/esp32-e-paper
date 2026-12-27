@@ -1,0 +1,201 @@
+{
+  "song_id": "sol",
+  "panel": "Waveshare ESP32-S3-ePaper-1.54 V2 (SSD1681 200x200, canvas 200x128)",
+  "pipeline": {
+    "black_cut": 145.0,
+    "white_cut": 242.0,
+    "gamma": 1.85,
+    "dither": "Atkinson",
+    "margin_px": 4
+  },
+  "frame_count": 8,
+  "total_zlib_bytes": 7259,
+  "max_zlib_bytes": 1155,
+  "all_pass_4096": true,
+  "frames": [
+    {
+      "index": 0,
+      "file": "sol_00.bin",
+      "preview_png": "sol_00_1bit.png",
+      "backdrop_group": "sol_manana",
+      "description": "Sol sobre casita y arbol",
+      "union_bbox": [
+        61,
+        52,
+        1172,
+        770
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1108,
+      "ink_pct": 9.65,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 1,
+      "file": "sol_01.bin",
+      "preview_png": "sol_01_1bit.png",
+      "backdrop_group": "sol_manana",
+      "description": "Sol guina + mariposa",
+      "union_bbox": [
+        61,
+        52,
+        1172,
+        770
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1155,
+      "ink_pct": 9.9,
+      "delta_pct": 0.86,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 2,
+      "file": "sol_02.bin",
+      "preview_png": "sol_02_1bit.png",
+      "backdrop_group": "sol_luna",
+      "description": "Luna cascabel + 5 pollitos",
+      "union_bbox": [
+        75,
+        95,
+        1172,
+        736
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 815,
+      "ink_pct": 6.43,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 3,
+      "file": "sol_03.bin",
+      "preview_png": "sol_03_1bit.png",
+      "backdrop_group": "sol_luna",
+      "description": "Pollitos saltan felices",
+      "union_bbox": [
+        75,
+        95,
+        1172,
+        736
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 850,
+      "ink_pct": 6.6,
+      "delta_pct": 3.61,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 4,
+      "file": "sol_04.bin",
+      "preview_png": "sol_04_1bit.png",
+      "backdrop_group": "sol_caracol",
+      "description": "Caracol asoma con nube",
+      "union_bbox": [
+        301,
+        90,
+        958,
+        742
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 700,
+      "ink_pct": 6.01,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 5,
+      "file": "sol_05.bin",
+      "preview_png": "sol_05_1bit.png",
+      "backdrop_group": "sol_caracol",
+      "description": "Sale el sol y saluda",
+      "union_bbox": [
+        301,
+        90,
+        958,
+        742
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 744,
+      "ink_pct": 6.34,
+      "delta_pct": 1.99,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 6,
+      "file": "sol_06.bin",
+      "preview_png": "sol_06_1bit.png",
+      "backdrop_group": "sol_pinocho",
+      "description": "Pinocho toca el tambor",
+      "union_bbox": [
+        338,
+        133,
+        1016,
+        776
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 939,
+      "ink_pct": 11.05,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 7,
+      "file": "sol_07.bin",
+      "preview_png": "sol_07_1bit.png",
+      "backdrop_group": "sol_pinocho",
+      "description": "Alterna cuchara y tenedor",
+      "union_bbox": [
+        338,
+        133,
+        1016,
+        776
+      ],
+      "shift_px": [
+        0,
+        0
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 948,
+      "ink_pct": 11.31,
+      "delta_pct": 3.32,
+      "border_black_px": 0,
+      "pass_4096": true
+    }
+  ]
+}
