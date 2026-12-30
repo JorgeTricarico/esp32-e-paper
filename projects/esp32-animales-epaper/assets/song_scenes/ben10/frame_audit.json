@@ -8,15 +8,15 @@
     "dither": "Atkinson",
     "margin_px": 4
   },
-  "frame_count": 9,
-  "total_zlib_bytes": 9162,
+  "frame_count": 19,
+  "total_zlib_bytes": 19331,
   "max_zlib_bytes": 1239,
   "all_pass_4096": true,
   "frames": [
     {
       "index": 0,
-      "file": "frames/ben10_00.bin",
-      "preview_png": "frames/ben10_00_1bit.png",
+      "file": "ben10_00.bin",
+      "preview_png": "ben10_00_1bit.png",
       "backdrop_group": "ben_reloj",
       "description": "Ben listo sobre el reloj",
       "union_bbox": [
@@ -34,8 +34,8 @@
     },
     {
       "index": 1,
-      "file": "frames/ben10_01.bin",
-      "preview_png": "frames/ben10_01_1bit.png",
+      "file": "ben10_01.bin",
+      "preview_png": "ben10_01_1bit.png",
       "backdrop_group": "ben_reloj",
       "description": "Presiona el reloj (Click)",
       "union_bbox": [
@@ -53,8 +53,8 @@
     },
     {
       "index": 2,
-      "file": "frames/ben10_02.bin",
-      "preview_png": "frames/ben10_02_1bit.png",
+      "file": "ben10_02.bin",
+      "preview_png": "ben10_02_1bit.png",
       "backdrop_group": "ben_reloj",
       "description": "Destello transformacion",
       "union_bbox": [
@@ -72,8 +72,8 @@
     },
     {
       "index": 3,
-      "file": "frames/ben10_03.bin",
-      "preview_png": "frames/ben10_03_1bit.png",
+      "file": "ben10_03.bin",
+      "preview_png": "ben10_03_1bit.png",
       "backdrop_group": "cuatro_brazos",
       "description": "Cuatro Brazos flexiona",
       "union_bbox": [
@@ -91,8 +91,8 @@
     },
     {
       "index": 4,
-      "file": "frames/ben10_04.bin",
-      "preview_png": "frames/ben10_04_1bit.png",
+      "file": "ben10_04.bin",
+      "preview_png": "ben10_04_1bit.png",
       "backdrop_group": "cuatro_brazos",
       "description": "Cuatro Brazos doble fuerza",
       "union_bbox": [
@@ -110,8 +110,8 @@
     },
     {
       "index": 5,
-      "file": "frames/ben10_05.bin",
-      "preview_png": "frames/ben10_05_1bit.png",
+      "file": "ben10_05.bin",
+      "preview_png": "ben10_05_1bit.png",
       "backdrop_group": "xlr8_pista",
       "description": "XLR8 zancada veloz",
       "union_bbox": [
@@ -129,8 +129,8 @@
     },
     {
       "index": 6,
-      "file": "frames/ben10_06.bin",
-      "preview_png": "frames/ben10_06_1bit.png",
+      "file": "ben10_06.bin",
+      "preview_png": "ben10_06_1bit.png",
       "backdrop_group": "xlr8_pista",
       "description": "XLR8 paso intermedio",
       "union_bbox": [
@@ -148,8 +148,8 @@
     },
     {
       "index": 7,
-      "file": "frames/ben10_07.bin",
-      "preview_png": "frames/ben10_07_1bit.png",
+      "file": "ben10_07.bin",
+      "preview_png": "ben10_07_1bit.png",
       "backdrop_group": "fuego_chispas",
       "description": "Fuego malabares chispas",
       "union_bbox": [
@@ -167,8 +167,8 @@
     },
     {
       "index": 8,
-      "file": "frames/ben10_08.bin",
-      "preview_png": "frames/ben10_08_1bit.png",
+      "file": "ben10_08.bin",
+      "preview_png": "ben10_08_1bit.png",
       "backdrop_group": "fuego_chispas",
       "description": "Fuego lanza chispas alto",
       "union_bbox": [
@@ -181,6 +181,196 @@
       "zlib_bytes": 977,
       "ink_pct": 8.32,
       "delta_pct": 3.96,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 9,
+      "file": "ben10_09.bin",
+      "preview_png": "ben10_09_1bit.png",
+      "backdrop_group": "diamante_cristal",
+      "description": "Diamante guardia firme",
+      "union_bbox": [
+        324,
+        60,
+        1042,
+        772
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1069,
+      "ink_pct": 12.28,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 10,
+      "file": "ben10_10.bin",
+      "preview_png": "ben10_10_1bit.png",
+      "backdrop_group": "diamante_cristal",
+      "description": "Diamante lanza cristales",
+      "union_bbox": [
+        324,
+        60,
+        1042,
+        772
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1193,
+      "ink_pct": 13.19,
+      "delta_pct": 3.1,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 11,
+      "file": "ben10_11.bin",
+      "preview_png": "ben10_11_1bit.png",
+      "backdrop_group": "ultrat_circuito",
+      "description": "Ultra-T saluda feliz",
+      "union_bbox": [
+        215,
+        41,
+        887,
+        771
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 860,
+      "ink_pct": 11.61,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 12,
+      "file": "ben10_12.bin",
+      "preview_png": "ben10_12_1bit.png",
+      "backdrop_group": "ultrat_circuito",
+      "description": "Ultra-T rayo de energia",
+      "union_bbox": [
+        215,
+        41,
+        887,
+        771
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 964,
+      "ink_pct": 11.61,
+      "delta_pct": 2.94,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 13,
+      "file": "ben10_13.bin",
+      "preview_png": "ben10_13_1bit.png",
+      "backdrop_group": "insectoide_vuelo",
+      "description": "Insectoide alas arriba",
+      "union_bbox": [
+        288,
+        104,
+        985,
+        727
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1232,
+      "ink_pct": 11.48,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 14,
+      "file": "ben10_14.bin",
+      "preview_png": "ben10_14_1bit.png",
+      "backdrop_group": "insectoide_vuelo",
+      "description": "Insectoide alas abajo",
+      "union_bbox": [
+        288,
+        104,
+        985,
+        727
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1182,
+      "ink_pct": 11.18,
+      "delta_pct": 5.32,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 15,
+      "file": "ben10_15.bin",
+      "preview_png": "ben10_15_1bit.png",
+      "backdrop_group": "bestia_salto",
+      "description": "Bestia listo para saltar",
+      "union_bbox": [
+        227,
+        89,
+        1016,
+        779
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1090,
+      "ink_pct": 10.58,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 16,
+      "file": "ben10_16.bin",
+      "preview_png": "ben10_16_1bit.png",
+      "backdrop_group": "bestia_salto",
+      "description": "Bestia salto alegre",
+      "union_bbox": [
+        227,
+        89,
+        1016,
+        779
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1141,
+      "ink_pct": 10.83,
+      "delta_pct": 15.55,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 17,
+      "file": "ben10_17.bin",
+      "preview_png": "ben10_17_1bit.png",
+      "backdrop_group": "materia_gris",
+      "description": "Materia Gris pensando",
+      "union_bbox": [
+        264,
+        65,
+        883,
+        800
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 634,
+      "ink_pct": 6.41,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 18,
+      "file": "ben10_18.bin",
+      "preview_png": "ben10_18_1bit.png",
+      "backdrop_group": "materia_gris",
+      "description": "Materia Gris idea brillante",
+      "union_bbox": [
+        264,
+        65,
+        883,
+        800
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 804,
+      "ink_pct": 7.39,
+      "delta_pct": 5.95,
       "border_black_px": 0,
       "pass_4096": true
     }

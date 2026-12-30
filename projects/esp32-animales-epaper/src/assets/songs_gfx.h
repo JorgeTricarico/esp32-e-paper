@@ -3,7 +3,7 @@
 
 // ==============================================================================
 // ARCHIVO GENERADO AUTOMATICAMENTE POR tools/generate_song_graphics.py
-// Modo 4: Canciones infantiles (9 canciones, 81 frames, 119 pasos, 98 actos)
+// Modo 4: Canciones infantiles (9 canciones, 91 frames, 130 pasos, 106 actos)
 // Bitmaps 1-bit comprimidos sin perdida con zlib (ROM miniz en ESP32-S3).
 // ==============================================================================
 
@@ -17,10 +17,10 @@
 #endif
 
 #define SONG_COUNT             9
-#define SONG_TOTAL_FRAMES      81
-#define SONG_TOTAL_STEPS       119
-#define SONG_TOTAL_ACTS        98
-#define SONG_TOTAL_ACT_FRAMES  308
+#define SONG_TOTAL_FRAMES      91
+#define SONG_TOTAL_STEPS       130
+#define SONG_TOTAL_ACTS        106
+#define SONG_TOTAL_ACT_FRAMES  340
 #define SONG_STAGE_W           200
 #define SONG_STAGE_H           128
 #define SONG_STAGE_Y           18
@@ -368,6 +368,16 @@ static const SongFrame SONG_FRAMES[SONG_TOTAL_FRAMES] = {
     { 133201U, 1207U }, // ben10 f6
     { 134408U, 990U }, // ben10 f7
     { 135398U, 977U }, // ben10 f8
+    { 136375U, 1069U }, // ben10 f9
+    { 137444U, 1193U }, // ben10 f10
+    { 138637U, 860U }, // ben10 f11
+    { 139497U, 964U }, // ben10 f12
+    { 140461U, 1232U }, // ben10 f13
+    { 141693U, 1182U }, // ben10 f14
+    { 142875U, 1090U }, // ben10 f15
+    { 143965U, 1141U }, // ben10 f16
+    { 145106U, 634U }, // ben10 f17
+    { 145740U, 804U }, // ben10 f18
 };
 
 static const SongStep SONG_STEPS[SONG_TOTAL_STEPS] = {
@@ -479,17 +489,28 @@ static const SongStep SONG_STEPS[SONG_TOTAL_STEPS] = {
     { 126028U, 418U, 7U, 83U, 2071U }, // luna_cansada p25
     { 126446U, 342U, 9U, 86U, 2146U }, // luna_cansada p26
     { 126788U, 425U, 11U, 89U, 2221U }, // luna_cansada p27
-    { 136375U, 366U, 0U, 0U, 0U }, // ben10 p0
-    { 136741U, 316U, 1U, 8U, 47U }, // ben10 p1
-    { 137057U, 333U, 2U, 15U, 85U }, // ben10 p2
-    { 137390U, 313U, 3U, 28U, 155U }, // ben10 p3
-    { 137703U, 358U, 4U, 35U, 192U }, // ben10 p4
-    { 138061U, 335U, 5U, 41U, 227U }, // ben10 p5
-    { 138396U, 319U, 6U, 54U, 297U }, // ben10 p6
-    { 138715U, 337U, 5U, 60U, 331U }, // ben10 p7
-    { 139052U, 383U, 7U, 66U, 367U }, // ben10 p8
-    { 139435U, 103U, 8U, 78U, 434U }, // ben10 p9
-    { 139538U, 321U, 2U, 89U, 490U }, // ben10 p10
+    { 146544U, 366U, 0U, 0U, 0U }, // ben10 p0
+    { 146910U, 316U, 1U, 4U, 47U }, // ben10 p1
+    { 147226U, 333U, 2U, 8U, 85U }, // ben10 p2
+    { 147559U, 313U, 3U, 14U, 155U }, // ben10 p3
+    { 147872U, 358U, 4U, 17U, 192U }, // ben10 p4
+    { 148230U, 335U, 5U, 21U, 227U }, // ben10 p5
+    { 148565U, 319U, 9U, 27U, 297U }, // ben10 p6
+    { 148884U, 337U, 10U, 30U, 331U }, // ben10 p7
+    { 149221U, 383U, 7U, 33U, 367U }, // ben10 p8
+    { 149604U, 104U, 8U, 39U, 434U }, // ben10 p9
+    { 149708U, 327U, 2U, 44U, 490U }, // ben10 p10
+    { 150035U, 366U, 0U, 50U, 550U }, // ben10 p11
+    { 150401U, 316U, 1U, 54U, 597U }, // ben10 p12
+    { 150717U, 333U, 2U, 58U, 635U }, // ben10 p13
+    { 151050U, 313U, 11U, 64U, 705U }, // ben10 p14
+    { 151363U, 358U, 12U, 67U, 742U }, // ben10 p15
+    { 151721U, 336U, 13U, 70U, 777U }, // ben10 p16
+    { 152057U, 319U, 15U, 77U, 847U }, // ben10 p17
+    { 152376U, 336U, 16U, 80U, 881U }, // ben10 p18
+    { 152712U, 382U, 17U, 83U, 917U }, // ben10 p19
+    { 153094U, 102U, 18U, 89U, 984U }, // ben10 p20
+    { 153196U, 321U, 2U, 94U, 1040U }, // ben10 p21
 };
 
 static const uint8_t SONG_ACT_FRAMES[SONG_TOTAL_ACT_FRAMES] = {
@@ -511,7 +532,9 @@ static const uint8_t SONG_ACT_FRAMES[SONG_TOTAL_ACT_FRAMES] = {
     7U, 0U, 1U, 0U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 2U, 1U, 0U, 2U, 3U,
     4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U, 10U, 9U, 10U, 9U, 11U, 3U, 4U, 5U,
     6U, 7U, 8U, 9U, 10U, 11U, 9U, 0U, 1U, 1U, 2U, 1U, 2U, 1U, 2U, 1U,
-    2U, 1U, 2U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 0U, 1U, 2U, 1U, 2U, 1U,
+    2U, 1U, 2U, 2U, 3U, 4U, 5U, 6U, 9U, 10U, 7U, 8U, 0U, 1U, 2U, 1U,
+    2U, 1U, 2U, 1U, 2U, 0U, 1U, 1U, 2U, 1U, 2U, 1U, 2U, 1U, 2U, 1U,
+    2U, 2U, 11U, 12U, 13U, 14U, 15U, 16U, 17U, 18U, 0U, 1U, 2U, 1U, 2U, 1U,
     2U, 1U, 2U, 2U,
 };
 
@@ -609,11 +632,19 @@ static const SongAct SONG_ACTS[SONG_TOTAL_ACTS] = {
     { 1996U, 80U, 0U, 650U, 271U, 4U }, // luna_cansada a9
     { 2146U, 86U, 1U, 1500U, 275U, 4U }, // luna_cansada a10
     { 0U, 0U, 1U, 850U, 279U, 2U }, // ben10 a0
-    { 85U, 15U, 6U, 560U, 281U, 11U }, // ben10 a1
-    { 155U, 28U, 1U, 750U, 292U, 2U }, // ben10 a2
-    { 227U, 41U, 3U, 540U, 294U, 2U }, // ben10 a3
-    { 367U, 66U, 1U, 720U, 296U, 2U }, // ben10 a4
-    { 490U, 89U, 7U, 550U, 298U, 10U }, // ben10 a5
+    { 85U, 8U, 6U, 560U, 281U, 11U }, // ben10 a1
+    { 155U, 14U, 1U, 720U, 292U, 2U }, // ben10 a2
+    { 227U, 21U, 3U, 540U, 294U, 2U }, // ben10 a3
+    { 297U, 27U, 1U, 720U, 296U, 2U }, // ben10 a4
+    { 367U, 33U, 1U, 720U, 298U, 2U }, // ben10 a5
+    { 490U, 44U, 7U, 560U, 300U, 9U }, // ben10 a6
+    { 550U, 50U, 0U, 850U, 309U, 2U }, // ben10 a7
+    { 635U, 58U, 6U, 560U, 311U, 11U }, // ben10 a8
+    { 705U, 64U, 1U, 720U, 322U, 2U }, // ben10 a9
+    { 777U, 70U, 3U, 540U, 324U, 2U }, // ben10 a10
+    { 847U, 77U, 1U, 700U, 326U, 2U }, // ben10 a11
+    { 917U, 83U, 1U, 740U, 328U, 2U }, // ben10 a12
+    { 1040U, 94U, 7U, 550U, 330U, 10U }, // ben10 a13
 };
 
 static const SongAsset SONGS[SONG_COUNT] = {
@@ -625,7 +656,7 @@ static const SongAsset SONGS[SONG_COUNT] = {
     { "tapita", 2196, 302, "/songs/tapita_v.mp3", 40U, 12U, 59U, 11U, 59U, 12U },
     { "sol", 2498, 295, "/songs/sol_v.mp3", 52U, 8U, 70U, 10U, 71U, 10U },
     { "luna_cansada", 2793, 326, "/songs/luna_cansada_v.mp3", 60U, 12U, 80U, 28U, 81U, 11U },
-    { "ben10", 3119, 231, "/songs/ben10_v.mp3", 72U, 9U, 108U, 11U, 92U, 6U },
+    { "ben10", 3119, 231, "/songs/ben10_v.mp3", 72U, 19U, 108U, 22U, 92U, 14U },
 };
 
 #endif // SONGS_GFX_H
