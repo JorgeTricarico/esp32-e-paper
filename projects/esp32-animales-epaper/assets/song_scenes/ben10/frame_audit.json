@@ -8,9 +8,9 @@
     "dither": "Atkinson",
     "margin_px": 4
   },
-  "frame_count": 19,
-  "total_zlib_bytes": 19331,
-  "max_zlib_bytes": 1239,
+  "frame_count": 22,
+  "total_zlib_bytes": 23160,
+  "max_zlib_bytes": 1309,
   "all_pass_4096": true,
   "frames": [
     {
@@ -371,6 +371,63 @@
       "zlib_bytes": 804,
       "ink_pct": 7.39,
       "delta_pct": 5.95,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 19,
+      "file": "ben10_19.bin",
+      "preview_png": "ben10_19_1bit.png",
+      "backdrop_group": "acuatico_mar",
+      "description": "Acuatico nadando feliz",
+      "union_bbox": [
+        205,
+        115,
+        978,
+        730
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1225,
+      "ink_pct": 10.84,
+      "delta_pct": null,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 20,
+      "file": "ben10_20.bin",
+      "preview_png": "ben10_20_1bit.png",
+      "backdrop_group": "acuatico_mar",
+      "description": "Acuatico cola y burbujas",
+      "union_bbox": [
+        205,
+        115,
+        978,
+        730
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1295,
+      "ink_pct": 11.19,
+      "delta_pct": 3.32,
+      "border_black_px": 0,
+      "pass_4096": true
+    },
+    {
+      "index": 21,
+      "file": "ben10_21.bin",
+      "preview_png": "ben10_21_1bit.png",
+      "backdrop_group": "cannonbolt_bola",
+      "description": "Rayo de Canon de pie",
+      "union_bbox": [
+        203,
+        111,
+        1044,
+        770
+      ],
+      "raw_bytes": 3200,
+      "zlib_bytes": 1309,
+      "ink_pct": 18.82,
+      "delta_pct": null,
       "border_black_px": 0,
       "pass_4096": true
     }

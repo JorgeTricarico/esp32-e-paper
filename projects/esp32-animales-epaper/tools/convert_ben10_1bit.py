@@ -45,6 +45,9 @@ FRAME_SPEC = [
     ("16", "raw_16", "bestia_salto",     "Bestia salto alegre"),
     ("17", "raw_17", "materia_gris",     "Materia Gris pensando"),
     ("18", "raw_18", "materia_gris",     "Materia Gris idea brillante"),
+    ("19", "raw_21", "acuatico_mar",     "Acuatico nadando feliz"),
+    ("20", "raw_22", "acuatico_mar",     "Acuatico cola y burbujas"),
+    ("21", "raw_19", "cannonbolt_bola",  "Rayo de Canon de pie"),
 ]
 
 # Overrides opcionales de niveles por backdrop_group (si un grupo requiere ajuste fino)
@@ -201,16 +204,16 @@ def main() -> int:
             "pass_4096": len(z) <= 4096,
         })
 
-    # Contact sheet 5x4 @ 2x
+    # Contact sheet 5x5 @ 2x
     scale = 2
-    cols, rows = 5, 4
+    cols, rows = 5, 5
     cell_w = W * scale + 20
     cell_h = H * scale + 60
     sheet_w = cols * cell_w + 20
     sheet_h = rows * cell_h + 70
     sheet = Image.new("RGB", (sheet_w, sheet_h), (242, 242, 238))
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 14), "BEN 10 (2x / 8 ALIENS) - PREVIEW 1-BIT ATKINSON REAL (200x128 @ 2x) | SSD1681 e-Paper 1.54 V2", fill=(17, 17, 17))
+    draw.text((20, 14), "BEN 10 (EXTENDED / 10 ALIENS CLASICOS) - PREVIEW 1-BIT ATKINSON REAL (200x128 @ 2x) | SSD1681", fill=(17, 17, 17))
     draw.text((20, 34), f"{len(audit_frames)} frames | Total zlib9: {total_zlib} B ({total_zlib/1024:.2f} KB) | Margen limpio 4 px", fill=(60, 60, 60))
 
     for i, item in enumerate(audit_frames):

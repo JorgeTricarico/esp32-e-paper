@@ -2429,34 +2429,39 @@
     "id": "ben10",
     "title": "BEN 10",
     "subtitle": "HORA DE SER HÉROE",
-    "duration_sec": 110.34,
-    "mp3_bytes": 441360,
-    "rms": 3500,
-    "peak": 25968,
-    "low_pct": 11.84,
+    "duration_sec": 119.45,
+    "mp3_bytes": 477792,
+    "rms": 3536,
+    "peak": 22906,
+    "low_pct": 11.76,
     "cue_pct": [
       0,
       4,
-      8,
-      14,
-      17,
-      21,
+      7,
+      13,
+      16,
+      19,
+      25,
       27,
       30,
-      33,
-      39,
-      44,
-      50,
+      36,
+      37,
+      40,
+      43,
+      46,
+      52,
       54,
-      58,
+      57,
+      63,
       64,
-      67,
-      70,
-      77,
-      80,
-      83,
-      89,
-      94
+      66,
+      69,
+      72,
+      78,
+      81,
+      84,
+      90,
+      92
     ],
     "acts": [
       {
@@ -2474,7 +2479,7 @@
       },
       {
         "cue_sec": 8.5,
-        "cue_pct": 8,
+        "cue_pct": 7,
         "backdrop_group": "ben_reloj",
         "frames": [
           1,
@@ -2486,7 +2491,6 @@
           1,
           2,
           1,
-          2,
           2
         ],
         "frame_interval_ms": 560,
@@ -2495,8 +2499,8 @@
         "oneshot": true
       },
       {
-        "cue_sec": 15.5,
-        "cue_pct": 14,
+        "cue_sec": 15.2,
+        "cue_pct": 13,
         "backdrop_group": "cuatro_brazos",
         "frames": [
           3,
@@ -2508,8 +2512,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 22.7,
-        "cue_pct": 21,
+        "cue_sec": 22.3,
+        "cue_pct": 19,
         "backdrop_group": "xlr8_pista",
         "frames": [
           5,
@@ -2521,8 +2525,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 29.7,
-        "cue_pct": 27,
+        "cue_sec": 29.5,
+        "cue_pct": 25,
         "backdrop_group": "diamante_cristal",
         "frames": [
           9,
@@ -2534,8 +2538,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 36.7,
-        "cue_pct": 33,
+        "cue_sec": 36.1,
+        "cue_pct": 30,
         "backdrop_group": "fuego_chispas",
         "frames": [
           7,
@@ -2547,63 +2551,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 49.0,
-        "cue_pct": 44,
-        "backdrop_group": "ben_reloj",
-        "frames": [
-          0,
-          1,
-          2,
-          1,
-          2,
-          1,
-          2,
-          1,
-          2
-        ],
-        "frame_interval_ms": 560,
-        "full_refresh": true,
-        "fast_ghost": true,
-        "oneshot": true
-      },
-      {
-        "cue_sec": 55.0,
-        "cue_pct": 50,
-        "backdrop_group": "ben_reloj",
-        "frames": [
-          0,
-          1
-        ],
-        "frame_interval_ms": 850,
-        "full_refresh": false,
-        "fast_ghost": false,
-        "oneshot": false
-      },
-      {
-        "cue_sec": 63.5,
-        "cue_pct": 58,
-        "backdrop_group": "ben_reloj",
-        "frames": [
-          1,
-          2,
-          1,
-          2,
-          1,
-          2,
-          1,
-          2,
-          1,
-          2,
-          2
-        ],
-        "frame_interval_ms": 560,
-        "full_refresh": false,
-        "fast_ghost": true,
-        "oneshot": true
-      },
-      {
-        "cue_sec": 70.5,
-        "cue_pct": 64,
+        "cue_sec": 44.5,
+        "cue_pct": 37,
         "backdrop_group": "ultrat_circuito",
         "frames": [
           11,
@@ -2615,8 +2564,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 77.7,
-        "cue_pct": 70,
+        "cue_sec": 54.4,
+        "cue_pct": 46,
         "backdrop_group": "insectoide_vuelo",
         "frames": [
           13,
@@ -2628,8 +2577,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 84.7,
-        "cue_pct": 77,
+        "cue_sec": 61.6,
+        "cue_pct": 52,
         "backdrop_group": "bestia_salto",
         "frames": [
           15,
@@ -2641,8 +2590,8 @@
         "oneshot": false
       },
       {
-        "cue_sec": 91.7,
-        "cue_pct": 83,
+        "cue_sec": 68.2,
+        "cue_pct": 57,
         "backdrop_group": "materia_gris",
         "frames": [
           17,
@@ -2654,8 +2603,58 @@
         "oneshot": false
       },
       {
-        "cue_sec": 104.0,
-        "cue_pct": 94,
+        "cue_sec": 76.5,
+        "cue_pct": 64,
+        "backdrop_group": "cannonbolt_bola",
+        "frames": [
+          21
+        ],
+        "frame_interval_ms": 800,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 86.4,
+        "cue_pct": 72,
+        "backdrop_group": "acuatico_mar",
+        "frames": [
+          19,
+          20
+        ],
+        "frame_interval_ms": 700,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 93.6,
+        "cue_pct": 78,
+        "backdrop_group": "cannonbolt_bola",
+        "frames": [
+          21
+        ],
+        "frame_interval_ms": 800,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 100.2,
+        "cue_pct": 84,
+        "backdrop_group": "acuatico_mar",
+        "frames": [
+          19,
+          20
+        ],
+        "frame_interval_ms": 680,
+        "full_refresh": true,
+        "fast_ghost": false,
+        "oneshot": false
+      },
+      {
+        "cue_sec": 109.9,
+        "cue_pct": 92,
         "backdrop_group": "ben_reloj",
         "frames": [
           0,
@@ -2667,6 +2666,11 @@
           2,
           1,
           2,
+          1,
+          2,
+          1,
+          2,
+          1,
           2
         ],
         "frame_interval_ms": 550,
@@ -2692,7 +2696,7 @@
           "ÉL SABRÁ."
         ],
         "stage": 1,
-        "cue_sec": 4.7,
+        "cue_sec": 4.4,
         "cue_pct": 4
       },
       {
@@ -2703,7 +2707,7 @@
         ],
         "stage": 2,
         "cue_sec": 8.5,
-        "cue_pct": 8
+        "cue_pct": 7
       },
       {
         "lines": [
@@ -2712,8 +2716,8 @@
           "TE SORPRENDERÁ"
         ],
         "stage": 3,
-        "cue_sec": 15.5,
-        "cue_pct": 14
+        "cue_sec": 15.2,
+        "cue_pct": 13
       },
       {
         "lines": [
@@ -2721,8 +2725,8 @@
           "ÉL SE CONVERTIRÁ"
         ],
         "stage": 4,
-        "cue_sec": 19.2,
-        "cue_pct": 17
+        "cue_sec": 18.7,
+        "cue_pct": 16
       },
       {
         "lines": [
@@ -2731,8 +2735,8 @@
           "¡ES BEN 10!"
         ],
         "stage": 5,
-        "cue_sec": 22.7,
-        "cue_pct": 21
+        "cue_sec": 22.3,
+        "cue_pct": 19
       },
       {
         "lines": [
@@ -2740,8 +2744,8 @@
           "RESOLVERÁ"
         ],
         "stage": 9,
-        "cue_sec": 29.7,
-        "cue_pct": 27
+        "cue_sec": 29.5,
+        "cue_pct": 25
       },
       {
         "lines": [
@@ -2749,8 +2753,8 @@
           "EN CUALQUIER LUGAR"
         ],
         "stage": 10,
-        "cue_sec": 33.1,
-        "cue_pct": 30
+        "cue_sec": 32.8,
+        "cue_pct": 27
       },
       {
         "lines": [
@@ -2759,56 +2763,25 @@
           "RUFIANES NOS SALVARÁ"
         ],
         "stage": 7,
-        "cue_sec": 36.7,
-        "cue_pct": 33
+        "cue_sec": 36.1,
+        "cue_pct": 30
       },
       {
         "lines": [
-          "¡BEN 10!",
           "¡BEN 10!"
         ],
         "stage": 8,
-        "cue_sec": 43.4,
-        "cue_pct": 39
+        "cue_sec": 43.1,
+        "cue_pct": 36
       },
       {
         "lines": [
-          "¡HORA DE SER HÉROE!",
-          "¡BRILLA EL RELOJ!",
+          "¡CAMBIO DE ALIEN!",
           "¡ES BEN 10!"
         ],
-        "stage": 2,
-        "cue_sec": 49.0,
-        "cue_pct": 44
-      },
-      {
-        "lines": [
-          "DEL ESPACIO LE LLEGÓ",
-          "ALGO MUY ESPECIAL"
-        ],
-        "stage": 0,
-        "cue_sec": 55.0,
-        "cue_pct": 50
-      },
-      {
-        "lines": [
-          "Y LO ATRAPÓ Y TODOS",
-          "SUS SECRETOS",
-          "ÉL SABRÁ."
-        ],
-        "stage": 1,
-        "cue_sec": 59.7,
-        "cue_pct": 54
-      },
-      {
-        "lines": [
-          "CON SUPERPODERES",
-          "ÉL CAMBIÓ Y AHORA",
-          "¡ES BEN 10!"
-        ],
-        "stage": 2,
-        "cue_sec": 63.5,
-        "cue_pct": 58
+        "stage": 11,
+        "cue_sec": 44.5,
+        "cue_pct": 37
       },
       {
         "lines": [
@@ -2817,8 +2790,8 @@
           "TE SORPRENDERÁ"
         ],
         "stage": 11,
-        "cue_sec": 70.5,
-        "cue_pct": 64
+        "cue_sec": 47.3,
+        "cue_pct": 40
       },
       {
         "lines": [
@@ -2826,8 +2799,8 @@
           "ÉL SE CONVERTIRÁ"
         ],
         "stage": 12,
-        "cue_sec": 74.2,
-        "cue_pct": 67
+        "cue_sec": 50.8,
+        "cue_pct": 43
       },
       {
         "lines": [
@@ -2836,8 +2809,8 @@
           "¡ES BEN 10!"
         ],
         "stage": 13,
-        "cue_sec": 77.7,
-        "cue_pct": 70
+        "cue_sec": 54.4,
+        "cue_pct": 46
       },
       {
         "lines": [
@@ -2845,8 +2818,8 @@
           "RESOLVERÁ"
         ],
         "stage": 15,
-        "cue_sec": 84.7,
-        "cue_pct": 77
+        "cue_sec": 61.6,
+        "cue_pct": 52
       },
       {
         "lines": [
@@ -2854,8 +2827,8 @@
           "EN CUALQUIER LUGAR"
         ],
         "stage": 16,
-        "cue_sec": 88.1,
-        "cue_pct": 80
+        "cue_sec": 64.9,
+        "cue_pct": 54
       },
       {
         "lines": [
@@ -2864,17 +2837,91 @@
           "RUFIANES NOS SALVARÁ"
         ],
         "stage": 17,
-        "cue_sec": 91.7,
-        "cue_pct": 83
+        "cue_sec": 68.2,
+        "cue_pct": 57
+      },
+      {
+        "lines": [
+          "¡BEN 10!"
+        ],
+        "stage": 18,
+        "cue_sec": 75.2,
+        "cue_pct": 63
+      },
+      {
+        "lines": [
+          "¡RAYO DE CAÑÓN!",
+          "¡ES BEN 10!"
+        ],
+        "stage": 21,
+        "cue_sec": 76.5,
+        "cue_pct": 64
+      },
+      {
+        "lines": [
+          "Y SI LO VES,",
+          "PREPÁRATE PUES",
+          "TE SORPRENDERÁ"
+        ],
+        "stage": 21,
+        "cue_sec": 79.3,
+        "cue_pct": 66
+      },
+      {
+        "lines": [
+          "EN EXTRATERRESTRE",
+          "ÉL SE CONVERTIRÁ"
+        ],
+        "stage": 21,
+        "cue_sec": 82.8,
+        "cue_pct": 69
+      },
+      {
+        "lines": [
+          "Y EN UN SEGUNDO",
+          "SU FORMA CAMBIARÁ,",
+          "¡ES BEN 10!"
+        ],
+        "stage": 19,
+        "cue_sec": 86.4,
+        "cue_pct": 72
+      },
+      {
+        "lines": [
+          "Y CUALQUIER CASO",
+          "RESOLVERÁ"
+        ],
+        "stage": 21,
+        "cue_sec": 93.6,
+        "cue_pct": 78
+      },
+      {
+        "lines": [
+          "VENCE AL MAL",
+          "EN CUALQUIER LUGAR"
+        ],
+        "stage": 21,
+        "cue_sec": 96.9,
+        "cue_pct": 81
+      },
+      {
+        "lines": [
+          "EL MIEDO NUNCA",
+          "LO DETENDRÁ Y DE LOS",
+          "RUFIANES NOS SALVARÁ"
+        ],
+        "stage": 19,
+        "cue_sec": 100.2,
+        "cue_pct": 84
       },
       {
         "lines": [
           "¡BEN 10!",
           "¡BEN 10!"
         ],
-        "stage": 18,
-        "cue_sec": 98.4,
-        "cue_pct": 89
+        "stage": 20,
+        "cue_sec": 107.2,
+        "cue_pct": 90
       },
       {
         "lines": [
@@ -2883,8 +2930,8 @@
           "¡ES BEN 10!"
         ],
         "stage": 2,
-        "cue_sec": 104.0,
-        "cue_pct": 94
+        "cue_sec": 109.9,
+        "cue_pct": 92
       }
     ]
   }
